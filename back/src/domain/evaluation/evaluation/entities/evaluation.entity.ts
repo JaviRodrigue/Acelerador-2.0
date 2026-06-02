@@ -21,10 +21,10 @@ export class Evaluation {
   @Column({ type: 'text', nullable: true })
   observations?: string;
 
-  @Column({ type: 'enum', enum: EvaluationResult, enumName: 'evaluation_result', default: EvaluationResult.PENDING })
+  @Column({ type: 'varchar', enum: EvaluationResult, enumName: 'evaluation_result', default: EvaluationResult.PENDING })
   result: EvaluationResult;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at', type: 'datetime' })
   createdAt: Date;
 
   @ManyToOne(() => Edition, (edition) => edition.evaluations, { onDelete: 'CASCADE' })

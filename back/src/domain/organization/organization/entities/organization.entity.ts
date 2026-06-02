@@ -1,4 +1,10 @@
-import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  OneToMany,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 import { EditionMentor } from '../../../edition/edition_mentor/entities/edition_mentor.entity';
 import { EditionParticipant } from '../../../edition/edition_participant/entities/edition_participant.entity';
 import { OrganizationMember } from '../../organization_member/entities/organization_member.entity';
@@ -20,13 +26,16 @@ export class Organization {
   @Column({ default: true })
   active: boolean;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
   @OneToMany(() => OrganizationMember, (member) => member.organization)
   members: OrganizationMember[];
 
-  @OneToMany(() => EditionParticipant, (participant) => participant.organization)
+  @OneToMany(
+    () => EditionParticipant,
+    (participant) => participant.organization,
+  )
   editionParticipants: EditionParticipant[];
 
   @OneToMany(() => EditionMentor, (mentor) => mentor.organization)
