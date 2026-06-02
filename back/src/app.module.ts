@@ -1,10 +1,13 @@
 import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import 'dotenv/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { getTypeOrmConfig } from './database/typeorm.config';
+import { AuthModule } from './domain/auth/auth.module';
 import { RoleModule } from './domain/user/role/role.module';
 import { UserRoleModule } from './domain/user/user_role/user_role.module';
-import { UserModule } from './domain/user/user.module';
-import { TeamMentorModule } from './domain/user/team_mentor/team_mentor.module';
+import { UserModule } from './domain/user/user/user.module';
 import { TeamMentorModule } from './domain/team/team_mentor/team_mentor.module';
 import { TeamParticipantModule } from './domain/team/team_participant/team_participant.module';
 import { TeamModule } from './domain/team/team/team.module';
@@ -19,7 +22,25 @@ import { EditionParticipantModule } from './domain/edition/edition_participant/e
 import { EditionModule } from './domain/edition/edition/edition.module';
 
 @Module({
-  imports: [RoleModule, UserRoleModule, UserModule, TeamMentorModule, TeamParticipantModule, TeamModule, ProjectModule, OrganizationMemberModule, OrganizationModule, FollowupModule, CertificateModule, EvaluationModule, EditionMentorModule, EditionParticipantModule, EditionModule],
+  imports: [
+    TypeOrmModule.forRoot(getTypeOrmConfig()),
+    AuthModule,
+    RoleModule,
+    UserRoleModule,
+    UserModule,
+    TeamMentorModule,
+    TeamParticipantModule,
+    TeamModule,
+    ProjectModule,
+    OrganizationMemberModule,
+    OrganizationModule,
+    FollowupModule,
+    CertificateModule,
+    EvaluationModule,
+    EditionMentorModule,
+    EditionParticipantModule,
+    EditionModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
