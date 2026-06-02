@@ -1,0 +1,106 @@
+export enum UserRole {
+  ADMIN = 'ADMIN',
+  PARTICIPANT = 'PARTICIPANT',
+  MENTOR = 'MENTOR',
+  JUDGE = 'JUDGE',
+  NGO_MANAGER = 'NGO_MANAGER',
+  COMPANY_MANAGER = 'COMPANY_MANAGER',
+}
+
+export enum EditionStatus {
+  PLANNED = 'PLANNED',
+  OPEN = 'OPEN',
+  ACTIVE = 'ACTIVE',
+  CLOSING = 'CLOSING',
+  FINISHED = 'FINISHED',
+  ARCHIVED = 'ARCHIVED',
+}
+
+export enum ProjectStatus {
+  AVAILABLE = 'AVAILABLE',
+  ASSIGNED = 'ASSIGNED',
+  IN_DEVELOPMENT = 'IN_DEVELOPMENT',
+  PRESENTED = 'PRESENTED',
+  FINISHED = 'FINISHED',
+}
+
+export enum TeamStatus {
+  FORMING = 'FORMING',
+  ACTIVE = 'ACTIVE',
+  WITH_ALERTS = 'WITH_ALERTS',
+  FINISHED = 'FINISHED',
+}
+
+export enum ParticipantStatus {
+  REGISTERED = 'REGISTERED',
+  PENDING_VALIDATION = 'PENDING_VALIDATION',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED',
+  ASSIGNED = 'ASSIGNED',
+  ACTIVE = 'ACTIVE',
+  FINISHED = 'FINISHED',
+}
+
+export enum MentorStatus {
+  REGISTERED = 'REGISTERED',
+  PENDING_VALIDATION = 'PENDING_VALIDATION',
+  APPROVED = 'APPROVED',
+  ASSIGNED = 'ASSIGNED',
+  ACTIVE = 'ACTIVE',
+  FINISHED = 'FINISHED',
+}
+
+export enum OrganizationType {
+  NGO = 'NGO',
+  COMPANY = 'COMPANY',
+  EDUCATIONAL_INSTITUTION = 'EDUCATIONAL_INSTITUTION',
+}
+
+export enum OrganizationStatus {
+  ACTIVE = 'ACTIVE',
+  INACTIVE = 'INACTIVE',
+}
+
+export enum CertificateType {
+  PARTICIPATION = 'PARTICIPATION',
+  MENTORSHIP = 'MENTORSHIP',
+  JUDGE = 'JUDGE',
+}
+
+export enum ParticipationLevel {
+  LOW = 'LOW',
+  MEDIUM = 'MEDIUM',
+  HIGH = 'HIGH',
+}
+
+export enum FollowUpStatus {
+  NORMAL = 'NORMAL',
+  WARNING = 'WARNING',
+  CRITICAL = 'CRITICAL',
+}
+
+export enum EvaluationResult {
+  PENDING = 'PENDING',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED',
+  OUTSTANDING = 'OUTSTANDING',
+}
+
+export enum OrganizationMemberRole {
+  REPRESENTATIVE = 'REPRESENTATIVE',
+  COORDINATOR = 'COORDINATOR',
+  COLLABORATOR = 'COLLABORATOR',
+}
+
+export enum InvitationType {
+  PARTICIPANT = 'PARTICIPANT',
+  MENTOR = 'MENTOR',
+  JUDGE = 'JUDGE',
+}
+
+export enum InvitationStatus {
+  PENDING = 'PENDING',
+  ACCEPTED = 'ACCEPTED',
+  EXPIRED = 'EXPIRED',
+  REJECTED = 'REJECTED',
+}
