@@ -23,7 +23,7 @@ export class Project {
   description?: string;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
     enum: ProjectStatus,
     enumName: 'project_status',
     default: ProjectStatus.AVAILABLE,
@@ -33,7 +33,7 @@ export class Project {
   @Column({ name: 'edition_id', type: 'uuid' })
   editionId: string;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at', type: 'datetime' })
   createdAt: Date;
 
   @ManyToOne(() => Edition, (edition) => edition.projects, {

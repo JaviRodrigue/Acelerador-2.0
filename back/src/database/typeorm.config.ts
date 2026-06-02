@@ -1,6 +1,19 @@
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 
 export function getTypeOrmConfig(): TypeOrmModuleOptions {
+  const dbType = process.env.DB_TYPE || 'postgres';
+
+  if (dbType === 'sqlite') {
+    return {
+      type: 'better-sqlite3' as any,
+      database: ':memory:',
+      entities: [__dirname + '/../domain/**/*.entity{.ts,.js}'],
+      migrations: [__dirname + '/migrations/*{.ts,.js}'],
+      autoLoadEntities: true,
+      synchronize: true,
+    };
+  }
+
   return {
     type: 'postgres',
     host: process.env.DB_HOST ?? 'localhost',
