@@ -1,0 +1,15 @@
+{
+	"subagents": {
+		"agentOverrides": {
+			"context-builder": {
+				"model": "google/gemini-2.5-flash-lite"
+			},
+			"delegate": {
+				"model": "google/gemini-2.5-flash"
+			},
+			"planner": {
+				"model": "google/gemini-2.5-flash"
+			}
+		}
+	}
+}
