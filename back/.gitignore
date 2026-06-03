@@ -3,6 +3,7 @@
 /node_modules
 /build
 package-lock.json
+pnm-lock.yaml
 
 # Logs
 logs
@@ -28,7 +29,7 @@ lerna-debug.log*
 *.launch
 .settings/
 *.sublime-workspace
-
+.pi
 # IDE - VSCode
 .vscode/*
 !.vscode/settings.json
@@ -55,3 +56,5 @@ pids
 
 # Diagnostic reports (https://nodejs.org/api/report.html)
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+# Local Pi runtime state
+.atl/

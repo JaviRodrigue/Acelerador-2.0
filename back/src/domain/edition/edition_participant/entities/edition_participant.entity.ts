@@ -30,14 +30,13 @@ export class EditionParticipant {
   organizationId: string;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
     enum: ParticipantStatus,
-    enumName: 'participant_status',
     default: ParticipantStatus.REGISTERED,
   })
   status: ParticipantStatus;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
   @ManyToOne(() => Edition, (edition) => edition.participants, {

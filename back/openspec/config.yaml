@@ -1,0 +1,63 @@
+strict_tdd: true
+context: |
+  back is a Node.js/TypeScript project.
+  Detected markers: package.json, tsconfig.json, pnpm package manager.
+  Package managers: pnpm.
+  Additional evidence: Test-like files detected (4); examples: src/app.controller.spec.ts, test/app.e2e-spec.ts, test/fixtures/database.fixture.ts, test/jest-e2e.json.
+  Primary test command: pnpm test.
+  Unit tests: Jest (pnpm test).
+  Integration tests: Supertest (pnpm test).
+  E2E tests: Playwright (pnpm run test:e2e).
+rules:
+  proposal:
+    require_problem_statement: true
+  spec:
+    require_acceptance_criteria: true
+  design:
+    require_tradeoffs: true
+  tasks:
+    protect_review_workload: true
+  apply:
+    test_command: "pnpm test"
+  verify:
+    test_command: "pnpm test"
+testing:
+  detected: "2026-06-02"
+  runner:
+    command: "pnpm test"
+    framework: "Jest"
+  layers:
+    unit: "Jest"
+    integration: "Supertest"
+    e2e: "Playwright"
+  commands:
+    unit:
+      - scope: "."
+        command: "pnpm test"
+        framework: "Jest"
+    integration:
+      - scope: "."
+        command: "pnpm test"
+        framework: "Supertest"
+    e2e:
+      - scope: "."
+        command: "pnpm run test:e2e"
+        framework: "Playwright"
+  coverage:
+    command: ""
+    commands:
+      []
+quality:
+  lint: "pnpm run lint"
+  lint_commands:
+    - scope: "."
+      command: "pnpm run lint"
+      framework: "linter"
+  typecheck: ""
+  typecheck_commands:
+    []
+  format: "pnpm run format"
+  format_commands:
+    - scope: "."
+      command: "pnpm run format"
+      framework: "formatter"
