@@ -1,7 +1,11 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
+import { AuthenticatedUser } from '../../auth/interfaces/authenticated-user.interface';
 import { TeamService } from './team.service';
 import { CreateTeamDto } from './dto/create-team.dto';
 import { UpdateTeamDto } from './dto/update-team.dto';
+import { TeamDetailResponseDto } from './dto/team-detail-response.dto';
 
 @Controller('team')
 export class TeamController {
@@ -15,6 +19,16 @@ export class TeamController {
   @Get()
   findAll() {
     return this.teamService.findAll();
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @Get('mine')
+  findMine(
+    @Req() req: { user: AuthenticatedUser & { role: string } },
+  ): Promise<TeamDetailResponseDto[]> {
+    const user = req.user;
+    return this.teamService.findMyTeams(user.id, user.role);
   }
 
   @Get(':id')
