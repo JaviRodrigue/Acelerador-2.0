@@ -1,7 +1,10 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Request } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { EditionParticipantService } from './edition_participant.service';
 import { CreateEditionParticipantDto } from './dto/create-edition_participant.dto';
 import { UpdateEditionParticipantDto } from './dto/update-edition_participant.dto';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
+import { MyParticipationStatusResponseDto } from './dto/my-participation-status-response.dto';
 
 @Controller('edition-participant')
 export class EditionParticipantController {
@@ -15,6 +18,14 @@ export class EditionParticipantController {
   @Get()
   findAll() {
     return this.editionParticipantService.findAll();
+  }
+
+  @Get('my-status')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Obtiene el estado de participación en la edición activa' })
+  async getMyStatus(@Request() req): Promise<MyParticipationStatusResponseDto> {
+    return this.editionParticipantService.findMyStatus(req.user.id);
   }
 
   @Get(':id')
