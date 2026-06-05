@@ -18,8 +18,8 @@ export class TeamDetailResponseDto {
   name: string;
   status: TeamStatus | null;
   project: ProjectInTeamResponseDto | null;
-  teamParticipants: MemberResponseDto[];
-  teamMentors: MemberResponseDto[];
+  participants: MemberResponseDto[];
+  mentors: MemberResponseDto[];
 
   static from(team: any): TeamDetailResponseDto {
     const response = new TeamDetailResponseDto();
@@ -34,7 +34,7 @@ export class TeamDetailResponseDto {
         }
       : null;
 
-    response.teamParticipants =
+    response.participants =
       team?.participants?.map((teamParticipant: any) => ({
         id: teamParticipant?.participant?.user?.id ?? '',
         firstName: teamParticipant?.participant?.user?.firstName ?? '',
@@ -43,7 +43,7 @@ export class TeamDetailResponseDto {
         avatarUrl: teamParticipant?.participant?.user?.avatarUrl ?? '',
       })) ?? [];
 
-    response.teamMentors =
+    response.mentors =
       team?.mentors?.map((teamMentor: any) => ({
         id: teamMentor?.mentor?.user?.id ?? '',
         firstName: teamMentor?.mentor?.user?.firstName ?? '',

@@ -18,7 +18,7 @@ export class Certificate {
   @Column({ type: 'varchar', enum: CertificateType, enumName: 'certificate_type' })
   type: CertificateType;
 
-  @CreateDateColumn({ name: 'issued_at', type: 'datetime' })
+  @CreateDateColumn({ name: 'issued_at', type: 'timestamp' })
   issuedAt: Date;
 
   @ManyToOne(() => User, (user) => user.certificates, { onDelete: 'CASCADE' })
