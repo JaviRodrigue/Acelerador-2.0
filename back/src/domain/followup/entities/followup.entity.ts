@@ -25,7 +25,7 @@ export class Followup {
   @Column()
   attendance: boolean;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at', type: 'datetime' })
   createdAt: Date;
 
   @ManyToOne(() => Team, (team) => team.followups, { onDelete: 'CASCADE' })

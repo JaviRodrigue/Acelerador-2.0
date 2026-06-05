@@ -31,14 +31,13 @@ export class EditionMentor {
   organizationId: string;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
     enum: MentorStatus,
-    enumName: 'mentor_status',
     default: MentorStatus.REGISTERED,
   })
   status: MentorStatus;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
   @ManyToOne(() => Edition, (edition) => edition.mentors, {
