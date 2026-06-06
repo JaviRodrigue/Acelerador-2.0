@@ -1,11 +1,21 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+} from '@nestjs/common';
 import { OrganizationMemberService } from './organization_member.service';
 import { CreateOrganizationMemberDto } from './dto/create-organization_member.dto';
 import { UpdateOrganizationMemberDto } from './dto/update-organization_member.dto';
 
 @Controller('organization-member')
 export class OrganizationMemberController {
-  constructor(private readonly organizationMemberService: OrganizationMemberService) {}
+  constructor(
+    private readonly organizationMemberService: OrganizationMemberService,
+  ) {}
 
   @Post()
   create(@Body() createOrganizationMemberDto: CreateOrganizationMemberDto) {
@@ -23,8 +33,14 @@ export class OrganizationMemberController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateOrganizationMemberDto: UpdateOrganizationMemberDto) {
-    return this.organizationMemberService.update(+id, updateOrganizationMemberDto);
+  update(
+    @Param('id') id: string,
+    @Body() updateOrganizationMemberDto: UpdateOrganizationMemberDto,
+  ) {
+    return this.organizationMemberService.update(
+      +id,
+      updateOrganizationMemberDto,
+    );
   }
 
   @Delete(':id')

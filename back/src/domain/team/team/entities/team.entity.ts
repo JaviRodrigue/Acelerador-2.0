@@ -1,4 +1,13 @@
-import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
+  OneToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 import { TeamStatus } from '../../../../database/enums';
 import { Edition } from '../../../edition/edition/entities/edition.entity';
 import { Followup } from '../../../followup/entities/followup.entity';
@@ -14,7 +23,12 @@ export class Team {
   @Column()
   name: string;
 
-  @Column({ type: 'varchar', enum: TeamStatus, enumName: 'team_status', default: TeamStatus.FORMING })
+  @Column({
+    type: 'varchar',
+    enum: TeamStatus,
+    enumName: 'team_status',
+    default: TeamStatus.FORMING,
+  })
   status: TeamStatus;
 
   @Column({ name: 'edition_id', type: 'uuid' })
@@ -30,7 +44,10 @@ export class Team {
   @JoinColumn({ name: 'edition_id' })
   edition: Edition;
 
-  @OneToOne(() => Project, (project) => project.team, { nullable: true, onDelete: 'SET NULL' })
+  @OneToOne(() => Project, (project) => project.team, {
+    nullable: true,
+    onDelete: 'SET NULL',
+  })
   @JoinColumn({ name: 'project_id' })
   project?: Project;
 

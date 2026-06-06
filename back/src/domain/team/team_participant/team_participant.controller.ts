@@ -1,11 +1,21 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+} from '@nestjs/common';
 import { TeamParticipantService } from './team_participant.service';
 import { CreateTeamParticipantDto } from './dto/create-team_participant.dto';
 import { UpdateTeamParticipantDto } from './dto/update-team_participant.dto';
 
 @Controller('team-participant')
 export class TeamParticipantController {
-  constructor(private readonly teamParticipantService: TeamParticipantService) {}
+  constructor(
+    private readonly teamParticipantService: TeamParticipantService,
+  ) {}
 
   @Post()
   create(@Body() createTeamParticipantDto: CreateTeamParticipantDto) {
@@ -23,7 +33,10 @@ export class TeamParticipantController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateTeamParticipantDto: UpdateTeamParticipantDto) {
+  update(
+    @Param('id') id: string,
+    @Body() updateTeamParticipantDto: UpdateTeamParticipantDto,
+  ) {
     return this.teamParticipantService.update(+id, updateTeamParticipantDto);
   }
 

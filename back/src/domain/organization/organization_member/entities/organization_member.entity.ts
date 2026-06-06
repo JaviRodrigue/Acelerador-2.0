@@ -1,4 +1,11 @@
-import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 import { User } from '../../../user/user/entities/user.entity';
 import { Organization } from '../../organization/entities/organization.entity';
 
@@ -20,11 +27,15 @@ export class OrganizationMember {
   @Column({ default: true })
   active: boolean;
 
-  @ManyToOne(() => Organization, (organization) => organization.members, { onDelete: 'CASCADE' })
+  @ManyToOne(() => Organization, (organization) => organization.members, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'organization_id' })
   organization: Organization;
 
-  @ManyToOne(() => User, (user) => user.organizationMembers, { onDelete: 'CASCADE' })
+  @ManyToOne(() => User, (user) => user.organizationMembers, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'user_id' })
   user: User;
 }

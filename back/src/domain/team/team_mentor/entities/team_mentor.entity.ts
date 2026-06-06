@@ -1,4 +1,11 @@
-import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 import { EditionMentor } from '../../../edition/edition_mentor/entities/edition_mentor.entity';
 import { Team } from '../../team/entities/team.entity';
 
@@ -18,7 +25,9 @@ export class TeamMentor {
   @JoinColumn({ name: 'team_id' })
   team: Team;
 
-  @ManyToOne(() => EditionMentor, (mentor) => mentor.teamAssignments, { onDelete: 'CASCADE' })
+  @ManyToOne(() => EditionMentor, (mentor) => mentor.teamAssignments, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'mentor_id' })
   mentor: EditionMentor;
 }

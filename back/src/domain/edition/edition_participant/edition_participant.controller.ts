@@ -1,15 +1,33 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { EditionParticipantService } from './edition_participant.service';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+} from '@nestjs/common';
+import { UserRole } from '../../../database/enums';
+import { Roles } from '../../auth/decorators/roles.decorator';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../../auth/guards/roles.guard';
 import { CreateEditionParticipantDto } from './dto/create-edition_participant.dto';
 import { UpdateEditionParticipantDto } from './dto/update-edition_participant.dto';
+import { EditionParticipantService } from './edition_participant.service';
 
 @Controller('edition-participant')
+@UseGuards(JwtAuthGuard)
 export class EditionParticipantController {
-  constructor(private readonly editionParticipantService: EditionParticipantService) {}
+  constructor(
+    private readonly editionParticipantService: EditionParticipantService,
+  ) {}
 
   @Post()
-  create(@Body() createEditionParticipantDto: CreateEditionParticipantDto) {
-    return this.editionParticipantService.create(createEditionParticipantDto);
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN)
+  create(@Body() createDto: CreateEditionParticipantDto) {
+    return this.editionParticipantService.create(createDto);
   }
 
   @Get()
@@ -19,16 +37,23 @@ export class EditionParticipantController {
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.editionParticipantService.findOne(+id);
+    return this.editionParticipantService.findOne(id);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateEditionParticipantDto: UpdateEditionParticipantDto) {
-    return this.editionParticipantService.update(+id, updateEditionParticipantDto);
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN)
+  update(
+    @Param('id') id: string,
+    @Body() updateDto: UpdateEditionParticipantDto,
+  ) {
+    return this.editionParticipantService.update(id, updateDto);
   }
 
   @Delete(':id')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN)
   remove(@Param('id') id: string) {
-    return this.editionParticipantService.remove(+id);
+    return this.editionParticipantService.remove(id);
   }
 }
