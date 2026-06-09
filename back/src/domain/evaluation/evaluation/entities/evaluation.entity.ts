@@ -24,7 +24,7 @@ export class Evaluation {
   @Column({ type: 'varchar', enum: EvaluationResult, enumName: 'evaluation_result', default: EvaluationResult.PENDING })
   result: EvaluationResult;
 
-  @CreateDateColumn({ name: 'created_at', type: 'datetime' })
+  @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
   createdAt: Date;
 
   @ManyToOne(() => Edition, (edition) => edition.evaluations, { onDelete: 'CASCADE' })
