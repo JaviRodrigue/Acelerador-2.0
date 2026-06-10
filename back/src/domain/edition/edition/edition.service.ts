@@ -1,9 +1,18 @@
 import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import { CreateEditionDto } from './dto/create-edition.dto';
 import { UpdateEditionDto } from './dto/update-edition.dto';
+import { EditionListQueryDto } from './dto/edition-list-query.dto';
+import { EditionListItemDto, PaginatedEditionResponseDto } from './dto/edition-list-response.dto';
+import { Edition } from './entities/edition.entity';
 
 @Injectable()
 export class EditionService {
+  constructor(
+    @InjectRepository(Edition)
+    private readonly editionRepository: Repository<Edition>,
+  ) {}
   create(createEditionDto: CreateEditionDto) {
     return 'This action adds a new edition';
   }
@@ -22,5 +31,38 @@ export class EditionService {
 
   remove(id: number) {
     return `This action removes a #${id} edition`;
+  }
+
+  async findAllPaginated(query: EditionListQueryDto): Promise<PaginatedEditionResponseDto> {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 10;
+
+    const qb = this.editionRepository
+      .createQueryBuilder('edition')
+      .leftJoin('edition.teams', 'team')
+      .addSelect('COUNT(team.id)', 'teamCount')
+      .groupBy('edition.id')
+      .orderBy('edition.startDate', 'DESC')
+      .skip((page - 1) * limit)
+      .take(limit);
+
+    const { raw, entities } = await qb.getRawAndEntities();
+
+    const total = await this.editionRepository
+      .createQueryBuilder('edition')
+      .getCount();
+
+    const data = entities.map((edition, index) => {
+      const teamCount = parseInt(raw[index]?.teamCount ?? '0', 10);
+      return EditionListItemDto.from(edition, teamCount);
+    });
+
+    return {
+      data,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    };
   }
 }
