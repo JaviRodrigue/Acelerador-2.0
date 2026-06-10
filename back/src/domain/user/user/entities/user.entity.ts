@@ -35,7 +35,7 @@ export class User {
   @Column({ default: true })
   active: boolean;
 
-  @CreateDateColumn({ name: 'created_at', type: 'datetime' })
+  @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
   createdAt: Date;
 
   @OneToMany(() => UserRole, (userRole) => userRole.user)
