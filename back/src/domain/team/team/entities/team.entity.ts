@@ -43,3 +43,5 @@ export class Team {
   @OneToMany(() => Followup, (followup) => followup.team)
   followups: Followup[];
 }
+
+export { TeamStatus };
