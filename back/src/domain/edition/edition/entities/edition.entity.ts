@@ -38,7 +38,7 @@ export class Edition {
   })
   status: EditionStatus;
 
-  @CreateDateColumn({ name: 'created_at', type: 'datetime' })
+  @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
   createdAt: Date;
 
   @OneToMany(() => Project, (project) => project.edition)
