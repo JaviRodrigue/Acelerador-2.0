@@ -1,11 +1,12 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Request, Query, NotFoundException } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { EditionService } from './edition.service';
 import { CreateEditionDto } from './dto/create-edition.dto';
 import { UpdateEditionDto } from './dto/update-edition.dto';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
+import { EditionInfoResponseDto } from './dto/edition-info-response.dto';
 import { EditionListQueryDto } from './dto/edition-list-query.dto';
 import { PaginatedEditionResponseDto } from './dto/edition-list-response.dto';
-import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 
 @Controller('edition')
 export class EditionController {
@@ -19,6 +20,16 @@ export class EditionController {
   @Get()
   findAll() {
     return this.editionService.findAll();
+  }
+
+  @Get('current')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Obtiene la información de la edición activa' })
+  async getCurrentEdition(@Request() req): Promise<EditionInfoResponseDto> {
+    const edition = await this.editionService.findCurrentEdition();
+    if (!edition) throw new NotFoundException('No hay una edición activa');
+    return edition;
   }
 
   @Get(':id')

@@ -6,6 +6,8 @@ import { UpdateEditionDto } from './dto/update-edition.dto';
 import { EditionListQueryDto } from './dto/edition-list-query.dto';
 import { EditionListItemDto, PaginatedEditionResponseDto } from './dto/edition-list-response.dto';
 import { Edition } from './entities/edition.entity';
+import { EditionStatus } from '../../../database/enums';
+import { EditionInfoResponseDto } from './dto/edition-info-response.dto';
 
 @Injectable()
 export class EditionService {
@@ -64,5 +66,23 @@ export class EditionService {
       limit,
       totalPages: Math.ceil(total / limit),
     };
+  async findCurrentEdition(): Promise<EditionInfoResponseDto | null> {
+    const activeEdition = await this.editionRepository.findOne({
+      where: { status: EditionStatus.ACTIVE },
+      order: { createdAt: 'DESC' },
+    });
+    if (activeEdition) {
+      return EditionInfoResponseDto.from(activeEdition);
+    }
+
+    const openEdition = await this.editionRepository.findOne({
+      where: { status: EditionStatus.OPEN },
+      order: { createdAt: 'DESC' },
+    });
+    if (openEdition) {
+      return EditionInfoResponseDto.from(openEdition);
+    }
+
+    return null;
   }
 }

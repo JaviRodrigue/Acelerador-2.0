@@ -1,7 +1,10 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Request } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { CertificateService } from './certificate.service';
 import { CreateCertificateDto } from './dto/create-certificate.dto';
 import { UpdateCertificateDto } from './dto/update-certificate.dto';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
+import { CertificateResponseDto } from './dto/certificate-response.dto';
 
 @Controller('certificate')
 export class CertificateController {
@@ -15,6 +18,14 @@ export class CertificateController {
   @Get()
   findAll() {
     return this.certificateService.findAll();
+  }
+
+  @Get('mine')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Obtiene los diplomas del usuario autenticado' })
+  async getMyCertificates(@Request() req): Promise<CertificateResponseDto[]> {
+    return this.certificateService.findMyCertificates(req.user.id);
   }
 
   @Get(':id')
