@@ -66,6 +66,8 @@ export class EditionService {
       limit,
       totalPages: Math.ceil(total / limit),
     };
+  }
+
   async findCurrentEdition(): Promise<EditionInfoResponseDto | null> {
     const activeEdition = await this.editionRepository.findOne({
       where: { status: EditionStatus.ACTIVE },
