@@ -39,6 +39,18 @@ export class UserController {
     return this.userService.findFiltered(query);
   }
 
+  @Patch(':id/deactivate')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Deactivate user by ID (ADMIN)' })
+  @ApiParam({ name: 'id', type: String, description: 'User UUID' })
+  @ApiResponse({ status: 200, type: UserDetailResponseDto })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async deactivateUser(@Param('id') id: string): Promise<UserDetailResponseDto> {
+    const user = await this.userService.update(id, { active: false });
+    return UserDetailResponseDto.from(user);
+  }
+
   @Get(':id')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
