@@ -33,9 +33,11 @@ export class TeamService {
 
   async findMyTeams(userId: string, role: string): Promise<TeamDetailResponseDto[]> {
     // ... el código que está en back, no lo toques
+    return [];
   }
 
   async findActiveTeams(): Promise<ActiveTeamResponseDto[]> {
     // ... el código que está en tu rama, no lo toques
+    return [];
   }
 }

@@ -5,7 +5,8 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { FilterUsersQueryDto } from './dto/filter-users-query.dto';
 import { PaginatedUsersResponseDto } from './dto/paginated-users-response.dto';
-import { ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
+import { UserDetailResponseDto } from './dto/user-detail-response.dto';
+import { ApiOperation, ApiBearerAuth, ApiQuery, ApiParam, ApiResponse } from '@nestjs/swagger';
 import { UserRole } from '../../../database/enums';
 
 @Controller('user')
@@ -39,8 +40,15 @@ export class UserController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.userService.findOne(id);
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get user detail by ID (ADMIN)' })
+  @ApiParam({ name: 'id', type: String, description: 'User UUID' })
+  @ApiResponse({ status: 200, type: UserDetailResponseDto })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async findOne(@Param('id') id: string): Promise<UserDetailResponseDto> {
+    const user = await this.userService.findOne(id);
+    return UserDetailResponseDto.from(user);
   }
 
   @Patch(':id')
