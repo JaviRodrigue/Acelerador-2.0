@@ -15,10 +15,7 @@ async function bootstrap() {
 
   const config = new DocumentBuilder()
     .setTitle('Acelerador API')
- DanielaVisualizarUsuarioFiltro
     .setDescription('API del proyecto Acelerador 2.0')
-
- back
     .setVersion('1.0')
     .addBearerAuth()
     .build();

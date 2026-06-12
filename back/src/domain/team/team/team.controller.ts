@@ -1,3 +1,10 @@
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { TeamService } from './team.service';
+import { CreateTeamDto } from './dto/create-team.dto';
+import { UpdateTeamDto } from './dto/update-team.dto';
+import { ActiveTeamResponseDto } from './dto/active-teams-response.dto';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { Body, Controller, Delete, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
@@ -21,6 +28,13 @@ export class TeamController {
     return this.teamService.findAll();
   }
 
+  @Get('active')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get all active teams (ADMIN)' })
+  @ApiResponse({ status: 200, type: [ActiveTeamResponseDto] })
+  getActiveTeams() {
+    return this.teamService.findActiveTeams();
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @Get('mine')
