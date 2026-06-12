@@ -1,26 +1,90 @@
-import { Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { MentorStatus } from '../../../database/enums';
 import { CreateEditionMentorDto } from './dto/create-edition_mentor.dto';
 import { UpdateEditionMentorDto } from './dto/update-edition_mentor.dto';
+import { EditionMentor } from './entities/edition_mentor.entity';
 
 @Injectable()
 export class EditionMentorService {
-  create(createEditionMentorDto: CreateEditionMentorDto) {
-    return 'This action adds a new editionMentor';
+  constructor(
+    @InjectRepository(EditionMentor)
+    private readonly mentorRepository: Repository<EditionMentor>,
+  ) {}
+
+  async create(createDto: CreateEditionMentorDto): Promise<EditionMentor> {
+    const existing = await this.mentorRepository.findOne({
+      where: {
+        editionId: createDto.editionId,
+        userId: createDto.userId,
+      },
+    });
+
+    if (existing) {
+      throw new ConflictException(
+        'User is already registered as mentor in this edition',
+      );
+    }
+
+    const mentor = this.mentorRepository.create({
+      ...createDto,
+      status: MentorStatus.REGISTERED,
+    });
+
+    return this.mentorRepository.save(mentor);
   }
 
-  findAll() {
-    return `This action returns all editionMentor`;
+  findAll(): Promise<EditionMentor[]> {
+    return this.mentorRepository.find({
+      relations: {
+        user: true,
+        organization: true,
+        edition: true,
+      },
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} editionMentor`;
+  async findOne(id: string): Promise<EditionMentor> {
+    const mentor = await this.mentorRepository.findOne({
+      where: { id },
+      relations: {
+        user: true,
+        organization: true,
+        edition: true,
+        teamAssignments: true,
+      },
+    });
+
+    if (!mentor) {
+      throw new NotFoundException('EditionMentor not found');
+    }
+
+    return mentor;
   }
 
-  update(id: number, updateEditionMentorDto: UpdateEditionMentorDto) {
-    return `This action updates a #${id} editionMentor`;
+  async update(
+    id: string,
+    updateDto: UpdateEditionMentorDto,
+  ): Promise<EditionMentor> {
+    const mentor = await this.findOne(id);
+
+    const updated = this.mentorRepository.create({
+      ...mentor,
+      ...updateDto,
+    });
+
+    await this.mentorRepository.save(updated);
+
+    return this.findOne(id);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} editionMentor`;
+  async remove(id: string): Promise<void> {
+    const mentor = await this.findOne(id);
+    await this.mentorRepository.remove(mentor);
   }
 }

@@ -104,3 +104,13 @@ export enum InvitationStatus {
   EXPIRED = 'EXPIRED',
   REJECTED = 'REJECTED',
 }
+
+export enum MilestoneType {
+  REFERENCE = 'REFERENCE',
+  DELIVERABLE = 'DELIVERABLE',
+}
+
+export enum MilestoneStatus {
+  PENDING = 'PENDING',
+  COMPLETED = 'COMPLETED',
+}

@@ -92,12 +92,10 @@ describe('AuthService', () => {
       // Arrange
       jest.spyOn(userService, 'findByEmail').mockResolvedValue(null);
       jest.spyOn(userService, 'create').mockResolvedValue(mockUser as any);
-      jest
-        .spyOn(roleRepository, 'findOne')
-        .mockResolvedValue({
-          id: 'role-id',
-          name: UserRoleEnum.PARTICIPANT,
-        } as any);
+      jest.spyOn(roleRepository, 'findOne').mockResolvedValue({
+        id: 'role-id',
+        name: UserRoleEnum.PARTICIPANT,
+      } as any);
       jest.spyOn(userRoleRepository, 'save').mockResolvedValue({} as any);
       jest.spyOn(userService, 'findOne').mockResolvedValue(mockUser as any);
 

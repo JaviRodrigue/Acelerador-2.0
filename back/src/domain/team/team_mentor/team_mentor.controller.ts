@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+} from '@nestjs/common';
 import { TeamMentorService } from './team_mentor.service';
 import { CreateTeamMentorDto } from './dto/create-team_mentor.dto';
 import { UpdateTeamMentorDto } from './dto/update-team_mentor.dto';
@@ -23,7 +31,10 @@ export class TeamMentorController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateTeamMentorDto: UpdateTeamMentorDto) {
+  update(
+    @Param('id') id: string,
+    @Body() updateTeamMentorDto: UpdateTeamMentorDto,
+  ) {
     return this.teamMentorService.update(+id, updateTeamMentorDto);
   }
 

@@ -1,25 +1,53 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Request, Query, NotFoundException } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  Query,
+  Request,
+  UseGuards,
+  NotFoundException,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
-import { EditionService } from './edition.service';
+import { UserRole } from '../../../database/enums';
+import { Roles } from '../../auth/decorators/roles.decorator';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../../auth/guards/roles.guard';
 import { CreateEditionDto } from './dto/create-edition.dto';
 import { UpdateEditionDto } from './dto/update-edition.dto';
-import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
+import { EditionService } from './edition.service';
 import { EditionInfoResponseDto } from './dto/edition-info-response.dto';
 import { EditionListQueryDto } from './dto/edition-list-query.dto';
 import { PaginatedEditionResponseDto } from './dto/edition-list-response.dto';
 
 @Controller('edition')
+@UseGuards(JwtAuthGuard)
 export class EditionController {
   constructor(private readonly editionService: EditionService) {}
 
   @Post()
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN)
   create(@Body() createEditionDto: CreateEditionDto) {
     return this.editionService.create(createEditionDto);
   }
 
   @Get()
-  findAll() {
-    return this.editionService.findAll();
+  findAll(
+    @Query('status') status?: string,
+    @Query('search') search?: string,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+  ) {
+    return this.editionService.findAll({
+      status,
+      search,
+      from,
+      to,
+    });
   }
 
   @Get('current')
@@ -34,17 +62,21 @@ export class EditionController {
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.editionService.findOne(+id);
+    return this.editionService.findOne(id);
   }
 
   @Patch(':id')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN)
   update(@Param('id') id: string, @Body() updateEditionDto: UpdateEditionDto) {
-    return this.editionService.update(+id, updateEditionDto);
+    return this.editionService.update(id, updateEditionDto);
   }
 
   @Delete(':id')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN)
   remove(@Param('id') id: string) {
-    return this.editionService.remove(+id);
+    return this.editionService.remove(id);
   }
 
   @Get('history')

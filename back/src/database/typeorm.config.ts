@@ -5,7 +5,7 @@ export function getTypeOrmConfig(): TypeOrmModuleOptions {
 
   if (dbType === 'sqlite') {
     return {
-      type: 'better-sqlite3' as any,
+      type: 'better-sqlite3',
       database: ':memory:',
       entities: [__dirname + '/../domain/**/*.entity{.ts,.js}'],
       migrations: [__dirname + '/migrations/*{.ts,.js}'],

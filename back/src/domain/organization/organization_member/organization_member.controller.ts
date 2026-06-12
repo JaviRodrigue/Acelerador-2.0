@@ -1,4 +1,13 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { OrganizationMemberService } from './organization_member.service';
 import { CreateOrganizationMemberDto } from './dto/create-organization_member.dto';
@@ -9,7 +18,9 @@ import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 
 @Controller('organization-member')
 export class OrganizationMemberController {
-  constructor(private readonly organizationMemberService: OrganizationMemberService) {}
+  constructor(
+    private readonly organizationMemberService: OrganizationMemberService,
+  ) {}
 
   @Post()
   create(@Body() createOrganizationMemberDto: CreateOrganizationMemberDto) {
@@ -27,8 +38,14 @@ export class OrganizationMemberController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateOrganizationMemberDto: UpdateOrganizationMemberDto) {
-    return this.organizationMemberService.update(+id, updateOrganizationMemberDto);
+  update(
+    @Param('id') id: string,
+    @Body() updateOrganizationMemberDto: UpdateOrganizationMemberDto,
+  ) {
+    return this.organizationMemberService.update(
+      +id,
+      updateOrganizationMemberDto,
+    );
   }
 
   @Delete(':id')

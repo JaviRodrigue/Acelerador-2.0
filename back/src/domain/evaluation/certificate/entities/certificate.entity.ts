@@ -1,4 +1,12 @@
-import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 import { CertificateType } from '../../../../database/enums';
 import { Edition } from '../../../edition/edition/entities/edition.entity';
 import { User } from '../../../user/user/entities/user.entity';
@@ -15,7 +23,11 @@ export class Certificate {
   @Column({ name: 'edition_id', type: 'uuid' })
   editionId: string;
 
-  @Column({ type: 'varchar', enum: CertificateType, enumName: 'certificate_type' })
+  @Column({
+    type: 'varchar',
+    enum: CertificateType,
+    enumName: 'certificate_type',
+  })
   type: CertificateType;
 
   @CreateDateColumn({ name: 'issued_at', type: 'timestamp' })
@@ -25,7 +37,9 @@ export class Certificate {
   @JoinColumn({ name: 'user_id' })
   user: User;
 
-  @ManyToOne(() => Edition, (edition) => edition.certificates, { onDelete: 'CASCADE' })
+  @ManyToOne(() => Edition, (edition) => edition.certificates, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'edition_id' })
   edition: Edition;
 }

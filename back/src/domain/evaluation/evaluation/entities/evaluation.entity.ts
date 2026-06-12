@@ -1,4 +1,11 @@
-import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 import { EvaluationResult } from '../../../../database/enums';
 import { Edition } from '../../../edition/edition/entities/edition.entity';
 import { Project } from '../../../project/entities/project.entity';
@@ -21,13 +28,20 @@ export class Evaluation {
   @Column({ type: 'text', nullable: true })
   observations?: string;
 
-  @Column({ type: 'varchar', enum: EvaluationResult, enumName: 'evaluation_result', default: EvaluationResult.PENDING })
+  @Column({
+    type: 'varchar',
+    enum: EvaluationResult,
+    enumName: 'evaluation_result',
+    default: EvaluationResult.PENDING,
+  })
   result: EvaluationResult;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
   createdAt: Date;
 
-  @ManyToOne(() => Edition, (edition) => edition.evaluations, { onDelete: 'CASCADE' })
+  @ManyToOne(() => Edition, (edition) => edition.evaluations, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'edition_id' })
   edition: Edition;
 
