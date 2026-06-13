@@ -8,15 +8,27 @@ import {
   Delete,
   UseGuards,
   Req,
+  Query,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiResponse,
+} from '@nestjs/swagger';
 import { TeamService } from './team.service';
 import { CreateTeamDto } from './dto/create-team.dto';
 import { UpdateTeamDto } from './dto/update-team.dto';
 import { ActiveTeamResponseDto } from './dto/active-teams-response.dto';
 import { TeamDetailResponseDto } from './dto/team-detail-response.dto';
+import { TeamProjectQueryDto } from './dto/team-project-query.dto';
+import { TeamProjectResponseDto } from './dto/team-project-response.dto';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../../auth/guards/roles.guard';
+import { Roles } from '../../auth/decorators/roles.decorator';
 import { AuthenticatedUser } from '../../auth/interfaces/authenticated-user.interface';
+import { ProjectStatus, UserRole } from '../../../database/enums';
 
 @Controller('team')
 export class TeamController {
@@ -65,4 +77,21 @@ export class TeamController {
   remove(@Param('id') id: string) {
     return this.teamService.remove(+id);
   }
+
+  @Get(':id/project')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get project assigned to a team (ADMIN)' })
+  @ApiParam({ name: 'id', type: String, description: 'Team UUID' })
+  @ApiQuery({ name: 'status', enum: ProjectStatus, required: false })
+  @ApiResponse({ status: 200, type: TeamProjectResponseDto })
+  @ApiResponse({ status: 404, description: 'Team not found' })
+  findTeamProject(
+    @Param('id') id: string,
+    @Query() query: TeamProjectQueryDto,
+  ) {
+    return this.teamService.findTeamProject(id, query);
+  }
 }
+

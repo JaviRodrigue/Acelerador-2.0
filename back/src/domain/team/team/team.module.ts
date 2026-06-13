@@ -5,6 +5,7 @@ import { EditionParticipant } from '../../edition/edition_participant/entities/e
 import { TeamMentor } from '../team_mentor/entities/team_mentor.entity';
 import { TeamParticipant } from '../team_participant/entities/team_participant.entity';
 import { User } from '../../user/user/entities/user.entity';
+import { Project } from '../../project/entities/project.entity';
 import { TeamController } from './team.controller';
 import { TeamService } from './team.service';
 import { Team } from './entities/team.entity';
@@ -18,10 +19,11 @@ import { Team } from './entities/team.entity';
       EditionParticipant,
       EditionMentor,
       User,
+      Project,
     ]),
   ],
   controllers: [TeamController],
   providers: [TeamService],
   exports: [TeamService],
 })
-export class TeamModule {}
+export class TeamModule {}
