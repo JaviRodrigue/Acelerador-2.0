@@ -1,13 +1,76 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import { Box, Toolbar, CircularProgress } from '@mui/material';
+import { useAuth } from './hooks/useAuth';
+
+// Layout components
+import Header from './components/layout/Header.tsx';
+import Sidebar from './components/layout/Sidebar.tsx';
+
+// Public pages
+import WelcomePage from './pages/WelcomePage.tsx';
 import Login from './pages/Login';
 import Register from './pages/Register';
+
+// Authenticated pages (Dashboard)
+import DashboardPage from './pages/DashboardPage.tsx';
+import EdicionesPage from './pages/EdicionesPage.tsx';
+import ONGsPage from './pages/ONGsPage.tsx';
+import EquiposPage from './pages/EquiposPage.tsx';
+import SeguimientoPage from './pages/SeguimientoPage.tsx';
+import PerfilPage from './pages/PerfilPage.tsx';
+
+const drawerWidth = 240;
+
+// Layout for the authenticated area
+const DashboardLayout = () => (
+  <Box sx={{ display: 'flex' }}>
+    <Header />
+    <Sidebar />
+    <Box
+      component="main"
+      sx={{ flexGrow: 1, p: 3, width: { sm: `calc(100% - ${drawerWidth}px)` } }}
+    >
+      <Toolbar /> {/* Spacer for the fixed AppBar */}
+      <Outlet /> {/* Child routes will render here */}
+    </Box>
+  </Box>
+);
+
+// Component to protect routes
+const PrivateRoute = () => {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  return isAuthenticated ? <DashboardLayout /> : <Navigate to="/login" replace />;
+};
 
 function App() {
   return (
     <Routes>
+      {/* Public routes */}
+      <Route path="/" element={<WelcomePage />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
-      <Route path="*" element={<Navigate to="/login" replace />} />
+
+      {/* Private routes */}
+      <Route element={<PrivateRoute />}>
+        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/ediciones" element={<EdicionesPage />} />
+        <Route path="/ongs" element={<ONGsPage />} />
+        <Route path="/equipos" element={<EquiposPage />} />
+        <Route path="/seguimiento" element={<SeguimientoPage />} />
+        <Route path="/perfil" element={<PerfilPage />} />
+      </Route>
+
+      {/* Fallback: redirect to welcome page */}
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
