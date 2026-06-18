@@ -1,7 +1,22 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  Req,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { TeamService } from './team.service';
 import { CreateTeamDto } from './dto/create-team.dto';
 import { UpdateTeamDto } from './dto/update-team.dto';
+import { ActiveTeamResponseDto } from './dto/active-teams-response.dto';
+import { TeamDetailResponseDto } from './dto/team-detail-response.dto';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
+import { AuthenticatedUser } from '../../auth/interfaces/authenticated-user.interface';
 
 @Controller('team')
 export class TeamController {
@@ -15,6 +30,25 @@ export class TeamController {
   @Get()
   findAll() {
     return this.teamService.findAll();
+  }
+
+  @Get('active')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get all active teams (ADMIN)' })
+  @ApiResponse({ status: 200, type: [ActiveTeamResponseDto] })
+  getActiveTeams() {
+    return this.teamService.findActiveTeams();
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @Get('mine')
+  findMine(
+    @Req() req: { user: AuthenticatedUser & { role: string } },
+  ): Promise<TeamDetailResponseDto[]> {
+    const user = req.user;
+    return this.teamService.findMyTeams(user.id, user.role);
   }
 
   @Get(':id')
