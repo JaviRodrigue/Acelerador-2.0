@@ -48,12 +48,12 @@ const TeamCard: React.FC<TeamCardProps> = ({ team }) => {
           </Box>
 
           {/* Footer Section */}
-          <Stack direction="row" alignItems="center" spacing={1} sx={{ pt: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, pt: 2 }}>
             <MemberCircles members={team.members} />
             <Typography variant="body2" color="text.secondary">
               {team.members.length} miembros
             </Typography>
-          </Stack>
+          </Box>
         </Stack>
       </CardContent>
     </Card>
