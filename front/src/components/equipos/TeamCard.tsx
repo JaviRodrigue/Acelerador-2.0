@@ -1,6 +1,6 @@
 import React from 'react';
 import { Card, CardContent, Typography, Box, Stack } from '@mui/material';
-import StatusChip from './StatusChip';
+import StatusChip from '../shared/StatusChip';
 import MemberCircles from './MemberCircles';
 
 // Define the shape of the team data we expect
