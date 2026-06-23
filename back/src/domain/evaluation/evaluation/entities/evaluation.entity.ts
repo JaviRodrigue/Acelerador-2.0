@@ -29,27 +29,36 @@ export class Evaluation {
   observations?: string;
 
   @Column({
-    type: 'varchar',
+    type: 'enum',
     enum: EvaluationResult,
     enumName: 'evaluation_result',
     default: EvaluationResult.PENDING,
   })
   result: EvaluationResult;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 
   @ManyToOne(() => Edition, (edition) => edition.evaluations, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'edition_id' })
+  @JoinColumn({
+    name: 'edition_id',
+    foreignKeyConstraintName: 'evaluations_edition_id_fkey',
+  })
   edition: Edition;
 
   @ManyToOne(() => Project, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'project_id' })
+  @JoinColumn({
+    name: 'project_id',
+    foreignKeyConstraintName: 'evaluations_project_id_fkey',
+  })
   project: Project;
 
   @ManyToOne(() => User, (user) => user.evaluations)
-  @JoinColumn({ name: 'evaluator_id' })
+  @JoinColumn({
+    name: 'evaluator_id',
+    foreignKeyConstraintName: 'evaluations_evaluator_id_fkey',
+  })
   evaluator: User;
 }

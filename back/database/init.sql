@@ -1,5 +1,10 @@
+-- Baseline used only when Docker initializes an empty PostgreSQL volume.
+-- Incremental changes belong in src/database/migrations and must be applied
+-- with `pnpm migration:run`.
+
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
+-- Domain enums
 CREATE TYPE user_role AS ENUM ('ADMIN', 'PARTICIPANT', 'MENTOR', 'JUDGE', 'NGO_MANAGER', 'COMPANY_MANAGER');
 CREATE TYPE edition_status AS ENUM ('PLANNED', 'OPEN', 'ACTIVE', 'CLOSING', 'FINISHED', 'ARCHIVED');
 CREATE TYPE project_status AS ENUM ('AVAILABLE', 'ASSIGNED', 'IN_DEVELOPMENT', 'PRESENTED', 'FINISHED');
@@ -15,7 +20,10 @@ CREATE TYPE evaluation_result AS ENUM ('PENDING', 'APPROVED', 'REJECTED', 'OUTST
 CREATE TYPE organization_member_role AS ENUM ('REPRESENTATIVE', 'COORDINATOR', 'COLLABORATOR');
 CREATE TYPE invitation_type AS ENUM ('PARTICIPANT', 'MENTOR', 'JUDGE');
 CREATE TYPE invitation_status AS ENUM ('PENDING', 'ACCEPTED', 'EXPIRED', 'REJECTED');
+CREATE TYPE milestone_type AS ENUM ('REFERENCE', 'DELIVERABLE');
+CREATE TYPE milestone_status AS ENUM ('PENDING', 'COMPLETED');
 
+-- Identity and organizations
 CREATE TABLE users (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   first_name varchar NOT NULL,
@@ -57,6 +65,7 @@ CREATE TABLE organization_members (
   UNIQUE (organization_id, user_id)
 );
 
+-- Program editions
 CREATE TABLE editions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name varchar NOT NULL,
@@ -66,6 +75,20 @@ CREATE TABLE editions (
   status edition_status NOT NULL DEFAULT 'PLANNED',
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+CREATE TABLE milestones (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name varchar NOT NULL,
+  description text,
+  date date NOT NULL,
+  type milestone_type NOT NULL,
+  status milestone_status NOT NULL DEFAULT 'PENDING',
+  edition_id uuid NOT NULL REFERENCES editions(id) ON DELETE CASCADE,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX milestones_edition_id_date_idx
+  ON milestones (edition_id, date);
 
 CREATE TABLE projects (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -119,6 +142,7 @@ CREATE TABLE team_mentors (
   UNIQUE (team_id, mentor_id)
 );
 
+-- Monitoring and completion
 CREATE TABLE followups (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   team_id uuid NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
@@ -149,6 +173,8 @@ CREATE TABLE certificates (
   UNIQUE (user_id, edition_id, type)
 );
 
+-- TypeORM migration bookkeeping. The enum migration is represented in this
+-- baseline already, so a new database must not execute it again.
 CREATE TABLE migrations (
   id SERIAL PRIMARY KEY,
   timestamp bigint NOT NULL,

@@ -21,6 +21,7 @@ export function getTypeOrmConfig(): TypeOrmModuleOptions {
     username: process.env.DB_USER ?? 'acelerador',
     password: process.env.DB_PASSWORD ?? 'acelerador',
     database: process.env.DB_NAME ?? 'acelerador',
+    uuidExtension: 'pgcrypto',
     entities: [__dirname + '/../domain/**/*.entity{.ts,.js}'],
     migrations: [__dirname + '/migrations/*{.ts,.js}'],
     autoLoadEntities: true,

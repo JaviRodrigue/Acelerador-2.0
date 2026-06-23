@@ -24,7 +24,7 @@ export class Team {
   name: string;
 
   @Column({
-    type: 'varchar',
+    type: 'enum',
     enum: TeamStatus,
     enumName: 'team_status',
     default: TeamStatus.FORMING,
@@ -37,18 +37,24 @@ export class Team {
   @Column({ name: 'project_id', type: 'uuid', nullable: true, unique: true })
   projectId?: string;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 
   @ManyToOne(() => Edition, (edition) => edition.teams, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'edition_id' })
+  @JoinColumn({
+    name: 'edition_id',
+    foreignKeyConstraintName: 'teams_edition_id_fkey',
+  })
   edition: Edition;
 
   @OneToOne(() => Project, (project) => project.team, {
     nullable: true,
     onDelete: 'SET NULL',
   })
-  @JoinColumn({ name: 'project_id' })
+  @JoinColumn({
+    name: 'project_id',
+    foreignKeyConstraintName: 'teams_project_id_fkey',
+  })
   project?: Project;
 
   @OneToMany(() => TeamParticipant, (participant) => participant.team)

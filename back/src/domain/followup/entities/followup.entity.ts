@@ -32,14 +32,20 @@ export class Followup {
   @Column()
   attendance: boolean;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 
   @ManyToOne(() => Team, (team) => team.followups, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'team_id' })
+  @JoinColumn({
+    name: 'team_id',
+    foreignKeyConstraintName: 'followups_team_id_fkey',
+  })
   team: Team;
 
   @ManyToOne(() => EditionMentor, (mentor) => mentor.followups)
-  @JoinColumn({ name: 'mentor_id' })
+  @JoinColumn({
+    name: 'mentor_id',
+    foreignKeyConstraintName: 'followups_mentor_id_fkey',
+  })
   mentor: EditionMentor;
 }

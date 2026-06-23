@@ -2,11 +2,11 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  Index,
   JoinColumn,
   ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
+  Unique,
 } from 'typeorm';
 import { ParticipantStatus } from '../../../../database/enums';
 import { Organization } from '../../../organization/organization/entities/organization.entity';
@@ -15,7 +15,7 @@ import { User } from '../../../user/user/entities/user.entity';
 import { Edition } from '../../edition/entities/edition.entity';
 
 @Entity('edition_participants')
-@Index(['editionId', 'userId'], { unique: true })
+@Unique('edition_participants_edition_id_user_id_key', ['editionId', 'userId'])
 export class EditionParticipant {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -30,32 +30,42 @@ export class EditionParticipant {
   organizationId: string;
 
   @Column({
-    type: 'varchar',
+    type: 'enum',
     enum: ParticipantStatus,
+    enumName: 'participant_status',
     default: ParticipantStatus.REGISTERED,
   })
   status: ParticipantStatus;
 
-  @CreateDateColumn({ name: 'created_at' })
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 
   @ManyToOne(() => Edition, (edition) => edition.participants, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'edition_id' })
+  @JoinColumn({
+    name: 'edition_id',
+    foreignKeyConstraintName: 'edition_participants_edition_id_fkey',
+  })
   edition: Edition;
 
   @ManyToOne(() => User, (user) => user.editionParticipants, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'user_id' })
+  @JoinColumn({
+    name: 'user_id',
+    foreignKeyConstraintName: 'edition_participants_user_id_fkey',
+  })
   user: User;
 
   @ManyToOne(
     () => Organization,
     (organization) => organization.editionParticipants,
   )
-  @JoinColumn({ name: 'organization_id' })
+  @JoinColumn({
+    name: 'organization_id',
+    foreignKeyConstraintName: 'edition_participants_organization_id_fkey',
+  })
   organization: Organization;
 
   @OneToMany(() => TeamParticipant, (participant) => participant.participant)

@@ -1,16 +1,19 @@
 import {
   Column,
   Entity,
-  Index,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
+  Unique,
 } from 'typeorm';
 import { EditionParticipant } from '../../../edition/edition_participant/entities/edition_participant.entity';
 import { Team } from '../../team/entities/team.entity';
 
 @Entity('team_participants')
-@Index(['teamId', 'participantId'], { unique: true })
+@Unique('team_participants_team_id_participant_id_key', [
+  'teamId',
+  'participantId',
+])
 export class TeamParticipant {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -22,7 +25,10 @@ export class TeamParticipant {
   participantId: string;
 
   @ManyToOne(() => Team, (team) => team.participants, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'team_id' })
+  @JoinColumn({
+    name: 'team_id',
+    foreignKeyConstraintName: 'team_participants_team_id_fkey',
+  })
   team: Team;
 
   @ManyToOne(
@@ -30,6 +36,9 @@ export class TeamParticipant {
     (participant) => participant.teamAssignments,
     { onDelete: 'CASCADE' },
   )
-  @JoinColumn({ name: 'participant_id' })
+  @JoinColumn({
+    name: 'participant_id',
+    foreignKeyConstraintName: 'team_participants_participant_id_fkey',
+  })
   participant: EditionParticipant;
 }

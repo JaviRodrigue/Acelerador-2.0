@@ -23,7 +23,7 @@ export class Project {
   description?: string;
 
   @Column({
-    type: 'varchar',
+    type: 'enum',
     enum: ProjectStatus,
     enumName: 'project_status',
     default: ProjectStatus.AVAILABLE,
@@ -33,13 +33,16 @@ export class Project {
   @Column({ name: 'edition_id', type: 'uuid' })
   editionId: string;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 
   @ManyToOne(() => Edition, (edition) => edition.projects, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'edition_id' })
+  @JoinColumn({
+    name: 'edition_id',
+    foreignKeyConstraintName: 'projects_edition_id_fkey',
+  })
   edition: Edition;
 
   @OneToOne(() => Team, (team) => team.project)

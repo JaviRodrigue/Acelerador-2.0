@@ -32,14 +32,14 @@ export class Edition {
   endDate: string;
 
   @Column({
-    type: 'varchar',
+    type: 'enum',
     enum: EditionStatus,
     enumName: 'edition_status',
     default: EditionStatus.PLANNED,
   })
   status: EditionStatus;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 
   @OneToMany(() => Project, (project) => project.edition)
