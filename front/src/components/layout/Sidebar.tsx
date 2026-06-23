@@ -8,7 +8,7 @@ const drawerWidth = 240;
 const Sidebar: React.FC = () => {
   const location = useLocation();
   const navItems = [
-    { name: 'Dashboard', path: '/' },
+    { name: 'Dashboard', path: '/dashboard' },
     { name: 'Ediciones', path: '/ediciones' },
     { name: 'ONGs', path: '/ongs' },
     { name: 'Equipos', path: '/equipos' },

@@ -1,9 +1,9 @@
 import React from 'react';
 import { Box, Typography, Grid } from '@mui/material';
-import TeamCard, { Team } from '../components/equipos/TeamCard';
+import TeamCard from '../components/equipos/TeamCard';
 
 // 🐴 ponytail: Mock data. In a real app, this would come from an API call.
-const mockTeams: Team[] = [
+const mockTeams = [
   { id: 1, name: 'Equipo Alfa', projectName: 'Educación Rural', status: 'Activo', members: [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }] },
   { id: 2, name: 'Beta Builders', projectName: 'Salud Comunitaria', status: 'Ejecución', members: [{ id: 1 }, { id: 2 }, { id: 3 }] },
   { id: 3, name: 'Gamma Group', projectName: 'App de Reciclaje', status: 'Planificación', members: [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }, { id: 5 }] },
