@@ -6,10 +6,15 @@ import {
   Patch,
   Param,
   Delete,
+  UseGuards,
+  Request,
 } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { FollowupService } from './followup.service';
 import { CreateFollowupDto } from './dto/create-followup.dto';
 import { UpdateFollowupDto } from './dto/update-followup.dto';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { Followup } from './entities/followup.entity';
 
 @Controller('followup')
 export class FollowupController {
@@ -23,6 +28,17 @@ export class FollowupController {
   @Get()
   findAll() {
     return this.followupService.findAll();
+  }
+
+  @Post('observation')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'El mentor registra una observación de seguimiento sobre su equipo' })
+  async registerObservation(
+    @Request() req,
+    @Body() dto: CreateFollowupDto,
+  ): Promise<Followup> {
+    return this.followupService.registerObservation(req.user.id, dto);
   }
 
   @Get(':id')

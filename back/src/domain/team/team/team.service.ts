@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { TeamStatus, UserRole } from '../../../database/enums';
@@ -9,12 +9,16 @@ import { TeamDetailResponseDto } from './dto/team-detail-response.dto';
 import { ActiveTeamResponseDto } from './dto/active-teams-response.dto';
 import { TeamProjectQueryDto } from './dto/team-project-query.dto';
 import { TeamProjectResponseDto } from './dto/team-project-response.dto';
+import { UpdateTeamStatusDto } from './dto/update-team-status.dto';
+import { TeamMentor } from '../team_mentor/entities/team_mentor.entity';
 
 @Injectable()
 export class TeamService {
   constructor(
     @InjectRepository(Team)
     private readonly teamRepository: Repository<Team>,
+    @InjectRepository(TeamMentor)
+    private readonly teamMentorRepository: Repository<TeamMentor>,
   ) {}
 
   create(createTeamDto: CreateTeamDto) {
@@ -66,5 +70,32 @@ export class TeamService {
     }
 
     return TeamProjectResponseDto.from(team.project);
+  }
+
+  async updateTeamStatus(
+    teamId: string,
+    userId: string,
+    dto: UpdateTeamStatusDto,
+  ): Promise<{ id: string; name: string; status: TeamStatus }> {
+    const assignment = await this.teamMentorRepository
+      .createQueryBuilder('tm')
+      .innerJoin('tm.mentor', 'em')
+      .where('tm.team_id = :teamId', { teamId })
+      .andWhere('em.user_id = :userId', { userId })
+      .getOne();
+
+    if (!assignment) {
+      throw new ForbiddenException('No tenés permisos para modificar este equipo');
+    }
+
+    const team = await this.teamRepository.findOne({ where: { id: teamId } });
+
+    if (!team) {
+      throw new NotFoundException('Equipo no encontrado');
+    }
+
+    await this.teamRepository.update(teamId, { status: dto.status });
+
+    return { id: team.id, name: team.name, status: dto.status };
   }
 }
