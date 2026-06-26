@@ -21,7 +21,8 @@ export class UserDetailResponseDto {
     dto.avatarUrl = user.avatarUrl ?? null;
     dto.active = user.active;
     dto.createdAt = user.createdAt;
-    dto.roles = user.userRoles?.map((ur) => ur.role?.name).filter(Boolean) ?? [];
+    dto.roles =
+      user.userRoles?.map((ur) => ur.role?.name).filter(Boolean) ?? [];
     return dto;
   }
 }

@@ -10,4 +10,3 @@ import { EditionParticipant } from './entities/edition_participant.entity';
   providers: [EditionParticipantService],
 })
 export class EditionParticipantModule {}
-

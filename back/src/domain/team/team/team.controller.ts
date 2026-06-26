@@ -109,4 +109,3 @@ export class TeamController {
     return this.teamService.findTeamProject(id, query);
   }
 }
-

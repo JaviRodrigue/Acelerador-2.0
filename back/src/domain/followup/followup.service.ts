@@ -36,7 +36,10 @@ export class FollowupService {
     return `This action removes a #${id} followup`;
   }
 
-  async registerObservation(userId: string, dto: CreateFollowupDto): Promise<Followup> {
+  async registerObservation(
+    userId: string,
+    dto: CreateFollowupDto,
+  ): Promise<Followup> {
     const editionMentor = await this.editionMentorRepository.findOne({
       where: { userId, status: Not(MentorStatus.FINISHED) },
       order: { createdAt: 'DESC' },

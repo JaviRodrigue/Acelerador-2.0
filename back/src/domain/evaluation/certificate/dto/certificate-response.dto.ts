@@ -9,7 +9,10 @@ export class CertificateResponseDto {
   editionName: string;
   issuedAt: Date;
 
-  static from(certificate: Certificate, editionName: string): CertificateResponseDto {
+  static from(
+    certificate: Certificate,
+    editionName: string,
+  ): CertificateResponseDto {
     const dto = new CertificateResponseDto();
     dto.id = certificate.id;
     dto.type = certificate.type;

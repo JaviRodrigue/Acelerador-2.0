@@ -30,7 +30,8 @@ export class UserParticipationResponseDto {
     dto.email = ep.user?.email ?? '';
     dto.editionName = ep.edition?.name ?? '';
     dto.status = ep.status;
-    dto.statusLabel = STATUS_LABELS[ep.status as ParticipantStatus] ?? ep.status;
+    dto.statusLabel =
+      STATUS_LABELS[ep.status as ParticipantStatus] ?? ep.status;
     dto.organizationName = ep.organization?.name ?? null;
     dto.teamName = ep.teamAssignments?.[0]?.team?.name ?? null;
 

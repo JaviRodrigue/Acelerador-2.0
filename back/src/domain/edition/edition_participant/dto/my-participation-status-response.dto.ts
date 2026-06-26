@@ -23,7 +23,8 @@ export class MyParticipationStatusResponseDto {
     dto.createdAt = data.createdAt;
 
     const statusLabels: Record<ParticipantStatus, string> = {
-      [ParticipantStatus.REGISTERED]: 'Registrado, pendiente de validación por tu ONG',
+      [ParticipantStatus.REGISTERED]:
+        'Registrado, pendiente de validación por tu ONG',
       [ParticipantStatus.PENDING_VALIDATION]: 'En proceso de validación',
       [ParticipantStatus.APPROVED]: 'Aprobado, esperando asignación de equipo',
       [ParticipantStatus.REJECTED]: 'No aprobado para esta edición',

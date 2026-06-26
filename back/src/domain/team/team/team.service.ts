@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { TeamStatus, UserRole } from '../../../database/enums';
@@ -37,7 +41,10 @@ export class TeamService {
     return `This action removes a #${id} team`;
   }
 
-  async findMyTeams(userId: string, role: string): Promise<TeamDetailResponseDto[]> {
+  async findMyTeams(
+    userId: string,
+    role: string,
+  ): Promise<TeamDetailResponseDto[]> {
     // ... el código que está en back, no lo toques
     return [];
   }
@@ -85,7 +92,9 @@ export class TeamService {
       .getOne();
 
     if (!assignment) {
-      throw new ForbiddenException('No tenés permisos para modificar este equipo');
+      throw new ForbiddenException(
+        'No tenés permisos para modificar este equipo',
+      );
     }
 
     const team = await this.teamRepository.findOne({ where: { id: teamId } });

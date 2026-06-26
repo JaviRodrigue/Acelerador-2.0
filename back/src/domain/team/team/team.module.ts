@@ -26,4 +26,4 @@ import { Team } from './entities/team.entity';
   providers: [TeamService],
   exports: [TeamService],
 })
-export class TeamModule {}
+export class TeamModule {}

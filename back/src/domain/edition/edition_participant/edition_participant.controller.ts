@@ -41,7 +41,9 @@ export class EditionParticipantController {
   @Get('my-status')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Obtiene el estado de participación en la edición activa' })
+  @ApiOperation({
+    summary: 'Obtiene el estado de participación en la edición activa',
+  })
   async getMyStatus(@Request() req): Promise<MyParticipationStatusResponseDto> {
     return this.editionParticipantService.findMyStatus(req.user.id);
   }

@@ -9,7 +9,11 @@ export class ActiveTeamResponseDto {
   @ApiProperty({ description: 'Team name', example: 'Team Alpha' })
   name: string;
 
-  @ApiProperty({ description: 'Team status', enum: TeamStatus, example: TeamStatus.ACTIVE })
+  @ApiProperty({
+    description: 'Team status',
+    enum: TeamStatus,
+    example: TeamStatus.ACTIVE,
+  })
   status: TeamStatus;
 
   @ApiProperty({ description: 'Edition ID', example: 'uuid', nullable: true })

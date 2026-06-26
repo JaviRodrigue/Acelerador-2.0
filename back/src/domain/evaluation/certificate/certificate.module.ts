@@ -10,4 +10,3 @@ import { Certificate } from './entities/certificate.entity';
   providers: [CertificateService],
 })
 export class CertificateModule {}
-
