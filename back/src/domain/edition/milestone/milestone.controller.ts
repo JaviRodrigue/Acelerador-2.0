@@ -63,7 +63,9 @@ export class MilestoneController {
   }
 
   @Get('edition/:editionId')
-  @ApiOperation({ summary: 'Obtiene todos los hitos y entregas de una edición' })
+  @ApiOperation({
+    summary: 'Obtiene todos los hitos y entregas de una edición',
+  })
   @ApiParam({ name: 'editionId', type: String })
   async getByEdition(
     @Param('editionId') editionId: string,
@@ -72,7 +74,9 @@ export class MilestoneController {
   }
 
   @Get('edition/:editionId/hitos')
-  @ApiOperation({ summary: 'Obtiene solo los hitos de referencia de una edición' })
+  @ApiOperation({
+    summary: 'Obtiene solo los hitos de referencia de una edición',
+  })
   @ApiParam({ name: 'editionId', type: String })
   async getHitos(
     @Param('editionId') editionId: string,

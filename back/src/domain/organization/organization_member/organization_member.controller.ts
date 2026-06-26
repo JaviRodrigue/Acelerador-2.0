@@ -34,7 +34,7 @@ export class OrganizationMemberController {
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.organizationMemberService.findOne(+id);
+    return this.organizationMemberService.findOne(id);
   }
 
   @Patch(':id')
@@ -43,14 +43,14 @@ export class OrganizationMemberController {
     @Body() updateOrganizationMemberDto: UpdateOrganizationMemberDto,
   ) {
     return this.organizationMemberService.update(
-      +id,
+      id,
       updateOrganizationMemberDto,
     );
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.organizationMemberService.remove(+id);
+    return this.organizationMemberService.remove(id);
   }
 
   @Post('associate')
@@ -58,8 +58,13 @@ export class OrganizationMemberController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Associate a user to an organization (ADMIN)' })
   @ApiResponse({ status: 201, type: OrganizationMemberResponseDto })
-  @ApiResponse({ status: 409, description: 'User already associated to this organization' })
-  async associateUser(@Body() dto: AssociateUserOrganizationDto): Promise<OrganizationMemberResponseDto> {
+  @ApiResponse({
+    status: 409,
+    description: 'User already associated to this organization',
+  })
+  async associateUser(
+    @Body() dto: AssociateUserOrganizationDto,
+  ): Promise<OrganizationMemberResponseDto> {
     return this.organizationMemberService.associateUser(dto);
   }
 }

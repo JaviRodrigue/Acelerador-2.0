@@ -9,7 +9,10 @@ import { EditionStatus } from '../../../database/enums';
 import { CreateEditionDto } from './dto/create-edition.dto';
 import { UpdateEditionDto } from './dto/update-edition.dto';
 import { EditionListQueryDto } from './dto/edition-list-query.dto';
-import { EditionListItemDto, PaginatedEditionResponseDto } from './dto/edition-list-response.dto';
+import {
+  EditionListItemDto,
+  PaginatedEditionResponseDto,
+} from './dto/edition-list-response.dto';
 import { Edition } from './entities/edition.entity';
 import { EditionInfoResponseDto } from './dto/edition-info-response.dto';
 
@@ -109,7 +112,9 @@ export class EditionService {
     }
   }
 
-  async findAllPaginated(query: EditionListQueryDto): Promise<PaginatedEditionResponseDto> {
+  async findAllPaginated(
+    query: EditionListQueryDto,
+  ): Promise<PaginatedEditionResponseDto> {
     const page = query.page ?? 1;
     const limit = query.limit ?? 10;
 

@@ -89,13 +89,19 @@ export class EditionParticipantService {
     await this.participantRepository.remove(participant);
   }
 
-  async findMyStatus(userId: string): Promise<MyParticipationStatusResponseDto> {
+  async findMyStatus(
+    userId: string,
+  ): Promise<MyParticipationStatusResponseDto> {
     const participation = await this.participantRepository
       .createQueryBuilder('ep')
       .innerJoinAndSelect('ep.edition', 'edition')
       .where('ep.user_id = :userId', { userId })
       .andWhere('edition.status IN (:...statuses)', {
-        statuses: [EditionStatus.OPEN, EditionStatus.ACTIVE, EditionStatus.CLOSING],
+        statuses: [
+          EditionStatus.OPEN,
+          EditionStatus.ACTIVE,
+          EditionStatus.CLOSING,
+        ],
       })
       .orderBy('ep.createdAt', 'DESC')
       .getOne();

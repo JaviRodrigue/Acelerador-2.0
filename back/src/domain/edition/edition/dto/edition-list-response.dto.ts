@@ -9,13 +9,21 @@ export class EditionListItemDto {
   @ApiProperty({ description: 'Edition name', example: 'Edición 2026' })
   name: string;
 
-  @ApiProperty({ description: 'Edition status', enum: EditionStatus, example: EditionStatus.ACTIVE })
+  @ApiProperty({
+    description: 'Edition status',
+    enum: EditionStatus,
+    example: EditionStatus.ACTIVE,
+  })
   status: EditionStatus;
 
   @ApiProperty({ description: 'Start date', example: '2026-03-01' })
   startDate: string;
 
-  @ApiProperty({ description: 'Year extracted from start date', example: 2026, nullable: true })
+  @ApiProperty({
+    description: 'Year extracted from start date',
+    example: 2026,
+    nullable: true,
+  })
   year: number | null;
 
   @ApiProperty({ description: 'Total teams in edition', example: 5 })
@@ -27,7 +35,9 @@ export class EditionListItemDto {
     dto.name = edition?.name ?? null;
     dto.status = edition?.status ?? null;
     dto.startDate = edition?.startDate ?? null;
-    dto.year = edition?.startDate ? new Date(edition.startDate).getFullYear() : null;
+    dto.year = edition?.startDate
+      ? new Date(edition.startDate).getFullYear()
+      : null;
     dto.totalTeams = teamCount ?? 0;
     return dto;
   }

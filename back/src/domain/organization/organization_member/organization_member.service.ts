@@ -1,4 +1,8 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateOrganizationMemberDto } from './dto/create-organization_member.dto';
@@ -14,33 +18,54 @@ export class OrganizationMemberService {
     private readonly memberRepository: Repository<OrganizationMember>,
   ) {}
   create(createOrganizationMemberDto: CreateOrganizationMemberDto) {
-    return 'This action adds a new organizationMember';
+    const member = this.memberRepository.create(createOrganizationMemberDto);
+    return this.memberRepository.save(member);
   }
 
   findAll() {
-    return `This action returns all organizationMember`;
+    return this.memberRepository.find();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} organizationMember`;
+  async findOne(id: string) {
+    return this.memberRepository.findOne({ where: { id } });
   }
 
-  update(id: number, updateOrganizationMemberDto: UpdateOrganizationMemberDto) {
-    return `This action updates a #${id} organizationMember`;
+  async update(
+    id: string,
+    updateOrganizationMemberDto: UpdateOrganizationMemberDto,
+  ): Promise<OrganizationMember> {
+    const result = await this.memberRepository.update(
+      id,
+      updateOrganizationMemberDto,
+    );
+    if (result.affected === 0) {
+      throw new NotFoundException(`OrganizationMember with ID ${id} not found`);
+    }
+    const updated = await this.findOne(id);
+    if (!updated) {
+      throw new NotFoundException(`OrganizationMember with ID ${id} not found`);
+    }
+    return updated;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} organizationMember`;
+  async remove(id: string) {
+    await this.memberRepository.delete(id);
   }
 
-  async associateUser(dto: AssociateUserOrganizationDto): Promise<OrganizationMemberResponseDto> {
+  async associateUser(
+    dto: AssociateUserOrganizationDto,
+  ): Promise<OrganizationMemberResponseDto> {
     const existing = await this.memberRepository.findOne({
       where: { organizationId: dto.organizationId, userId: dto.userId },
     });
     if (existing) {
-      throw new ConflictException('User is already associated to this organization');
+      throw new ConflictException(
+        'User is already associated to this organization',
+      );
     }
     const member = this.memberRepository.create(dto);
-    return OrganizationMemberResponseDto.from(await this.memberRepository.save(member));
+    return OrganizationMemberResponseDto.from(
+      await this.memberRepository.save(member),
+    );
   }
 }

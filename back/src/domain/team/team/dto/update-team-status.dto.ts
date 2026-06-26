@@ -3,7 +3,11 @@ import { ApiProperty } from '@nestjs/swagger';
 import { TeamStatus } from '../../../../database/enums';
 
 export class UpdateTeamStatusDto {
-  @ApiProperty({ description: 'Nuevo estado del equipo', enum: TeamStatus, example: TeamStatus.ACTIVE })
+  @ApiProperty({
+    description: 'Nuevo estado del equipo',
+    enum: TeamStatus,
+    example: TeamStatus.ACTIVE,
+  })
   @IsEnum(TeamStatus)
   status: TeamStatus;
 }

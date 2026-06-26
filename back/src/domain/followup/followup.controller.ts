@@ -37,7 +37,10 @@ export class FollowupController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.MENTOR)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'El mentor registra una observación de seguimiento sobre su equipo' })
+  @ApiOperation({
+    summary:
+      'El mentor registra una observación de seguimiento sobre su equipo',
+  })
   async registerObservation(
     @Request() req,
     @Body() dto: CreateFollowupDto,

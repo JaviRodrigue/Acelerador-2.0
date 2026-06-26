@@ -30,6 +30,7 @@ CREATE TABLE users (
   last_name varchar NOT NULL,
   email varchar NOT NULL UNIQUE,
   password varchar NOT NULL,
+  phone varchar,
   avatar_url varchar,
   active boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now()
@@ -60,6 +61,7 @@ CREATE TABLE organization_members (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  job_title varchar,
   role varchar NOT NULL,
   active boolean NOT NULL DEFAULT true,
   UNIQUE (organization_id, user_id)
