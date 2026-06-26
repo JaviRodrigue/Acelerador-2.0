@@ -29,6 +29,9 @@ export class User {
   @Column({ select: false })
   password: string;
 
+  @Column({ name: 'phone', nullable: true })
+  phone: string;
+
   @Column({ name: 'avatar_url', nullable: true })
   avatarUrl?: string;
 

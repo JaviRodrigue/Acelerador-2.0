@@ -24,6 +24,9 @@ export class OrganizationMember {
   @Column({ name: 'user_id', type: 'uuid' })
   userId: string;
 
+  @Column({ name: 'job_title', nullable: true })
+  jobTitle: string;
+
   @Column()
   role: string;
 

@@ -1,4 +1,12 @@
-import { Controller, Get, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  UseGuards,
+  ForbiddenException,
+  Req,
+} from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
@@ -8,30 +16,59 @@ import { AdminService } from './admin.service';
 import { TeamProgressResponseDto } from './dto/team-progress-response.dto';
 import { MentorAlertResponseDto } from './dto/mentor-alerts-response.dto';
 import { UserParticipationResponseDto } from './dto/user-participation-response.dto';
+import { EnrollMentorDto } from './dto/enroll-mentor.dto';
+import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
 
 @ApiTags('admin')
 @ApiBearerAuth()
 @Controller('admin')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@Roles(UserRole.ADMIN, UserRole.NGO_MANAGER)
 export class AdminController {
   constructor(private readonly adminService: AdminService) {}
 
   @Get('team-progress')
   @ApiOperation({ summary: 'Visualiza el avance de todos los equipos activos' })
-  async getTeamProgress(): Promise<TeamProgressResponseDto[]> {
+  getTeamProgress(): Promise<TeamProgressResponseDto[]> {
     return this.adminService.getTeamProgress();
   }
 
   @Get('mentor-alerts')
-  @ApiOperation({ summary: 'Visualiza todas las alertas registradas por mentores' })
-  async getMentorAlerts(): Promise<MentorAlertResponseDto[]> {
+  @ApiOperation({
+    summary: 'Visualiza todas las alertas registradas por mentores',
+  })
+  getMentorAlerts(): Promise<MentorAlertResponseDto[]> {
     return this.adminService.getMentorAlerts();
   }
 
   @Get('user-participation')
-  @ApiOperation({ summary: 'Visualiza la participación de usuarios en la edición activa' })
-  async getUserParticipation(): Promise<UserParticipationResponseDto[]> {
+  @ApiOperation({
+    summary: 'Visualiza la participación de usuarios en la edición activa',
+  })
+  getUserParticipation(): Promise<UserParticipationResponseDto[]> {
     return this.adminService.getUserParticipation();
+  }
+
+  @Post('enroll-mentor')
+  @ApiOperation({
+    summary: 'Inscribe a un nuevo mentor a través de una ONG o Admin',
+  })
+  enrollMentor(
+    @Body() dto: EnrollMentorDto,
+    @Req() req: { user: AuthenticatedUser },
+  ): Promise<any> {
+    const user = req.user;
+
+    // Authorization check:
+    // If NOT a global ADMIN, they must belong to the organization they are trying to enroll in.
+    if (!user.roles.includes(UserRole.ADMIN)) {
+      if (user.organizationId !== dto.organizationId) {
+        throw new ForbiddenException(
+          'You can only enroll employees in your own organization',
+        );
+      }
+    }
+
+    return this.adminService.enrollMentor(dto);
   }
 }

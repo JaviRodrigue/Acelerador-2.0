@@ -3,38 +3,40 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { AppModule } from './../src/app.module';
 import { UserRole } from '../src/database/enums';
+import { randomUUID } from 'crypto';
 
 describe('Auth (e2e)', () => {
   let app: INestApplication;
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
 
     app = moduleFixture.createNestApplication();
     await app.init();
-  });
+  }, 30000);
 
-  afterEach(async () => {
+  afterAll(async () => {
     await app.close();
-  });
+  }, 30000);
 
   describe('/auth (e2e)', () => {
-    const registerDto = {
-      email: 'e2e-test@example.com',
-      password: 'password123',
-      firstName: 'E2E',
-      lastName: 'Tester',
-      role: UserRole.PARTICIPANT,
-    };
-
-    const loginDto = {
-      email: 'e2e-test@example.com',
-      password: 'password123',
-    };
-
     it('should complete the happy path: register -> login -> me', async () => {
+      const suffix = Date.now();
+      const registerDto = {
+        email: `e2e-test-${suffix}@example.com`,
+        password: 'password123',
+        firstName: 'E2E',
+        lastName: 'Tester',
+        role: UserRole.PARTICIPANT,
+      };
+
+      const loginDto = {
+        email: registerDto.email,
+        password: 'password123',
+      };
+
       // 1. Register
       const registerResponse = await request(app.getHttpServer())
         .post('/auth/register')
@@ -62,9 +64,18 @@ describe('Auth (e2e)', () => {
 
       expect(meResponse.body.email).toBe(registerDto.email);
       expect(meResponse.body.id).toBeDefined();
-    });
+    }, 30000);
 
     it('should fail if registration email is already taken', async () => {
+      const suffix = Date.now();
+      const registerDto = {
+        email: `e2e-test-${suffix}@example.com`,
+        password: 'password123',
+        firstName: 'E2E',
+        lastName: 'Tester',
+        role: UserRole.PARTICIPANT,
+      };
+
       // Arrange: register the first time
       await request(app.getHttpServer())
         .post('/auth/register')
@@ -76,9 +87,18 @@ describe('Auth (e2e)', () => {
         .post('/auth/register')
         .send(registerDto)
         .expect(409);
-    });
+    }, 30000);
 
     it('should fail login with wrong password', async () => {
+      const suffix = Date.now();
+      const registerDto = {
+        email: `e2e-test-${suffix}@example.com`,
+        password: 'password123',
+        firstName: 'E2E',
+        lastName: 'Tester',
+        role: UserRole.PARTICIPANT,
+      };
+
       // Arrange: register first
       await request(app.getHttpServer())
         .post('/auth/register')
@@ -93,10 +113,10 @@ describe('Auth (e2e)', () => {
           password: 'wrongpassword',
         })
         .expect(401);
-    });
+    }, 30000);
 
     it('should fail to access protected route without token', async () => {
       await request(app.getHttpServer()).get('/auth/me').expect(401);
-    });
+    }, 30000);
   });
 });

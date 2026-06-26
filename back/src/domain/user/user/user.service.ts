@@ -12,7 +12,6 @@ import { FilterUsersQueryDto } from './dto/filter-users-query.dto';
 import { UserFilterResponseDto } from './dto/user-filter-response.dto';
 import { PaginatedUsersResponseDto } from './dto/paginated-users-response.dto';
 import { User } from './entities/user.entity';
-import { UserRole } from '../../../database/enums';
 
 @Injectable()
 export class UserService {
@@ -57,6 +56,7 @@ export class UserService {
         userRoles: {
           role: true,
         },
+        organizationMembers: true,
       },
     });
 
@@ -130,7 +130,7 @@ export class UserService {
 
     const [users, total] = await qb.getManyAndCount();
 
-    const data = users.map(UserFilterResponseDto.from);
+    const data = users.map((u) => UserFilterResponseDto.from(u));
     return PaginatedUsersResponseDto.from(data, total, page, limit);
   }
 }
