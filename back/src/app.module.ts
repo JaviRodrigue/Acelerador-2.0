@@ -21,6 +21,7 @@ import { EditionMentorModule } from './domain/edition/edition_mentor/edition_men
 import { EditionParticipantModule } from './domain/edition/edition_participant/edition_participant.module';
 import { EditionModule } from './domain/edition/edition/edition.module';
 import { MilestoneModule } from './domain/edition/milestone/milestone.module';
+import { AdminModule } from './domain/admin/admin.module';
 
 @Module({
   imports: [
@@ -42,6 +43,7 @@ import { MilestoneModule } from './domain/edition/milestone/milestone.module';
     EditionParticipantModule,
     EditionModule,
     MilestoneModule,
+    AdminModule,
   ],
   controllers: [AppController],
   providers: [AppService],

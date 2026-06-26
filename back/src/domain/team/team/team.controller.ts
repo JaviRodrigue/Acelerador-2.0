@@ -8,6 +8,7 @@ import {
   Delete,
   UseGuards,
   Req,
+  Request,
   Query,
 } from '@nestjs/common';
 import {
@@ -29,6 +30,7 @@ import { RolesGuard } from '../../auth/guards/roles.guard';
 import { Roles } from '../../auth/decorators/roles.decorator';
 import { AuthenticatedUser } from '../../auth/interfaces/authenticated-user.interface';
 import { ProjectStatus, UserRole } from '../../../database/enums';
+import { UpdateTeamStatusDto } from './dto/update-team-status.dto';
 
 @Controller('team')
 export class TeamController {
@@ -61,6 +63,19 @@ export class TeamController {
   ): Promise<TeamDetailResponseDto[]> {
     const user = req.user;
     return this.teamService.findMyTeams(user.id, user.role);
+  }
+
+  @Patch(':id/status')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.MENTOR)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'El mentor actualiza el estado de su equipo' })
+  async updateStatus(
+    @Param('id') teamId: string,
+    @Request() req,
+    @Body() dto: UpdateTeamStatusDto,
+  ) {
+    return this.teamService.updateTeamStatus(teamId, req.user.id, dto);
   }
 
   @Get(':id')

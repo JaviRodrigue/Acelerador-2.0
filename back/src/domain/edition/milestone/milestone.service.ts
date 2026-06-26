@@ -3,7 +3,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateMilestoneDto } from './dto/create-milestone.dto';
 import { UpdateMilestoneDto } from './dto/update-milestone.dto';
-import { Milestone } from './entities/milestone.entity';
+import { Milestone, MilestoneType } from './entities/milestone.entity';
+import { MilestoneResponseDto } from './dto/milestone-response.dto';
 
 @Injectable()
 export class MilestoneService {
@@ -54,5 +55,31 @@ export class MilestoneService {
   async remove(id: string): Promise<void> {
     const milestone = await this.findOne(id);
     await this.milestoneRepository.remove(milestone);
+  }
+
+  async findByEdition(editionId: string): Promise<MilestoneResponseDto[]> {
+    const milestones = await this.milestoneRepository.find({
+      where: { editionId },
+      order: { date: 'ASC' },
+    });
+    return milestones.map(MilestoneResponseDto.from);
+  }
+
+  async findHitosByEdition(editionId: string): Promise<MilestoneResponseDto[]> {
+    const milestones = await this.milestoneRepository.find({
+      where: { editionId, type: MilestoneType.REFERENCE },
+      order: { date: 'ASC' },
+    });
+    return milestones.map(MilestoneResponseDto.from);
+  }
+
+  async findEntregasByEdition(
+    editionId: string,
+  ): Promise<MilestoneResponseDto[]> {
+    const milestones = await this.milestoneRepository.find({
+      where: { editionId, type: MilestoneType.DELIVERABLE },
+      order: { date: 'ASC' },
+    });
+    return milestones.map(MilestoneResponseDto.from);
   }
 }
