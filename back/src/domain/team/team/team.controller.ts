@@ -66,7 +66,8 @@ export class TeamController {
   }
 
   @Patch(':id/status')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.MENTOR)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'El mentor actualiza el estado de su equipo' })
   async updateStatus(

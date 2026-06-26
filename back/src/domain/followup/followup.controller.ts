@@ -14,6 +14,9 @@ import { FollowupService } from './followup.service';
 import { CreateFollowupDto } from './dto/create-followup.dto';
 import { UpdateFollowupDto } from './dto/update-followup.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { UserRole } from '../../database/enums';
 import { Followup } from './entities/followup.entity';
 
 @Controller('followup')
@@ -31,7 +34,8 @@ export class FollowupController {
   }
 
   @Post('observation')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.MENTOR)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'El mentor registra una observación de seguimiento sobre su equipo' })
   async registerObservation(

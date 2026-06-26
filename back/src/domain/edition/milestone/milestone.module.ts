@@ -8,5 +8,6 @@ import { MilestoneService } from './milestone.service';
   imports: [TypeOrmModule.forFeature([Milestone])],
   controllers: [MilestoneController],
   providers: [MilestoneService],
+  exports: [MilestoneService],
 })
 export class MilestoneModule {}

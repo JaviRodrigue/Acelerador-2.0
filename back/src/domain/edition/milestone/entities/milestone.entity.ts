@@ -2,16 +2,23 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  Index,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { MilestoneStatus, MilestoneType } from '../../../../database/enums';
 import { Edition } from '../../edition/entities/edition.entity';
 
+export enum MilestoneType {
+  REFERENCE = 'REFERENCE',
+  DELIVERABLE = 'DELIVERABLE',
+}
+
+export enum MilestoneStatus {
+  PENDING = 'PENDING',
+  COMPLETED = 'COMPLETED',
+}
+
 @Entity('milestones')
-@Index('milestones_edition_id_date_idx', ['editionId', 'date'])
 export class Milestone {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -22,14 +29,10 @@ export class Milestone {
   @Column({ type: 'text', nullable: true })
   description?: string;
 
-  @Column({ name: 'date', type: 'date' })
+  @Column({ type: 'date' })
   date: string;
 
-  @Column({
-    type: 'enum',
-    enum: MilestoneType,
-    enumName: 'milestone_type',
-  })
+  @Column({ type: 'enum', enum: MilestoneType, enumName: 'milestone_type' })
   type: MilestoneType;
 
   @Column({
@@ -46,9 +49,7 @@ export class Milestone {
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 
-  @ManyToOne(() => Edition, (edition) => edition.milestones, {
-    onDelete: 'CASCADE',
-  })
+  @ManyToOne(() => Edition, { onDelete: 'CASCADE' })
   @JoinColumn({
     name: 'edition_id',
     foreignKeyConstraintName: 'milestones_edition_id_fkey',
