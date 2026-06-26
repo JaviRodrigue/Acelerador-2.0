@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
@@ -31,8 +31,18 @@ export class OrganizationService {
     id: string,
     updateOrganizationDto: UpdateOrganizationDto,
   ): Promise<Organization> {
-    await this.organizationRepository.update(id, updateOrganizationDto);
-    return this.findOne(id);
+    const result = await this.organizationRepository.update(
+      id,
+      updateOrganizationDto,
+    );
+    if (result.affected === 0) {
+      throw new NotFoundException(`Organization with ID ${id} not found`);
+    }
+    const updated = await this.findOne(id);
+    if (!updated) {
+      throw new NotFoundException(`Organization with ID ${id} not found`);
+    }
+    return updated;
   }
 
   async remove(id: string): Promise<void> {

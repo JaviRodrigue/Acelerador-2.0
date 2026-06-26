@@ -1,4 +1,8 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateOrganizationMemberDto } from './dto/create-organization_member.dto';
@@ -29,9 +33,19 @@ export class OrganizationMemberService {
   async update(
     id: string,
     updateOrganizationMemberDto: UpdateOrganizationMemberDto,
-  ) {
-    await this.memberRepository.update(id, updateOrganizationMemberDto);
-    return this.findOne(id);
+  ): Promise<OrganizationMember> {
+    const result = await this.memberRepository.update(
+      id,
+      updateOrganizationMemberDto,
+    );
+    if (result.affected === 0) {
+      throw new NotFoundException(`OrganizationMember with ID ${id} not found`);
+    }
+    const updated = await this.findOne(id);
+    if (!updated) {
+      throw new NotFoundException(`OrganizationMember with ID ${id} not found`);
+    }
+    return updated;
   }
 
   async remove(id: string) {
