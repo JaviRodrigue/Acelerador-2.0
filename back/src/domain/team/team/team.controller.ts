@@ -31,14 +31,22 @@ import { Roles } from '../../auth/decorators/roles.decorator';
 import { AuthenticatedUser } from '../../auth/interfaces/authenticated-user.interface';
 import { ProjectStatus, UserRole } from '../../../database/enums';
 import { UpdateTeamStatusDto } from './dto/update-team-status.dto';
+import { CreateTeamAdminDto } from './dto/create-team-admin.dto';
+import { CreateTeamResponseDto } from './dto/create-team-response.dto';
 
 @Controller('team')
 export class TeamController {
   constructor(private readonly teamService: TeamService) {}
 
   @Post()
-  create(@Body() createTeamDto: CreateTeamDto) {
-    return this.teamService.create(createTeamDto);
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'El admin crea un nuevo equipo en una edición' })
+  async createTeam(
+    @Body() dto: CreateTeamAdminDto,
+  ): Promise<CreateTeamResponseDto> {
+    return this.teamService.createTeam(dto);
   }
 
   @Get()

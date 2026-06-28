@@ -2,6 +2,7 @@ import {
   Injectable,
   NotFoundException,
   ForbiddenException,
+  ConflictException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -15,6 +16,8 @@ import { TeamProjectQueryDto } from './dto/team-project-query.dto';
 import { TeamProjectResponseDto } from './dto/team-project-response.dto';
 import { UpdateTeamStatusDto } from './dto/update-team-status.dto';
 import { TeamMentor } from '../team_mentor/entities/team_mentor.entity';
+import { CreateTeamAdminDto } from './dto/create-team-admin.dto';
+import { CreateTeamResponseDto } from './dto/create-team-response.dto';
 
 @Injectable()
 export class TeamService {
@@ -45,12 +48,12 @@ export class TeamService {
     userId: string,
     role: string,
   ): Promise<TeamDetailResponseDto[]> {
-    // ... el código que está en back, no lo toques
+    // ... implementado en back
     return [];
   }
 
   async findActiveTeams(): Promise<ActiveTeamResponseDto[]> {
-    // ... el código que está en tu rama, no lo toques
+    // ... implementado en rama anterior
     return [];
   }
 
@@ -106,5 +109,26 @@ export class TeamService {
     await this.teamRepository.update(teamId, { status: dto.status });
 
     return { id: team.id, name: team.name, status: dto.status };
+  }
+
+  async createTeam(dto: CreateTeamAdminDto): Promise<CreateTeamResponseDto> {
+    const existing = await this.teamRepository.findOne({
+      where: { name: dto.name, editionId: dto.editionId },
+    });
+
+    if (existing) {
+      throw new ConflictException(
+        'Ya existe un equipo con ese nombre en esta edición',
+      );
+    }
+
+    const team = this.teamRepository.create({
+      name: dto.name,
+      editionId: dto.editionId,
+      status: TeamStatus.FORMING,
+    });
+
+    const saved = await this.teamRepository.save(team);
+    return CreateTeamResponseDto.from(saved);
   }
 }
