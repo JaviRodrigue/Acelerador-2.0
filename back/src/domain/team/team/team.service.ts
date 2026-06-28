@@ -18,6 +18,9 @@ import { UpdateTeamStatusDto } from './dto/update-team-status.dto';
 import { TeamMentor } from '../team_mentor/entities/team_mentor.entity';
 import { CreateTeamAdminDto } from './dto/create-team-admin.dto';
 import { CreateTeamResponseDto } from './dto/create-team-response.dto';
+import { TeamParticipant } from '../team_participant/entities/team_participant.entity';
+import { EditionParticipant } from '../../edition/edition_participant/entities/edition_participant.entity';
+import { AssignParticipantDto } from '../team_participant/dto/assign-participant.dto';
 
 @Injectable()
 export class TeamService {
@@ -26,6 +29,10 @@ export class TeamService {
     private readonly teamRepository: Repository<Team>,
     @InjectRepository(TeamMentor)
     private readonly teamMentorRepository: Repository<TeamMentor>,
+    @InjectRepository(TeamParticipant)
+    private readonly teamParticipantRepository: Repository<TeamParticipant>,
+    @InjectRepository(EditionParticipant)
+    private readonly editionParticipantRepository: Repository<EditionParticipant>,
   ) {}
 
   create(createTeamDto: CreateTeamDto) {
@@ -130,5 +137,33 @@ export class TeamService {
 
     const saved = await this.teamRepository.save(team);
     return CreateTeamResponseDto.from(saved);
+  }
+
+  async assignParticipant(dto: AssignParticipantDto): Promise<{ message: string }> {
+    const team = await this.teamRepository.findOne({ where: { id: dto.teamId } });
+    if (!team) {
+      throw new NotFoundException('Equipo no encontrado');
+    }
+
+    const participant = await this.editionParticipantRepository.findOne({
+      where: { id: dto.participantId },
+    });
+    if (!participant) {
+      throw new NotFoundException('Participante no encontrado en esta edición');
+    }
+
+    const existing = await this.teamParticipantRepository.findOne({
+      where: { teamId: dto.teamId, participantId: dto.participantId },
+    });
+    if (existing) {
+      throw new ConflictException('El participante ya está asignado a este equipo');
+    }
+
+    const assignment = this.teamParticipantRepository.create({
+      teamId: dto.teamId,
+      participantId: dto.participantId,
+    });
+    await this.teamParticipantRepository.save(assignment);
+    return { message: 'Participante asignado correctamente' };
   }
 }

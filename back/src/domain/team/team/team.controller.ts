@@ -33,6 +33,7 @@ import { ProjectStatus, UserRole } from '../../../database/enums';
 import { UpdateTeamStatusDto } from './dto/update-team-status.dto';
 import { CreateTeamAdminDto } from './dto/create-team-admin.dto';
 import { CreateTeamResponseDto } from './dto/create-team-response.dto';
+import { AssignParticipantDto } from '../team_participant/dto/assign-participant.dto';
 
 @Controller('team')
 export class TeamController {
@@ -71,6 +72,17 @@ export class TeamController {
   ): Promise<TeamDetailResponseDto[]> {
     const user = req.user;
     return this.teamService.findMyTeams(user.id, user.role);
+  }
+
+  @Post('assign-participant')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'El admin asigna un participante a un equipo' })
+  async assignParticipant(
+    @Body() dto: AssignParticipantDto,
+  ): Promise<{ message: string }> {
+    return this.teamService.assignParticipant(dto);
   }
 
   @Patch(':id/status')
