@@ -35,6 +35,20 @@ export class User {
   @Column({ name: 'avatar_url', nullable: true })
   avatarUrl?: string;
 
+  @Column({
+    name: 'refresh_token',
+    select: false,
+    nullable: true,
+  })
+  refreshToken?: string;
+
+  @Column({
+    name: 'refresh_token_expires_at',
+    type: 'timestamptz',
+    select: false,
+    nullable: true,
+  })
+  refreshTokenExpiresAt?: Date;
   @Column({ default: true })
   active: boolean;
 
