@@ -31,14 +31,24 @@ import { Roles } from '../../auth/decorators/roles.decorator';
 import { AuthenticatedUser } from '../../auth/interfaces/authenticated-user.interface';
 import { ProjectStatus, UserRole } from '../../../database/enums';
 import { UpdateTeamStatusDto } from './dto/update-team-status.dto';
+import { CreateTeamAdminDto } from './dto/create-team-admin.dto';
+import { CreateTeamResponseDto } from './dto/create-team-response.dto';
+import { AssignParticipantDto } from '../team_participant/dto/assign-participant.dto';
+import { AssignMentorDto } from '../team_mentor/dto/assign-mentor.dto';
 
 @Controller('team')
 export class TeamController {
   constructor(private readonly teamService: TeamService) {}
 
   @Post()
-  create(@Body() createTeamDto: CreateTeamDto) {
-    return this.teamService.create(createTeamDto);
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'El admin crea un nuevo equipo en una edición' })
+  async createTeam(
+    @Body() dto: CreateTeamAdminDto,
+  ): Promise<CreateTeamResponseDto> {
+    return this.teamService.createTeam(dto);
   }
 
   @Get()
@@ -63,6 +73,28 @@ export class TeamController {
   ): Promise<TeamDetailResponseDto[]> {
     const user = req.user;
     return this.teamService.findMyTeams(user.id, user.role);
+  }
+
+  @Post('assign-participant')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'El admin asigna un participante a un equipo' })
+  async assignParticipant(
+    @Body() dto: AssignParticipantDto,
+  ): Promise<{ message: string }> {
+    return this.teamService.assignParticipant(dto);
+  }
+
+  @Post('assign-mentor')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'El admin asigna un mentor a un equipo' })
+  async assignMentor(
+    @Body() dto: AssignMentorDto,
+  ): Promise<{ message: string }> {
+    return this.teamService.assignMentor(dto);
   }
 
   @Patch(':id/status')
