@@ -34,6 +34,7 @@ import { UpdateTeamStatusDto } from './dto/update-team-status.dto';
 import { CreateTeamAdminDto } from './dto/create-team-admin.dto';
 import { CreateTeamResponseDto } from './dto/create-team-response.dto';
 import { AssignParticipantDto } from '../team_participant/dto/assign-participant.dto';
+import { AssignMentorDto } from '../team_mentor/dto/assign-mentor.dto';
 
 @Controller('team')
 export class TeamController {
@@ -83,6 +84,17 @@ export class TeamController {
     @Body() dto: AssignParticipantDto,
   ): Promise<{ message: string }> {
     return this.teamService.assignParticipant(dto);
+  }
+
+  @Post('assign-mentor')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'El admin asigna un mentor a un equipo' })
+  async assignMentor(
+    @Body() dto: AssignMentorDto,
+  ): Promise<{ message: string }> {
+    return this.teamService.assignMentor(dto);
   }
 
   @Patch(':id/status')

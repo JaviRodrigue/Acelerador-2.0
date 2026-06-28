@@ -21,6 +21,8 @@ import { CreateTeamResponseDto } from './dto/create-team-response.dto';
 import { TeamParticipant } from '../team_participant/entities/team_participant.entity';
 import { EditionParticipant } from '../../edition/edition_participant/entities/edition_participant.entity';
 import { AssignParticipantDto } from '../team_participant/dto/assign-participant.dto';
+import { EditionMentor } from '../../edition/edition_mentor/entities/edition_mentor.entity';
+import { AssignMentorDto } from '../team_mentor/dto/assign-mentor.dto';
 
 @Injectable()
 export class TeamService {
@@ -33,6 +35,8 @@ export class TeamService {
     private readonly teamParticipantRepository: Repository<TeamParticipant>,
     @InjectRepository(EditionParticipant)
     private readonly editionParticipantRepository: Repository<EditionParticipant>,
+    @InjectRepository(EditionMentor)
+    private readonly editionMentorRepository: Repository<EditionMentor>,
   ) {}
 
   create(createTeamDto: CreateTeamDto) {
@@ -165,5 +169,33 @@ export class TeamService {
     });
     await this.teamParticipantRepository.save(assignment);
     return { message: 'Participante asignado correctamente' };
+  }
+
+  async assignMentor(dto: AssignMentorDto): Promise<{ message: string }> {
+    const team = await this.teamRepository.findOne({ where: { id: dto.teamId } });
+    if (!team) {
+      throw new NotFoundException('Equipo no encontrado');
+    }
+
+    const mentor = await this.editionMentorRepository.findOne({
+      where: { id: dto.mentorId },
+    });
+    if (!mentor) {
+      throw new NotFoundException('Mentor no encontrado en esta edición');
+    }
+
+    const existing = await this.teamMentorRepository.findOne({
+      where: { teamId: dto.teamId, mentorId: dto.mentorId },
+    });
+    if (existing) {
+      throw new ConflictException('El mentor ya está asignado a este equipo');
+    }
+
+    const assignment = this.teamMentorRepository.create({
+      teamId: dto.teamId,
+      mentorId: dto.mentorId,
+    });
+    await this.teamMentorRepository.save(assignment);
+    return { message: 'Mentor asignado correctamente' };
   }
 }
