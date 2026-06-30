@@ -1,0 +1,136 @@
+import {
+  Injectable,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository, DataSource } from 'typeorm';
+import { Team } from '../team/team/entities/team.entity';
+import { Followup } from '../followup/entities/followup.entity';
+import { EditionParticipant } from '../edition/edition_participant/entities/edition_participant.entity';
+import { EditionStatus, UserRole as UserRoleEnum } from '../../database/enums';
+import { TeamProgressResponseDto } from './dto/team-progress-response.dto';
+import { MentorAlertResponseDto } from './dto/mentor-alerts-response.dto';
+import { UserParticipationResponseDto } from './dto/user-participation-response.dto';
+import { User } from '../user/user/entities/user.entity';
+import { Organization } from '../organization/organization/entities/organization.entity';
+import { OrganizationMember } from '../organization/organization_member/entities/organization_member.entity';
+import { Role } from '../user/role/entities/role.entity';
+import { UserRole as UserRoleEntity } from '../user/user_role/entities/user_role.entity';
+import { EnrollMentorDto } from './dto/enroll-mentor.dto';
+import * as bcrypt from 'bcrypt';
+
+@Injectable()
+export class AdminService {
+  constructor(
+    @InjectRepository(Team)
+    private readonly teamRepository: Repository<Team>,
+    @InjectRepository(Followup)
+    private readonly followupRepository: Repository<Followup>,
+    @InjectRepository(EditionParticipant)
+    private readonly editionParticipantRepository: Repository<EditionParticipant>,
+    private readonly dataSource: DataSource,
+  ) {}
+
+  async getTeamProgress(): Promise<TeamProgressResponseDto[]> {
+    const teams = await this.teamRepository
+      .createQueryBuilder('team')
+      .leftJoinAndSelect('team.project', 'project')
+      .leftJoinAndSelect('team.participants', 'participants')
+      .leftJoinAndSelect('team.followups', 'followups')
+      .orderBy('followups.created_at', 'DESC')
+      .getMany();
+
+    return teams.map((team) => TeamProgressResponseDto.from(team));
+  }
+
+  async getMentorAlerts(): Promise<MentorAlertResponseDto[]> {
+    const followups = await this.followupRepository
+      .createQueryBuilder('f')
+      .innerJoinAndSelect('f.team', 'team')
+      .innerJoinAndSelect('f.mentor', 'editionMentor')
+      .innerJoinAndSelect('editionMentor.user', 'user')
+      .where('f.alerts IS NOT NULL')
+      .andWhere("f.alerts != ''")
+      .orderBy('f.created_at', 'DESC')
+      .getMany();
+
+    return followups.map((f) => MentorAlertResponseDto.from(f));
+  }
+
+  async getUserParticipation(): Promise<UserParticipationResponseDto[]> {
+    const participants = await this.editionParticipantRepository
+      .createQueryBuilder('ep')
+      .innerJoinAndSelect('ep.user', 'user')
+      .innerJoinAndSelect('ep.edition', 'edition')
+      .leftJoinAndSelect('ep.organization', 'organization')
+      .leftJoinAndSelect('ep.teamAssignments', 'teamAssignments')
+      .leftJoinAndSelect('teamAssignments.team', 'team')
+      .where('edition.status IN (:...statuses)', {
+        statuses: [
+          EditionStatus.OPEN,
+          EditionStatus.ACTIVE,
+          EditionStatus.CLOSING,
+        ],
+      })
+      .orderBy('user.last_name', 'ASC')
+      .getMany();
+
+    return participants.map((p) => UserParticipationResponseDto.from(p));
+  }
+
+  async enrollMentor(dto: EnrollMentorDto): Promise<User> {
+    return await this.dataSource.transaction(async (manager) => {
+      // 1. Check if user exists
+      const existingUser = await manager.findOne(User, {
+        where: { email: dto.email },
+      });
+      if (existingUser) {
+        throw new ConflictException('A user with this email already exists');
+      }
+
+      // 2. Check if organization exists
+      const organization = await manager.findOne(Organization, {
+        where: { id: dto.organizationId },
+      });
+      if (!organization) {
+        throw new NotFoundException('Organization not found');
+      }
+
+      // 3. Create User
+      const hashedPassword = await bcrypt.hash(dto.password, 10);
+      const newUser = manager.create(User, {
+        firstName: dto.firstName,
+        lastName: dto.lastName,
+        email: dto.email,
+        phone: dto.phone,
+        password: hashedPassword,
+      });
+      const savedUser = await manager.save(newUser);
+
+      // 4. Assign MENTOR role
+      const mentorRole = await manager.findOne(Role, {
+        where: { name: UserRoleEnum.MENTOR },
+      });
+      if (!mentorRole) {
+        throw new NotFoundException('Mentor role not found in system');
+      }
+
+      const userRoleRecord = manager.create(UserRoleEntity, {
+        user: savedUser,
+        role: mentorRole,
+      });
+      await manager.save(userRoleRecord);
+
+      // 5. Create Organization Member
+      const newMember = manager.create(OrganizationMember, {
+        user: savedUser,
+        organization: organization,
+        role: 'COLLABORATOR',
+      });
+      await manager.save(newMember);
+
+      return savedUser;
+    });
+  }
+}

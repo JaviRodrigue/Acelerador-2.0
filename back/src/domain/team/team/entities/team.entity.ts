@@ -1,4 +1,13 @@
-import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
+  OneToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 import { TeamStatus } from '../../../../database/enums';
 import { Edition } from '../../../edition/edition/entities/edition.entity';
 import { Followup } from '../../../followup/entities/followup.entity';
@@ -14,7 +23,12 @@ export class Team {
   @Column()
   name: string;
 
-  @Column({ type: 'varchar', enum: TeamStatus, enumName: 'team_status', default: TeamStatus.FORMING })
+  @Column({
+    type: 'enum',
+    enum: TeamStatus,
+    enumName: 'team_status',
+    default: TeamStatus.FORMING,
+  })
   status: TeamStatus;
 
   @Column({ name: 'edition_id', type: 'uuid' })
@@ -23,15 +37,24 @@ export class Team {
   @Column({ name: 'project_id', type: 'uuid', nullable: true, unique: true })
   projectId?: string;
 
-  @CreateDateColumn({ name: 'created_at', type: 'datetime' })
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 
   @ManyToOne(() => Edition, (edition) => edition.teams, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'edition_id' })
+  @JoinColumn({
+    name: 'edition_id',
+    foreignKeyConstraintName: 'teams_edition_id_fkey',
+  })
   edition: Edition;
 
-  @OneToOne(() => Project, (project) => project.team, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'project_id' })
+  @OneToOne(() => Project, (project) => project.team, {
+    nullable: true,
+    onDelete: 'SET NULL',
+  })
+  @JoinColumn({
+    name: 'project_id',
+    foreignKeyConstraintName: 'teams_project_id_fkey',
+  })
   project?: Project;
 
   @OneToMany(() => TeamParticipant, (participant) => participant.team)

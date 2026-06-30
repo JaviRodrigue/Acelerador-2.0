@@ -12,6 +12,7 @@ import { Project } from '../../../project/entities/project.entity';
 import { Team } from '../../../team/team/entities/team.entity';
 import { EditionMentor } from '../../edition_mentor/entities/edition_mentor.entity';
 import { EditionParticipant } from '../../edition_participant/entities/edition_participant.entity';
+import { Milestone } from '../../milestone/entities/milestone.entity';
 
 @Entity('editions')
 export class Edition {
@@ -31,14 +32,14 @@ export class Edition {
   endDate: string;
 
   @Column({
-    type: 'varchar',
+    type: 'enum',
     enum: EditionStatus,
     enumName: 'edition_status',
     default: EditionStatus.PLANNED,
   })
   status: EditionStatus;
 
-  @CreateDateColumn({ name: 'created_at', type: 'datetime' })
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 
   @OneToMany(() => Project, (project) => project.edition)
@@ -58,4 +59,7 @@ export class Edition {
 
   @OneToMany(() => Certificate, (certificate) => certificate.edition)
   certificates: Certificate[];
+
+  @OneToMany(() => Milestone, (milestone) => milestone.edition)
+  milestones: Milestone[];
 }

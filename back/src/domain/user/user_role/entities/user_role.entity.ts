@@ -1,9 +1,16 @@
-import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+  Unique,
+} from 'typeorm';
 import { Role } from '../../role/entities/role.entity';
 import { User } from '../../user/entities/user.entity';
 
 @Entity('user_roles')
-@Index(['userId', 'roleId'], { unique: true })
+@Unique('user_roles_user_id_role_id_key', ['userId', 'roleId'])
 export class UserRole {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -15,10 +22,16 @@ export class UserRole {
   roleId: string;
 
   @ManyToOne(() => User, (user) => user.userRoles, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'user_id' })
+  @JoinColumn({
+    name: 'user_id',
+    foreignKeyConstraintName: 'user_roles_user_id_fkey',
+  })
   user: User;
 
   @ManyToOne(() => Role, (role) => role.userRoles, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'role_id' })
+  @JoinColumn({
+    name: 'role_id',
+    foreignKeyConstraintName: 'user_roles_role_id_fkey',
+  })
   role: Role;
 }

@@ -8,6 +8,9 @@ import * as bcrypt from 'bcrypt';
 import { Repository } from 'typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { FilterUsersQueryDto } from './dto/filter-users-query.dto';
+import { UserFilterResponseDto } from './dto/user-filter-response.dto';
+import { PaginatedUsersResponseDto } from './dto/paginated-users-response.dto';
 import { User } from './entities/user.entity';
 
 @Injectable()
@@ -53,6 +56,7 @@ export class UserService {
         userRoles: {
           role: true,
         },
+        organizationMembers: true,
       },
     });
 
@@ -93,5 +97,40 @@ export class UserService {
   async remove(id: string): Promise<void> {
     const user = await this.findOne(id);
     await this.userRepository.remove(user);
+  }
+
+  async findFiltered(
+    query: FilterUsersQueryDto,
+  ): Promise<PaginatedUsersResponseDto> {
+    const { search, role, active, page = 1, limit = 20 } = query;
+
+    const qb = this.userRepository
+      .createQueryBuilder('user')
+      .leftJoinAndSelect('user.userRoles', 'userRoles')
+      .leftJoinAndSelect('userRoles.role', 'role');
+
+    if (search) {
+      qb.andWhere(
+        '(LOWER(user.first_name) LIKE :search OR LOWER(user.last_name) LIKE :search OR LOWER(user.email) LIKE :search)',
+        { search: `%${search.toLowerCase()}%` },
+      );
+    }
+
+    if (role) {
+      qb.andWhere('role.name = :role', { role });
+    }
+
+    if (active !== undefined) {
+      qb.andWhere('user.active = :active', { active });
+    }
+
+    qb.orderBy('user.created_at', 'DESC')
+      .skip((page - 1) * limit)
+      .take(limit);
+
+    const [users, total] = await qb.getManyAndCount();
+
+    const data = users.map((u) => UserFilterResponseDto.from(u));
+    return PaginatedUsersResponseDto.from(data, total, page, limit);
   }
 }

@@ -23,11 +23,13 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     }
 
     const roles = user.userRoles?.map((userRole) => userRole.role.name) ?? [];
+    const organizationId = user.organizationMembers?.[0]?.organizationId;
 
     return {
       id: user.id,
       email: user.email,
       roles,
+      organizationId,
     };
   }
 }

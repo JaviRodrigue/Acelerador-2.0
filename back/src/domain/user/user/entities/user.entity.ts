@@ -29,13 +29,16 @@ export class User {
   @Column({ select: false })
   password: string;
 
+  @Column({ name: 'phone', nullable: true })
+  phone: string;
+
   @Column({ name: 'avatar_url', nullable: true })
   avatarUrl?: string;
 
   @Column({ default: true })
   active: boolean;
 
-  @CreateDateColumn({ name: 'created_at', type: 'datetime' })
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 
   @OneToMany(() => UserRole, (userRole) => userRole.user)

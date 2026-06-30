@@ -1,15 +1,31 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { EditionMentorService } from './edition_mentor.service';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+} from '@nestjs/common';
+import { UserRole } from '../../../database/enums';
+import { Roles } from '../../auth/decorators/roles.decorator';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../../auth/guards/roles.guard';
 import { CreateEditionMentorDto } from './dto/create-edition_mentor.dto';
 import { UpdateEditionMentorDto } from './dto/update-edition_mentor.dto';
+import { EditionMentorService } from './edition_mentor.service';
 
 @Controller('edition-mentor')
+@UseGuards(JwtAuthGuard)
 export class EditionMentorController {
   constructor(private readonly editionMentorService: EditionMentorService) {}
 
   @Post()
-  create(@Body() createEditionMentorDto: CreateEditionMentorDto) {
-    return this.editionMentorService.create(createEditionMentorDto);
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN)
+  create(@Body() createDto: CreateEditionMentorDto) {
+    return this.editionMentorService.create(createDto);
   }
 
   @Get()
@@ -19,16 +35,20 @@ export class EditionMentorController {
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.editionMentorService.findOne(+id);
+    return this.editionMentorService.findOne(id);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateEditionMentorDto: UpdateEditionMentorDto) {
-    return this.editionMentorService.update(+id, updateEditionMentorDto);
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN)
+  update(@Param('id') id: string, @Body() updateDto: UpdateEditionMentorDto) {
+    return this.editionMentorService.update(id, updateDto);
   }
 
   @Delete(':id')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN)
   remove(@Param('id') id: string) {
-    return this.editionMentorService.remove(+id);
+    return this.editionMentorService.remove(id);
   }
 }

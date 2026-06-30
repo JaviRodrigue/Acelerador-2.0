@@ -1,24 +1,68 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
-import { AuthenticatedUser } from '../../auth/interfaces/authenticated-user.interface';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  Req,
+  Request,
+  Query,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiResponse,
+} from '@nestjs/swagger';
 import { TeamService } from './team.service';
 import { CreateTeamDto } from './dto/create-team.dto';
 import { UpdateTeamDto } from './dto/update-team.dto';
+import { ActiveTeamResponseDto } from './dto/active-teams-response.dto';
 import { TeamDetailResponseDto } from './dto/team-detail-response.dto';
+import { TeamProjectQueryDto } from './dto/team-project-query.dto';
+import { TeamProjectResponseDto } from './dto/team-project-response.dto';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../../auth/guards/roles.guard';
+import { Roles } from '../../auth/decorators/roles.decorator';
+import { AuthenticatedUser } from '../../auth/interfaces/authenticated-user.interface';
+import { ProjectStatus, UserRole } from '../../../database/enums';
+import { UpdateTeamStatusDto } from './dto/update-team-status.dto';
+import { CreateTeamAdminDto } from './dto/create-team-admin.dto';
+import { CreateTeamResponseDto } from './dto/create-team-response.dto';
+import { AssignParticipantDto } from '../team_participant/dto/assign-participant.dto';
+import { AssignMentorDto } from '../team_mentor/dto/assign-mentor.dto';
 
 @Controller('team')
 export class TeamController {
   constructor(private readonly teamService: TeamService) {}
 
   @Post()
-  create(@Body() createTeamDto: CreateTeamDto) {
-    return this.teamService.create(createTeamDto);
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'El admin crea un nuevo equipo en una edición' })
+  async createTeam(
+    @Body() dto: CreateTeamAdminDto,
+  ): Promise<CreateTeamResponseDto> {
+    return this.teamService.createTeam(dto);
   }
 
   @Get()
   findAll() {
     return this.teamService.findAll();
+  }
+
+  @Get('active')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get all active teams (ADMIN)' })
+  @ApiResponse({ status: 200, type: [ActiveTeamResponseDto] })
+  getActiveTeams() {
+    return this.teamService.findActiveTeams();
   }
 
   @UseGuards(JwtAuthGuard)
@@ -29,6 +73,41 @@ export class TeamController {
   ): Promise<TeamDetailResponseDto[]> {
     const user = req.user;
     return this.teamService.findMyTeams(user.id, user.role);
+  }
+
+  @Post('assign-participant')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'El admin asigna un participante a un equipo' })
+  async assignParticipant(
+    @Body() dto: AssignParticipantDto,
+  ): Promise<{ message: string }> {
+    return this.teamService.assignParticipant(dto);
+  }
+
+  @Post('assign-mentor')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'El admin asigna un mentor a un equipo' })
+  async assignMentor(
+    @Body() dto: AssignMentorDto,
+  ): Promise<{ message: string }> {
+    return this.teamService.assignMentor(dto);
+  }
+
+  @Patch(':id/status')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.MENTOR)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'El mentor actualiza el estado de su equipo' })
+  async updateStatus(
+    @Param('id') teamId: string,
+    @Request() req,
+    @Body() dto: UpdateTeamStatusDto,
+  ) {
+    return this.teamService.updateTeamStatus(teamId, req.user.id, dto);
   }
 
   @Get(':id')
@@ -44,5 +123,21 @@ export class TeamController {
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.teamService.remove(+id);
+  }
+
+  @Get(':id/project')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get project assigned to a team (ADMIN)' })
+  @ApiParam({ name: 'id', type: String, description: 'Team UUID' })
+  @ApiQuery({ name: 'status', enum: ProjectStatus, required: false })
+  @ApiResponse({ status: 200, type: TeamProjectResponseDto })
+  @ApiResponse({ status: 404, description: 'Team not found' })
+  findTeamProject(
+    @Param('id') id: string,
+    @Query() query: TeamProjectQueryDto,
+  ) {
+    return this.teamService.findTeamProject(id, query);
   }
 }

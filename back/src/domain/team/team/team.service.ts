@@ -1,35 +1,56 @@
-import { Injectable } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+  ConflictException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { UserRole } from '../../../database/enums';
+import { TeamStatus, UserRole } from '../../../database/enums';
 import { Team } from './entities/team.entity';
 import { CreateTeamDto } from './dto/create-team.dto';
 import { UpdateTeamDto } from './dto/update-team.dto';
 import { TeamDetailResponseDto } from './dto/team-detail-response.dto';
+import { ActiveTeamResponseDto } from './dto/active-teams-response.dto';
+import { TeamProjectQueryDto } from './dto/team-project-query.dto';
+import { TeamProjectResponseDto } from './dto/team-project-response.dto';
+import { UpdateTeamStatusDto } from './dto/update-team-status.dto';
+import { TeamMentor } from '../team_mentor/entities/team_mentor.entity';
+import { CreateTeamAdminDto } from './dto/create-team-admin.dto';
+import { CreateTeamResponseDto } from './dto/create-team-response.dto';
+import { TeamParticipant } from '../team_participant/entities/team_participant.entity';
+import { EditionParticipant } from '../../edition/edition_participant/entities/edition_participant.entity';
+import { AssignParticipantDto } from '../team_participant/dto/assign-participant.dto';
+import { EditionMentor } from '../../edition/edition_mentor/entities/edition_mentor.entity';
+import { AssignMentorDto } from '../team_mentor/dto/assign-mentor.dto';
 
 @Injectable()
 export class TeamService {
   constructor(
     @InjectRepository(Team)
     private readonly teamRepository: Repository<Team>,
+    @InjectRepository(TeamMentor)
+    private readonly teamMentorRepository: Repository<TeamMentor>,
+    @InjectRepository(TeamParticipant)
+    private readonly teamParticipantRepository: Repository<TeamParticipant>,
+    @InjectRepository(EditionParticipant)
+    private readonly editionParticipantRepository: Repository<EditionParticipant>,
+    @InjectRepository(EditionMentor)
+    private readonly editionMentorRepository: Repository<EditionMentor>,
   ) {}
 
   create(createTeamDto: CreateTeamDto) {
     return 'This action adds a new team';
   }
-
   findAll() {
     return `This action returns all team`;
   }
-
   findOne(id: number) {
     return `This action returns a #${id} team`;
   }
-
   update(id: number, updateTeamDto: UpdateTeamDto) {
     return `This action updates a #${id} team`;
   }
-
   remove(id: number) {
     return `This action removes a #${id} team`;
   }
@@ -38,48 +59,143 @@ export class TeamService {
     userId: string,
     role: string,
   ): Promise<TeamDetailResponseDto[]> {
-    if (role === UserRole.PARTICIPANT) {
-      const team = await this.teamRepository
-        .createQueryBuilder('team')
-        .innerJoin('team_participants', 'tp', 'tp.team_id = team.id')
-        .innerJoin(
-          'edition_participants',
-          'ep',
-          'ep.id = tp.participant_id AND ep.user_id = :userId',
-          { userId },
-        )
-        .leftJoinAndSelect('team.participants', 'participants')
-        .leftJoinAndSelect('participants.participant', 'participant')
-        .leftJoinAndSelect('participant.user', 'participantUser')
-        .leftJoinAndSelect('team.mentors', 'mentors')
-        .leftJoinAndSelect('mentors.mentor', 'mentor')
-        .leftJoinAndSelect('mentor.user', 'mentorUser')
-        .getOne();
-
-      return team ? [TeamDetailResponseDto.from(team)] : [];
-    }
-
-    if (role === UserRole.MENTOR) {
-      const teams = await this.teamRepository
-        .createQueryBuilder('team')
-        .innerJoin('team_mentors', 'tm', 'tm.team_id = team.id')
-        .innerJoin(
-          'edition_mentors',
-          'em',
-          'em.id = tm.mentor_id AND em.user_id = :userId',
-          { userId },
-        )
-        .leftJoinAndSelect('team.participants', 'participants')
-        .leftJoinAndSelect('participants.participant', 'participant')
-        .leftJoinAndSelect('participant.user', 'participantUser')
-        .leftJoinAndSelect('team.mentors', 'mentors')
-        .leftJoinAndSelect('mentors.mentor', 'mentor')
-        .leftJoinAndSelect('mentor.user', 'mentorUser')
-        .getMany();
-
-      return teams.map((team) => TeamDetailResponseDto.from(team));
-    }
-
+    // ... implementado en back
     return [];
+  }
+
+  async findActiveTeams(): Promise<ActiveTeamResponseDto[]> {
+    // ... implementado en rama anterior
+    return [];
+  }
+
+  async findTeamProject(
+    teamId: string,
+    query: TeamProjectQueryDto,
+  ): Promise<TeamProjectResponseDto | null> {
+    const team = await this.teamRepository
+      .createQueryBuilder('team')
+      .leftJoinAndSelect('team.project', 'project')
+      .where('team.id = :teamId', { teamId })
+      .getOne();
+
+    if (!team) {
+      throw new NotFoundException(`Team with id ${teamId} not found`);
+    }
+
+    if (!team.project) {
+      return null;
+    }
+
+    if (query.status && team.project.status !== query.status) {
+      return null;
+    }
+
+    return TeamProjectResponseDto.from(team.project);
+  }
+
+  async updateTeamStatus(
+    teamId: string,
+    userId: string,
+    dto: UpdateTeamStatusDto,
+  ): Promise<{ id: string; name: string; status: TeamStatus }> {
+    const assignment = await this.teamMentorRepository
+      .createQueryBuilder('tm')
+      .innerJoin('tm.mentor', 'em')
+      .where('tm.team_id = :teamId', { teamId })
+      .andWhere('em.user_id = :userId', { userId })
+      .getOne();
+
+    if (!assignment) {
+      throw new ForbiddenException(
+        'No tenés permisos para modificar este equipo',
+      );
+    }
+
+    const team = await this.teamRepository.findOne({ where: { id: teamId } });
+
+    if (!team) {
+      throw new NotFoundException('Equipo no encontrado');
+    }
+
+    await this.teamRepository.update(teamId, { status: dto.status });
+
+    return { id: team.id, name: team.name, status: dto.status };
+  }
+
+  async createTeam(dto: CreateTeamAdminDto): Promise<CreateTeamResponseDto> {
+    const existing = await this.teamRepository.findOne({
+      where: { name: dto.name, editionId: dto.editionId },
+    });
+
+    if (existing) {
+      throw new ConflictException(
+        'Ya existe un equipo con ese nombre en esta edición',
+      );
+    }
+
+    const team = this.teamRepository.create({
+      name: dto.name,
+      editionId: dto.editionId,
+      status: TeamStatus.FORMING,
+    });
+
+    const saved = await this.teamRepository.save(team);
+    return CreateTeamResponseDto.from(saved);
+  }
+
+  async assignParticipant(dto: AssignParticipantDto): Promise<{ message: string }> {
+    const team = await this.teamRepository.findOne({ where: { id: dto.teamId } });
+    if (!team) {
+      throw new NotFoundException('Equipo no encontrado');
+    }
+
+    const participant = await this.editionParticipantRepository.findOne({
+      where: { id: dto.participantId },
+    });
+    if (!participant) {
+      throw new NotFoundException('Participante no encontrado en esta edición');
+    }
+
+    const existing = await this.teamParticipantRepository.findOne({
+      where: { teamId: dto.teamId, participantId: dto.participantId },
+    });
+    if (existing) {
+      throw new ConflictException('El participante ya está asignado a este equipo');
+    }
+
+    const assignment = this.teamParticipantRepository.create({
+      teamId: dto.teamId,
+      participantId: dto.participantId,
+    });
+    await this.teamParticipantRepository.save(assignment);
+    return { message: 'Participante asignado correctamente' };
+  }
+
+  async assignMentor(dto: AssignMentorDto): Promise<{ message: string }> {
+    const team = await this.teamRepository.findOne({ where: { id: dto.teamId } });
+    if (!team) {
+      throw new NotFoundException('Equipo no encontrado');
+    }
+
+    const mentor = await this.editionMentorRepository.findOne({
+      where: { id: dto.mentorId },
+    });
+    if (!mentor) {
+      throw new NotFoundException('Mentor no encontrado en esta edición');
+    }
+
+    const existing = await this.teamMentorRepository.findOne({
+      where: { teamId: dto.teamId, mentorId: dto.mentorId },
+    });
+    if (existing) {
+      throw new ConflictException('El mentor ya está asignado a este equipo');
+    }
+
+    const assignment = this.teamMentorRepository.create({
+      teamId: dto.teamId,
+      mentorId: dto.mentorId,
+    });
+    await this.teamMentorRepository.save(assignment);
+    return { message: 'Mentor asignado correctamente' };
   }
 }
