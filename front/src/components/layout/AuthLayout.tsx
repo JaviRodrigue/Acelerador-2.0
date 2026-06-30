@@ -1,0 +1,47 @@
+import type { ReactNode } from 'react';
+import { Box, Card, CardContent, Typography } from '@mui/material';
+
+interface AuthLayoutProps {
+  subtitle: string;
+  children: ReactNode;
+}
+
+export default function AuthLayout({ subtitle, children }: AuthLayoutProps) {
+  return (
+    <Box
+      sx={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        bgcolor: '#F8FAFC',
+        px: 2,
+      }}
+    >
+      <Card
+        sx={{
+          width: '100%',
+          maxWidth: 420,
+          borderRadius: 4,
+          boxShadow: '0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06)',
+        }}
+      >
+        <CardContent sx={{ p: 4 }}>
+          <Typography
+            variant="h5"
+            sx={{ fontWeight: 700, textAlign: 'center', mb: 0.5, color: '#0F172A' }}
+          >
+            Acelerador POLO
+          </Typography>
+          <Typography
+            variant="body2"
+            sx={{ textAlign: 'center', mb: 4, color: '#64748B' }}
+          >
+            {subtitle}
+          </Typography>
+          {children}
+        </CardContent>
+      </Card>
+    </Box>
+  );
+}

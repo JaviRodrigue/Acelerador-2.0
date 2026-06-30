@@ -1,0 +1,13 @@
+{
+  "name": "acelerador",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n back,front -c blue,green \"npm run --prefix back start:dev\" \"npm run --prefix front dev\"",
+    "dev:back": "npm run --prefix back start:dev",
+    "dev:front": "npm run --prefix front dev",
+    "build": "npm run --prefix back build && npm run --prefix front build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
