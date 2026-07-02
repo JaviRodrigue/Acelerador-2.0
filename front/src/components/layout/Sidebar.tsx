@@ -2,11 +2,24 @@
 import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { Drawer, List, ListItem, ListItemButton, ListItemText, Toolbar } from '@mui/material';
+import { useAuth } from '../../hooks/useAuth';
 
 const drawerWidth = 240;
 
+const ROLE_ACCESS: Record<string, string[]> = {
+  Dashboard:    ['ADMIN', 'PARTICIPANT', 'MENTOR', 'NGO_MANAGER', 'COMPANY_MANAGER', 'JUDGE'],
+  Ediciones:    ['ADMIN'],
+  ONGs:         ['ADMIN', 'NGO_MANAGER'],
+  Equipos:      ['ADMIN', 'PARTICIPANT', 'MENTOR'],
+  Seguimiento:  ['ADMIN', 'PARTICIPANT', 'MENTOR'],
+  Perfil:       ['ADMIN', 'PARTICIPANT', 'MENTOR', 'NGO_MANAGER', 'COMPANY_MANAGER', 'JUDGE'],
+};
+
 const Sidebar: React.FC = () => {
   const location = useLocation();
+  const { user } = useAuth();
+  const userRoles = user?.roles ?? [];
+
   const navItems = [
     { name: 'Dashboard', path: '/dashboard' },
     { name: 'Ediciones', path: '/ediciones' },
@@ -14,7 +27,10 @@ const Sidebar: React.FC = () => {
     { name: 'Equipos', path: '/equipos' },
     { name: 'Seguimiento', path: '/seguimiento' },
     { name: 'Perfil', path: '/perfil' },
-  ];
+  ].filter(item => {
+    const allowed = ROLE_ACCESS[item.name];
+    return allowed ? userRoles.some(r => allowed.includes(r)) : true;
+  });
 
   return (
     <Drawer

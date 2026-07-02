@@ -36,9 +36,14 @@ const DashboardLayout = () => (
   </Box>
 );
 
+const ROUTE_ROLES: Record<string, string[]> = {
+  '/ediciones': ['ADMIN'],
+  '/ongs': ['ADMIN', 'NGO_MANAGER'],
+};
+
 // Component to protect routes
 const PrivateRoute = () => {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
 
   if (isLoading) {
     return (
@@ -48,7 +53,16 @@ const PrivateRoute = () => {
     );
   }
 
-  return isAuthenticated ? <DashboardLayout /> : <Navigate to="/login" replace />;
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+
+  const path = window.location.pathname;
+  const basePath = '/' + path.split('/')[1];
+  const allowed = ROUTE_ROLES[basePath];
+  if (allowed && !user?.roles?.some(r => allowed.includes(r))) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return <DashboardLayout />;
 };
 
 function App() {
