@@ -2,21 +2,7 @@ import React from 'react';
 import { Card, CardContent, Typography, Box, Stack } from '@mui/material';
 import StatusChip from '../shared/StatusChip';
 import MemberCircles from './MemberCircles';
-
-// Define the shape of the team data we expect
-interface Member {
-  id: number;
-}
-
-type Status = 'Activo' | 'Pausado' | 'Rechazada' | 'Planificación' | 'Finalizada' | 'Ejecución';
-
-export interface Team {
-  id: number;
-  name: string;
-  projectName: string;
-  status: Status;
-  members: Member[];
-}
+import { Team } from '../../types/team';
 
 interface TeamCardProps {
   team: Team;
@@ -43,15 +29,15 @@ const TeamCard: React.FC<TeamCardProps> = ({ team }) => {
               Proyecto
             </Typography>
             <Typography variant="body1" color="text.primary">
-              {team.projectName}
+              {team.project?.title || 'No asignado'}
             </Typography>
           </Box>
 
           {/* Footer Section */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, pt: 2 }}>
-            <MemberCircles members={team.members} />
+            <MemberCircles count={team.participantCount || 0} />
             <Typography variant="body2" color="text.secondary">
-              {team.members.length} miembros
+              {team.participantCount || 0} miembros
             </Typography>
           </Box>
         </Stack>
