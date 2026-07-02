@@ -1,5 +1,5 @@
 import api from './auth.service';
-import type { Edition, EditionDetail, CreateEditionDto, UpdateEditionDto } from '../types/edition';
+import type { Edition, EditionInfo, PaginatedEditions, EditionDetail, CreateEditionDto, UpdateEditionDto } from '../types/edition';
 
 export async function getEditions(): Promise<Edition[]> {
   const { data } = await api.get<Edition[]>('/edition');
@@ -23,4 +23,14 @@ export async function getEdition(id: string): Promise<EditionDetail> {
 
 export async function deleteEdition(id: string): Promise<void> {
   await api.delete(`/edition/${id}`);
+}
+
+export async function getCurrentEdition(): Promise<EditionInfo> {
+  const { data } = await api.get<EditionInfo>('/edition/current');
+  return data;
+}
+
+export async function getEditionHistory(page = 1, limit = 10): Promise<PaginatedEditions> {
+  const { data } = await api.get<PaginatedEditions>('/edition/history', { params: { page, limit } });
+  return data;
 }

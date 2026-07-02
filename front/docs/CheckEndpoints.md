@@ -46,9 +46,9 @@
 | Endpoint | Backend | Frontend |
 |----------|---------|----------|
 | `POST /edition` | ✅ | `EditionManagePage.tsx` (General tab) |
-| `GET /edition` | ✅ | `EdicionesPage.tsx` |
-| `GET /edition/current` | ✅ | ❌ |
-| `GET /edition/history` | ✅ | ❌ |
+| `GET /edition` | ✅ | `api/editions.service.ts` |
+| `GET /edition/current` | ✅ | `EdicionesPage.tsx` (hero card) |
+| `GET /edition/history` | ✅ | `EdicionesPage.tsx` (listado paginado) |
 | `GET /edition/:id` | ✅ | `EditionManagePage.tsx` |
 | `PATCH /edition/:id` | ✅ | `EditionManagePage.tsx` |
 | `DELETE /edition/:id` | ✅ | `EdicionesPage.tsx` (menu) |

@@ -66,25 +66,6 @@ export class EditionController {
     return edition;
   }
 
-  @Get(':id')
-  async findOne(@Param('id') id: string): Promise<EditionDetailResponseDto> {
-    return this.editionService.findDetail(id);
-  }
-
-  @Patch(':id')
-  @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN)
-  update(@Param('id') id: string, @Body() updateEditionDto: UpdateEditionDto) {
-    return this.editionService.update(id, updateEditionDto);
-  }
-
-  @Delete(':id')
-  @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN)
-  remove(@Param('id') id: string) {
-    return this.editionService.remove(id);
-  }
-
   @Get('history')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
@@ -104,5 +85,24 @@ export class EditionController {
   })
   getEditionHistory(@Query() query: EditionListQueryDto) {
     return this.editionService.findAllPaginated(query);
+  }
+
+  @Get(':id')
+  async findOne(@Param('id') id: string): Promise<EditionDetailResponseDto> {
+    return this.editionService.findDetail(id);
+  }
+
+  @Patch(':id')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN)
+  update(@Param('id') id: string, @Body() updateEditionDto: UpdateEditionDto) {
+    return this.editionService.update(id, updateEditionDto);
+  }
+
+  @Delete(':id')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN)
+  remove(@Param('id') id: string) {
+    return this.editionService.remove(id);
   }
 }
