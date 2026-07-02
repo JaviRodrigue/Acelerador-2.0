@@ -15,6 +15,7 @@ import { UserRole as UserRoleEntity } from '../user/user_role/entities/user_role
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { JwtPayload } from './interfaces/jwt-payload.interface';
+import { RefreshJwtPayload } from './interfaces/refresh-jwt-payload.interface';
 
 @Injectable()
 export class AuthService {
@@ -62,6 +63,45 @@ export class AuthService {
     return this.buildAuthResponse(user);
   }
 
+  async refresh(refreshToken: string) {
+    try {
+      const payload = await this.jwtService.verifyAsync<RefreshJwtPayload>(
+        refreshToken,
+        { secret: process.env.JWT_REFRESH_SECRET ?? process.env.JWT_SECRET },
+      );
+
+      const user = await this.userService.findOne(payload.sub);
+
+      if (!user || !user.active || !user.refreshToken) {
+        throw new UnauthorizedException('Invalid refresh token');
+      }
+
+      const isTokenValid = await bcrypt.compare(
+        refreshToken,
+        user.refreshToken,
+      );
+
+      if (!isTokenValid) {
+        // Token reuse detected! Invalidate all user sessions.
+        await this.userService.updateRefreshToken(user.id, '', new Date(0));
+        throw new UnauthorizedException(
+          'Token reuse detected. Please login again.',
+        );
+      }
+
+      if (
+        user.refreshTokenExpiresAt &&
+        user.refreshTokenExpiresAt < new Date()
+      ) {
+        throw new UnauthorizedException('Refresh token expired');
+      }
+
+      return this.buildAuthResponse(user);
+    } catch {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+  }
+
   async me(userId: string) {
     const user = await this.userService.findOne(userId);
     return this.serializeUser(user);
@@ -88,7 +128,7 @@ export class AuthService {
     );
   }
 
-  private buildAuthResponse(user: User) {
+  private async buildAuthResponse(user: User) {
     const serializedUser = this.serializeUser(user);
     const payload: JwtPayload = {
       sub: user.id,
@@ -96,8 +136,28 @@ export class AuthService {
       roles: serializedUser.roles,
     };
 
+    const accessToken = this.jwtService.sign(payload);
+
+    const refreshPayload: RefreshJwtPayload = {
+      sub: user.id,
+    };
+    const refreshToken = this.jwtService.sign(refreshPayload, {
+      secret: process.env.JWT_REFRESH_SECRET ?? process.env.JWT_SECRET,
+      expiresIn: '7d',
+    });
+
+    const hashedRefreshToken = await bcrypt.hash(refreshToken, 10);
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+    await this.userService.updateRefreshToken(
+      user.id,
+      hashedRefreshToken,
+      expiresAt,
+    );
+
     return {
-      accessToken: this.jwtService.sign(payload),
+      accessToken,
+      refreshToken,
       user: serializedUser,
     };
   }

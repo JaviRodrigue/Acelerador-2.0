@@ -28,13 +28,15 @@ export class UserService {
     }
 
     const password = await bcrypt.hash(createUserDto.password, 10);
-    const user = this.userRepository.create({
-      ...createUserDto,
+
+    const newUser = this.userRepository.create({
+      firstName: createUserDto.firstName,
+      lastName: createUserDto.lastName,
       email: createUserDto.email.toLowerCase(),
       password,
+      avatarUrl: createUserDto.avatarUrl,
     });
-
-    const savedUser = await this.userRepository.save(user);
+    const savedUser = await this.userRepository.save(newUser);
 
     return this.findOne(savedUser.id);
   }
@@ -50,15 +52,16 @@ export class UserService {
   }
 
   async findOne(id: string): Promise<User> {
-    const user = await this.userRepository.findOne({
-      where: { id },
-      relations: {
-        userRoles: {
-          role: true,
-        },
-        organizationMembers: true,
-      },
-    });
+    const user = await this.userRepository
+      .createQueryBuilder('user')
+      .addSelect('user.password')
+      .addSelect('user.refreshToken')
+      .addSelect('user.refreshTokenExpiresAt')
+      .leftJoinAndSelect('user.userRoles', 'userRoles')
+      .leftJoinAndSelect('userRoles.role', 'role')
+      .leftJoinAndSelect('user.organizationMembers', 'organizationMembers')
+      .where('user.id = :id', { id })
+      .getOne();
 
     if (!user) {
       throw new NotFoundException('User not found');
@@ -71,6 +74,8 @@ export class UserService {
     return this.userRepository
       .createQueryBuilder('user')
       .addSelect('user.password')
+      .addSelect('user.refreshToken')
+      .addSelect('user.refreshTokenExpiresAt')
       .leftJoinAndSelect('user.userRoles', 'userRoles')
       .leftJoinAndSelect('userRoles.role', 'role')
       .where('user.email = :email', { email: email.toLowerCase() })
@@ -94,9 +99,15 @@ export class UserService {
     return this.findOne(id);
   }
 
-  async remove(id: string): Promise<void> {
-    const user = await this.findOne(id);
-    await this.userRepository.remove(user);
+  async updateRefreshToken(
+    id: string,
+    refreshToken: string,
+    expiresAt: Date,
+  ): Promise<void> {
+    await this.userRepository.update(id, {
+      refreshToken,
+      refreshTokenExpiresAt: expiresAt,
+    });
   }
 
   async findFiltered(
@@ -132,5 +143,12 @@ export class UserService {
 
     const data = users.map((u) => UserFilterResponseDto.from(u));
     return PaginatedUsersResponseDto.from(data, total, page, limit);
+  }
+  async remove(id: string): Promise<void> {
+    const result = await this.userRepository.delete(id);
+
+    if (result.affected === 0) {
+      throw new NotFoundException(`User with ID ${id} not found`);
+    }
   }
 }
