@@ -15,6 +15,7 @@ import {
 } from './dto/edition-list-response.dto';
 import { Edition } from './entities/edition.entity';
 import { EditionInfoResponseDto } from './dto/edition-info-response.dto';
+import { EditionDetailResponseDto } from './dto/edition-detail-response.dto';
 
 @Injectable()
 export class EditionService {
@@ -68,8 +69,8 @@ export class EditionService {
       relations: {
         projects: true,
         teams: true,
-        participants: true,
-        mentors: true,
+        participants: { user: true, organization: true },
+        mentors: { user: true, organization: true },
         milestones: true,
       },
     });
@@ -79,6 +80,11 @@ export class EditionService {
     }
 
     return edition;
+  }
+
+  async findDetail(id: string): Promise<EditionDetailResponseDto> {
+    const edition = await this.findOne(id);
+    return EditionDetailResponseDto.from(edition);
   }
 
   async update(

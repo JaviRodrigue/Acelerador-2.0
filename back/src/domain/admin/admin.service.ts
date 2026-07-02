@@ -32,14 +32,18 @@ export class AdminService {
     private readonly dataSource: DataSource,
   ) {}
 
-  async getTeamProgress(): Promise<TeamProgressResponseDto[]> {
-    const teams = await this.teamRepository
+  async getTeamProgress(editionId?: string): Promise<TeamProgressResponseDto[]> {
+    const query = this.teamRepository
       .createQueryBuilder('team')
       .leftJoinAndSelect('team.project', 'project')
       .leftJoinAndSelect('team.participants', 'participants')
-      .leftJoinAndSelect('team.followups', 'followups')
-      .orderBy('followups.created_at', 'DESC')
-      .getMany();
+      .leftJoinAndSelect('team.followups', 'followups');
+
+    if (editionId) {
+      query.where('team.editionId = :editionId', { editionId });
+    }
+
+    const teams = await query.orderBy('followups.created_at', 'DESC').getMany();
 
     return teams.map((team) => TeamProgressResponseDto.from(team));
   }
@@ -58,23 +62,24 @@ export class AdminService {
     return followups.map((f) => MentorAlertResponseDto.from(f));
   }
 
-  async getUserParticipation(): Promise<UserParticipationResponseDto[]> {
-    const participants = await this.editionParticipantRepository
+  async getUserParticipation(editionId?: string): Promise<UserParticipationResponseDto[]> {
+    const query = this.editionParticipantRepository
       .createQueryBuilder('ep')
       .innerJoinAndSelect('ep.user', 'user')
       .innerJoinAndSelect('ep.edition', 'edition')
       .leftJoinAndSelect('ep.organization', 'organization')
       .leftJoinAndSelect('ep.teamAssignments', 'teamAssignments')
-      .leftJoinAndSelect('teamAssignments.team', 'team')
-      .where('edition.status IN (:...statuses)', {
-        statuses: [
-          EditionStatus.OPEN,
-          EditionStatus.ACTIVE,
-          EditionStatus.CLOSING,
-        ],
-      })
-      .orderBy('user.last_name', 'ASC')
-      .getMany();
+      .leftJoinAndSelect('teamAssignments.team', 'team');
+
+    if (editionId) {
+      query.where('ep.editionId = :editionId', { editionId });
+    } else {
+      query.where('edition.status IN (:...statuses)', {
+        statuses: [EditionStatus.OPEN, EditionStatus.ACTIVE, EditionStatus.CLOSING],
+      });
+    }
+
+    const participants = await query.orderBy('user.last_name', 'ASC').getMany();
 
     return participants.map((p) => UserParticipationResponseDto.from(p));
   }

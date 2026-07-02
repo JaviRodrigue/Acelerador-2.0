@@ -3,6 +3,7 @@ import {
   Get,
   Post,
   Body,
+  Query,
   UseGuards,
   ForbiddenException,
   Req,
@@ -28,9 +29,11 @@ export class AdminController {
   constructor(private readonly adminService: AdminService) {}
 
   @Get('team-progress')
-  @ApiOperation({ summary: 'Visualiza el avance de todos los equipos activos' })
-  getTeamProgress(): Promise<TeamProgressResponseDto[]> {
-    return this.adminService.getTeamProgress();
+  @ApiOperation({ summary: 'Visualiza el avance de equipos' })
+  getTeamProgress(
+    @Query('editionId') editionId?: string,
+  ): Promise<TeamProgressResponseDto[]> {
+    return this.adminService.getTeamProgress(editionId);
   }
 
   @Get('mentor-alerts')
@@ -43,10 +46,12 @@ export class AdminController {
 
   @Get('user-participation')
   @ApiOperation({
-    summary: 'Visualiza la participación de usuarios en la edición activa',
+    summary: 'Visualiza la participación de usuarios',
   })
-  getUserParticipation(): Promise<UserParticipationResponseDto[]> {
-    return this.adminService.getUserParticipation();
+  getUserParticipation(
+    @Query('editionId') editionId?: string,
+  ): Promise<UserParticipationResponseDto[]> {
+    return this.adminService.getUserParticipation(editionId);
   }
 
   @Post('enroll-mentor')

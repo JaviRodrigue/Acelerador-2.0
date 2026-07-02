@@ -1,23 +1,325 @@
-// src/pages/ONGsPage.tsx
-import React from 'react';
-import { Box, Typography } from '@mui/material';
+import { useState, useEffect } from 'react';
+import {
+  Box, Typography, Table, TableBody, TableCell, TableContainer,
+  TableHead, TableRow, Paper, Button, Chip, CircularProgress,
+  Dialog, DialogTitle, DialogContent, DialogActions,
+  TextField, Select, MenuItem, FormControl, InputLabel, IconButton,
+} from '@mui/material';
+import { Add, Delete } from '@mui/icons-material';
+import type { Organization, OrganizationType, CreateOrganizationDto, CreateOrganizationReferentDto } from '../types/organization';
+import { ORG_TYPE_LABELS, ORG_TYPE_COLORS } from '../types/organization';
+import { getOrganizations, createOrganization } from '../api/organizations.service';
+import { getApiError } from '../api/auth.service';
 
-const ONGsPage: React.FC = () => {
+function formatDate(iso: string) {
+  const [y, m, d] = iso.slice(0, 10).split('-');
+  return `${d}/${m}/${y}`;
+}
+
+const EMPTY_REFERENT: CreateOrganizationReferentDto = { firstName: '', lastName: '', email: '', jobTitle: '' };
+const EMPTY_FORM: CreateOrganizationDto = { name: '', type: 'NGO', description: '', referents: [] };
+
+export default function ONGsPage() {
+  const [orgs, setOrgs] = useState<Organization[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const [detailOrg, setDetailOrg] = useState<Organization | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
+
+  const [createOpen, setCreateOpen] = useState(false);
+  const [form, setForm] = useState<CreateOrganizationDto>(EMPTY_FORM);
+  const [submitting, setSubmitting] = useState(false);
+  const [createError, setCreateError] = useState('');
+
+  const fetchOrgs = () => {
+    setLoading(true);
+    setError('');
+    getOrganizations()
+      .then(data => setOrgs(data.filter(o => o.type === 'NGO')))
+      .catch(e => setError(getApiError(e)))
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(fetchOrgs, []);
+
+  const handleOpenDetail = (org: Organization) => {
+    setDetailOrg(org);
+    setDetailOpen(true);
+  };
+
+  const handleCloseDetail = () => {
+    setDetailOpen(false);
+    setDetailOrg(null);
+  };
+
+  const handleOpenCreate = () => {
+    setForm({ ...EMPTY_FORM, referents: [{ ...EMPTY_REFERENT }] });
+    setCreateError('');
+    setCreateOpen(true);
+  };
+
+  const handleCloseCreate = () => {
+    setCreateOpen(false);
+    setForm(EMPTY_FORM);
+    setCreateError('');
+  };
+
+  const addReferent = () => {
+    setForm(f => ({ ...f, referents: [...(f.referents ?? []), { ...EMPTY_REFERENT }] }));
+  };
+
+  const removeReferent = (i: number) => {
+    setForm(f => ({ ...f, referents: f.referents?.filter((_, idx) => idx !== i) }));
+  };
+
+  const updateReferent = (i: number, field: keyof CreateOrganizationReferentDto, value: string) => {
+    setForm(f => {
+      const refs = [...(f.referents ?? [])];
+      refs[i] = { ...refs[i], [field]: value };
+      return { ...f, referents: refs };
+    });
+  };
+
+  const handleCreate = async () => {
+    if (!form.name) return;
+    setSubmitting(true);
+    setCreateError('');
+    try {
+      await createOrganization(form);
+      handleCloseCreate();
+      fetchOrgs();
+    } catch (e) {
+      setCreateError(getApiError(e));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8 }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: '100%',
-        width: '100%',
-      }}
-    >
-      <Typography variant="h2" component="h1" sx={{ fontWeight: 'bold' }}>
-        ONGS
-      </Typography>
+    <Box sx={{ bgcolor: '#F8FAFC', minHeight: '100%', p: 3 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+        <Typography variant="h4" fontWeight={700} color="#0F172A">
+          ONGs
+        </Typography>
+        <Button
+          variant="contained"
+          startIcon={<Add />}
+          onClick={handleOpenCreate}
+          sx={{ bgcolor: '#6366F1', borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
+        >
+          + Registrar ONG
+        </Button>
+      </Box>
+
+      {error && <Typography color="error" sx={{ mb: 2 }}>{error}</Typography>}
+
+      <TableContainer component={Paper} variant="outlined" sx={{ border: '1px solid #E2E8F0' }}>
+        <Table>
+          <TableHead>
+            <TableRow sx={{ '& th': { borderBottom: '1px solid #E2E8F0', py: 1.5 } }}>
+              <TableCell sx={{ fontWeight: 600, color: '#64748B', fontSize: 12 }}>Nombre</TableCell>
+              <TableCell sx={{ fontWeight: 600, color: '#64748B', fontSize: 12 }}>Contacto</TableCell>
+              <TableCell sx={{ fontWeight: 600, color: '#64748B', fontSize: 12 }}>Proyecto</TableCell>
+              <TableCell sx={{ fontWeight: 600, color: '#64748B', fontSize: 12 }}>Estado</TableCell>
+              <TableCell sx={{ fontWeight: 600, color: '#64748B', fontSize: 12 }}>Acciones</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {orgs.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={5} align="center" sx={{ py: 4, color: '#64748B' }}>
+                  No se encontraron ONGs
+                </TableCell>
+              </TableRow>
+            )}
+            {orgs.map(org => {
+              const contact = org.members?.[0]?.user;
+              return (
+                <TableRow
+                  key={org.id}
+                  sx={{ '& td': { borderBottom: '1px solid #E2E8F0', py: 2 } }}
+                >
+                  <TableCell sx={{ fontWeight: 500, color: '#0F172A', fontSize: 13 }}>
+                    {org.name}
+                  </TableCell>
+                  <TableCell sx={{ color: '#64748B', fontSize: 13 }}>
+                    {contact ? `${contact.firstName} ${contact.lastName}` : '—'}
+                    <br />
+                    <Typography component="span" variant="caption" color="#64748B">
+                      {contact?.email ?? ''}
+                    </Typography>
+                  </TableCell>
+                  <TableCell sx={{ color: '#0F172A', fontSize: 13 }}>
+                    {org.description ?? '—'}
+                  </TableCell>
+                  <TableCell>
+                    <Chip
+                      label={org.active ? 'Activa' : 'Inactiva'}
+                      size="small"
+                      sx={{
+                        borderRadius: 3,
+                        bgcolor: org.active ? 'rgba(16, 185, 129, 0.15)' : 'rgba(148, 163, 184, 0.15)',
+                        color: org.active ? '#10B981' : '#94A3B8',
+                        fontWeight: 600,
+                        fontSize: 11,
+                      }}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Typography
+                      component="a"
+                      href="#"
+                      sx={{ color: '#6366F1', fontWeight: 600, fontSize: 13, textDecoration: 'none', cursor: 'pointer' }}
+                      onClick={e => { e.preventDefault(); handleOpenDetail(org); }}
+                    >
+                      Ver detalle
+                    </Typography>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </TableContainer>
+
+      {/* Detail Dialog */}
+      <Dialog open={detailOpen} onClose={handleCloseDetail} maxWidth="sm" fullWidth>
+        <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          {detailOrg?.name ?? 'ONG'}
+          {detailOrg && (
+            <Chip label={ORG_TYPE_LABELS[detailOrg.type]} color={ORG_TYPE_COLORS[detailOrg.type]} size="small" />
+          )}
+        </DialogTitle>
+        <DialogContent>
+          {detailOrg && (
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <Box>
+                <Typography variant="body2" color="text.secondary">Descripción</Typography>
+                <Typography variant="body1">{detailOrg.description ?? '—'}</Typography>
+              </Box>
+              <Box sx={{ display: 'flex', gap: 4 }}>
+                <Box>
+                  <Typography variant="body2" color="text.secondary">Estado</Typography>
+                  <Chip
+                    label={detailOrg.active ? 'Activa' : 'Inactiva'}
+                    size="small"
+                    sx={{
+                      mt: 0.5,
+                      bgcolor: detailOrg.active ? 'rgba(16, 185, 129, 0.15)' : 'rgba(148, 163, 184, 0.15)',
+                      color: detailOrg.active ? '#10B981' : '#94A3B8',
+                      fontWeight: 600,
+                    }}
+                  />
+                </Box>
+                <Box>
+                  <Typography variant="body2" color="text.secondary">Registrada</Typography>
+                  <Typography variant="body1">{formatDate(detailOrg.createdAt)}</Typography>
+                </Box>
+              </Box>
+              <Box>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                  Miembros ({detailOrg.members.length})
+                </Typography>
+                {detailOrg.members.length === 0 ? (
+                  <Typography variant="body2" color="text.secondary">Sin miembros</Typography>
+                ) : (
+                  <TableContainer component={Paper} variant="outlined">
+                    <Table size="small">
+                      <TableHead>
+                        <TableRow>
+                          <TableCell sx={{ fontWeight: 600, fontSize: 12 }}>Nombre</TableCell>
+                          <TableCell sx={{ fontWeight: 600, fontSize: 12 }}>Email</TableCell>
+                          <TableCell sx={{ fontWeight: 600, fontSize: 12 }}>Cargo</TableCell>
+                        </TableRow>
+                      </TableHead>
+                      <TableBody>
+                        {detailOrg.members.map(m => (
+                          <TableRow key={m.id}>
+                            <TableCell>{m.user.firstName} {m.user.lastName}</TableCell>
+                            <TableCell>{m.user.email}</TableCell>
+                            <TableCell>{m.jobTitle ?? m.role}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </TableContainer>
+                )}
+              </Box>
+            </Box>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCloseDetail}>Cerrar</Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Create Dialog */}
+      <Dialog open={createOpen} onClose={handleCloseCreate} maxWidth="sm" fullWidth>
+        <DialogTitle>Registrar ONG</DialogTitle>
+        <DialogContent>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+            {createError && <Typography color="error" variant="body2">{createError}</Typography>}
+            <TextField
+              label="Nombre"
+              fullWidth
+              value={form.name}
+              onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
+            />
+            <FormControl fullWidth>
+              <InputLabel>Tipo</InputLabel>
+              <Select
+                value={form.type}
+                label="Tipo"
+                onChange={e => setForm(f => ({ ...f, type: e.target.value as OrganizationType }))}
+              >
+                {(Object.entries(ORG_TYPE_LABELS) as [OrganizationType, string][]).map(([key, label]) => (
+                  <MenuItem key={key} value={key}>{label}</MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <TextField
+              label="Descripción"
+              fullWidth
+              multiline
+              rows={3}
+              value={form.description}
+              onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
+            />
+            <Box>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                <Typography variant="subtitle2" color="text.secondary">Referentes</Typography>
+                <Button size="small" variant="outlined" onClick={addReferent}>+ Agregar</Button>
+              </Box>
+              {(form.referents ?? []).map((ref, i) => (
+                <Box key={i} sx={{ display: 'flex', gap: 1, mb: 1, alignItems: 'flex-start' }}>
+                  <Box sx={{ flex: 1, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                    <TextField size="small" label="Nombre" value={ref.firstName} onChange={e => updateReferent(i, 'firstName', e.target.value)} sx={{ flex: 1, minWidth: 100 }} />
+                    <TextField size="small" label="Apellido" value={ref.lastName} onChange={e => updateReferent(i, 'lastName', e.target.value)} sx={{ flex: 1, minWidth: 100 }} />
+                    <TextField size="small" label="Email" value={ref.email} onChange={e => updateReferent(i, 'email', e.target.value)} sx={{ flex: 1, minWidth: 140 }} />
+                    <TextField size="small" label="Cargo" value={ref.jobTitle ?? ''} onChange={e => updateReferent(i, 'jobTitle', e.target.value)} sx={{ flex: 1, minWidth: 100 }} />
+                  </Box>
+                  <IconButton size="small" onClick={() => removeReferent(i)} sx={{ mt: 0.5 }}><Delete fontSize="small" /></IconButton>
+                </Box>
+              ))}
+            </Box>
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCloseCreate}>Cancelar</Button>
+          <Button variant="contained" onClick={handleCreate} disabled={submitting || !form.name}>
+            {submitting ? 'Registrando...' : 'Registrar'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
-};
-
-export default ONGsPage;
+}

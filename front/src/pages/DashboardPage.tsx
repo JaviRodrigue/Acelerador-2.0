@@ -1,23 +1,336 @@
-// src/pages/DashboardPage.tsx
-import React from 'react';
-import { Box, Typography } from '@mui/material';
+import { useState, useEffect, useMemo } from 'react';
+import {
+  Box, Typography, Paper, CircularProgress, Select, MenuItem, FormControl, InputLabel,
+  Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip,
+} from '@mui/material';
+import MetricCard from '../components/MetricCard';
+import type { Edition, EditionDetail, MilestoneSummary } from '../types/edition';
+import { getEdition } from '../api/editions.service';
+import {
+  getDashboardData, getMentorAlerts, getUserParticipation, getTeamProgress,
+  type MentorAlert, type UserParticipation, type TeamProgress, type OrgItem,
+} from '../api/dashboard.service';
+import { getApiError } from '../api/auth.service';
 
-const DashboardPage: React.FC = () => {
-  return (
-    <Box
-      sx={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: '100%',
-        width: '100%',
-      }}
-    >
-      <Typography variant="h2" component="h1" sx={{ fontWeight: 'bold' }}>
-        DASHBOARD
-      </Typography>
-    </Box>
-  );
+const STEPS = [
+  { label: 'Planificación', key: 'PLANNED' },
+  { label: 'Convocatoria', key: 'OPEN' },
+  { label: 'Armado equipos', key: 'TEAMS' },
+  { label: 'Ejecución', key: 'ACTIVE' },
+  { label: 'Evaluación', key: 'CLOSING' },
+  { label: 'Cierre', key: 'FINISHED' },
+];
+
+const STATUS_COLORS: Record<string, 'default' | 'primary' | 'info' | 'warning' | 'success'> = {
+  PLANNED: 'default', OPEN: 'info', ACTIVE: 'primary', CLOSING: 'warning', FINISHED: 'success', ARCHIVED: 'default',
 };
 
-export default DashboardPage;
+function getStepIndex(detail: EditionDetail): number {
+  const m: Record<string, number> = { PLANNED: 0, OPEN: 1, ACTIVE: 3, CLOSING: 4, FINISHED: 5, ARCHIVED: 5 };
+  const base = m[detail.status] ?? 0;
+  if (detail.status === 'ACTIVE') {
+    const tf = detail.milestones.find((ms) => ms.name === 'Formación de equipos');
+    return tf?.status === 'COMPLETED' ? 3 : 2;
+  }
+  return base;
+}
+
+function getProgress(detail: EditionDetail): number {
+  if (!detail.milestones.length) return 0;
+  const done = detail.milestones.filter((m) => m.status === 'COMPLETED').length;
+  return Math.round((done / detail.milestones.length) * 100);
+}
+
+function upcomingMilestones(ms: MilestoneSummary[]): MilestoneSummary[] {
+  return [...ms.filter((m) => m.status !== 'COMPLETED')].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+}
+
+export default function DashboardPage() {
+  const [allEditions, setAllEditions] = useState<Edition[]>([]);
+  const [orgs, setOrgs] = useState<OrgItem[]>([]);
+  const [detail, setDetail] = useState<EditionDetail | null>(null);
+  const [selectedEditionId, setSelectedEditionId] = useState<string | ''>('');
+  const [alerts, setAlerts] = useState<MentorAlert[]>([]);
+  const [participation, setParticipation] = useState<UserParticipation[]>([]);
+  const [teamProgress, setTeamProgress] = useState<TeamProgress[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    setLoading(true);
+    getDashboardData()
+      .then((dash) => {
+        setAllEditions(dash.editions);
+        setOrgs(dash.organizations);
+        setDetail(dash.currentEditionDetail);
+        const editionId = dash.currentEdition?.id;
+        if (editionId) setSelectedEditionId(editionId);
+        return Promise.all([
+          getMentorAlerts(),
+          getUserParticipation(editionId),
+          getTeamProgress(editionId),
+        ]);
+      })
+      .then(([mentorAlerts, userPart, teams]) => {
+        setAlerts(mentorAlerts);
+        setParticipation(userPart);
+        setTeamProgress(teams);
+      })
+      .catch((e) => setError(getApiError(e)))
+      .finally(() => setLoading(false));
+  }, []);
+
+  useEffect(() => {
+    if (!selectedEditionId) return;
+    getEdition(selectedEditionId).then(setDetail).catch(() => {});
+    getUserParticipation(selectedEditionId).then(setParticipation).catch(() => {});
+    getTeamProgress(selectedEditionId).then(setTeamProgress).catch(() => {});
+  }, [selectedEditionId]);
+
+  const orgDist = useMemo(() => {
+    const groups: Record<string, number> = {};
+    for (const o of orgs) {
+      if (!o.active) continue;
+      const key = o.type === 'NGO' ? 'ONGs' : o.type === 'COMPANY' ? 'Empresas' : o.type === 'EDUCATIONAL_INSTITUTION' ? 'Educativas' : o.type;
+      groups[key] = (groups[key] ?? 0) + 1;
+    }
+    return groups;
+  }, [orgs]);
+
+  if (loading) {
+    return <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8 }}><CircularProgress /></Box>;
+  }
+
+  return (
+    <Box sx={{ minHeight: '100%', bgcolor: '#f0f4f8', p: 3 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 3, flexWrap: 'wrap', gap: 2 }}>
+        <Box>
+          <Typography variant="h4" sx={{ fontWeight: 800, color: '#1a237e' }}>Dashboard</Typography>
+          <Typography variant="body1" sx={{ color: '#78909c' }}>Resumen general del Acelerador</Typography>
+        </Box>
+        <FormControl size="small" sx={{ minWidth: 220 }}>
+          <InputLabel>Edición</InputLabel>
+          <Select value={selectedEditionId} label="Edición" onChange={(e) => setSelectedEditionId(e.target.value)}>
+            {allEditions.map((ed) => <MenuItem key={ed.id} value={ed.id}>{ed.name}</MenuItem>)}
+          </Select>
+        </FormControl>
+      </Box>
+
+      {error && <Typography color="error" sx={{ mb: 2 }}>{error}</Typography>}
+
+      <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mb: 3 }}>
+        <MetricCard label="ONGs activas" value={orgs.filter((o) => o.active).length} footer="Registradas" />
+        <MetricCard label="Ediciones" value={allEditions.length} footer={detail?.name ?? '—'} />
+        <MetricCard label="Participantes" value={detail?.participants.length ?? 0} footer="En edición" />
+        <MetricCard label="Mentores" value={detail?.mentors.length ?? 0} footer="Asignados" />
+        <MetricCard label="Proyectos" value={detail?.projects.length ?? 0} footer="En edición" />
+        <MetricCard label="Equipos" value={detail?.teams.length ?? 0} footer="Creados" />
+      </Box>
+
+      {detail ? (
+        <>
+          <EditionProgress detail={detail} />
+
+          {Object.keys(orgDist).length > 0 && (
+            <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', my: 3 }}>
+              {Object.entries(orgDist).map(([label, count]) => (
+                <Paper key={label} variant="outlined" sx={{ flex: '1 1 140px', p: 2, borderRadius: 2, borderColor: '#e0e0e0', textAlign: 'center' }}>
+                  <Typography variant="h5" sx={{ fontWeight: 800, color: '#1a237e' }}>{count}</Typography>
+                  <Typography variant="caption" sx={{ color: '#78909c' }}>{label}</Typography>
+                </Paper>
+              ))}
+            </Box>
+          )}
+
+          <Box sx={{ display: 'flex', gap: 3, mb: 3, flexWrap: 'wrap' }}>
+            <Paper variant="outlined" sx={{ flex: '1 1 360px', p: 2.5, borderRadius: 2, borderColor: '#e0e0e0' }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#1a237e', mb: 2 }}>Próximos hitos</Typography>
+              <MilestonesSection milestones={detail.milestones} />
+            </Paper>
+            <Paper variant="outlined" sx={{ flex: '1 1 280px', p: 2.5, borderRadius: 2, borderColor: '#e0e0e0' }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#1a237e', mb: 2 }}>Progreso de hitos</Typography>
+              <MilestoneBar milestones={detail.milestones} />
+            </Paper>
+          </Box>
+
+          {teamProgress.length > 0 && (
+            <Paper variant="outlined" sx={{ mb: 3, p: 2.5, borderRadius: 2, borderColor: '#e0e0e0' }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#1a237e', mb: 1.5 }}>Progreso de equipos</Typography>
+              <TableContainer>
+                <Table size="small">
+                  <TableHead>
+                    <TableRow>
+                      <TableCell>Equipo</TableCell>
+                      <TableCell>Proyecto</TableCell>
+                      <TableCell>Estado</TableCell>
+                      <TableCell align="center">Participantes</TableCell>
+                      <TableCell align="center">Seguimientos</TableCell>
+                      <TableCell align="center">Alertas</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {teamProgress.map((t) => (
+                      <TableRow key={t.teamId}>
+                        <TableCell sx={{ fontWeight: 600 }}>{t.teamName}</TableCell>
+                        <TableCell>{t.projectTitle ?? '—'}</TableCell>
+                        <TableCell><Chip label={t.teamStatus} size="small" color={STATUS_COLORS[t.teamStatus] ?? 'default'} /></TableCell>
+                        <TableCell align="center">{t.totalParticipants}</TableCell>
+                        <TableCell align="center">{t.totalFollowups}</TableCell>
+                        <TableCell align="center">{t.hasAlerts ? <Chip label="⚠" size="small" color="warning" /> : '—'}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            </Paper>
+          )}
+
+          {participation.length > 0 && (
+            <Paper variant="outlined" sx={{ mb: 3, p: 2.5, borderRadius: 2, borderColor: '#e0e0e0' }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#1a237e', mb: 1.5 }}>Participación de usuarios</Typography>
+              <TableContainer>
+                <Table size="small">
+                  <TableHead>
+                    <TableRow>
+                      <TableCell>Nombre</TableCell>
+                      <TableCell>Email</TableCell>
+                      <TableCell>Organización</TableCell>
+                      <TableCell>Estado</TableCell>
+                      <TableCell>Equipo</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {participation.map((p) => (
+                      <TableRow key={p.participationId}>
+                        <TableCell sx={{ fontWeight: 500 }}>{p.fullName}</TableCell>
+                        <TableCell>{p.email}</TableCell>
+                        <TableCell>{p.organizationName ?? '—'}</TableCell>
+                        <TableCell><Chip label={p.statusLabel} size="small" /></TableCell>
+                        <TableCell>{p.teamName ?? '—'}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            </Paper>
+          )}
+
+          {alerts.length > 0 && (
+            <Paper variant="outlined" sx={{ mb: 3, p: 2.5, borderRadius: 2, borderColor: '#e0e0e0' }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#1a237e', mb: 1.5 }}>Alertas de mentores</Typography>
+              <TableContainer>
+                <Table size="small">
+                  <TableHead>
+                    <TableRow>
+                      <TableCell>Equipo</TableCell>
+                      <TableCell>Mentor</TableCell>
+                      <TableCell>Alerta</TableCell>
+                      <TableCell>Nivel</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {alerts.map((a) => {
+                      const lvlColor = a.participationLevel === 'HIGH' ? 'success' : a.participationLevel === 'MEDIUM' ? 'warning' : 'error';
+                      return (
+                        <TableRow key={a.followupId}>
+                          <TableCell sx={{ fontWeight: 600 }}>{a.teamName}</TableCell>
+                          <TableCell>{a.mentorName}</TableCell>
+                          <TableCell>{a.alerts}</TableCell>
+                          <TableCell><Chip label={a.participationLevel} size="small" color={lvlColor} /></TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            </Paper>
+          )}
+        </>
+      ) : (
+        !error && (
+          <Paper variant="outlined" sx={{ p: 4, textAlign: 'center', borderRadius: 2 }}>
+            <Typography color="text.secondary">Seleccioná una edición para ver sus datos</Typography>
+          </Paper>
+        )
+      )}
+    </Box>
+  );
+}
+
+// ---- Sub-components ----
+
+function EditionProgress({ detail }: { detail: EditionDetail }) {
+  const progress = getProgress(detail);
+  const stepIdx = getStepIndex(detail);
+
+  return (
+    <Paper variant="outlined" sx={{ p: 3, borderRadius: 2, borderColor: '#e0e0e0', bgcolor: '#fff' }}>
+      <Typography variant="h6" sx={{ fontWeight: 700, color: '#1a237e', mb: 2 }}>Edición — {detail.name}</Typography>
+      <Box sx={{ width: '100%', height: 10, borderRadius: 5, bgcolor: '#e0e7ff', overflow: 'hidden', mb: 1 }}>
+        <Box sx={{ width: `${progress}%`, height: '100%', borderRadius: 5, bgcolor: '#7c4dff', transition: 'width 0.5s ease' }} />
+      </Box>
+      <Typography variant="body2" sx={{ color: '#78909c', mb: 3 }}>Etapa: {detail.statusLabel} · Progreso {progress}%</Typography>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', maxWidth: 720, mx: 'auto' }}>
+        {STEPS.map((step, i) => {
+          const isCompleted = i < stepIdx;
+          const isActive = i === stepIdx;
+          const color = isCompleted ? '#2e7d32' : isActive ? '#7c4dff' : '#bdbdbd';
+          return (
+            <Box key={step.key} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5 }}>
+              <Box sx={{ width: 32, height: 32, borderRadius: '50%', bgcolor: color, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 700, fontSize: 14 }}>
+                {i + 1}
+              </Box>
+              <Typography variant="caption" sx={{ color: '#212121', fontWeight: isActive ? 600 : 400, textAlign: 'center', lineHeight: 1.2 }}>
+                {step.label}
+              </Typography>
+            </Box>
+          );
+        })}
+      </Box>
+    </Paper>
+  );
+}
+
+function MilestonesSection({ milestones }: { milestones: MilestoneSummary[] }) {
+  const upcoming = upcomingMilestones(milestones);
+  if (!upcoming.length) return <Typography variant="body2" color="text.secondary">No hay hitos pendientes</Typography>;
+  return (
+    <TableContainer>
+      <Table size="small">
+        <TableHead>
+          <TableRow>
+            <TableCell>Nombre</TableCell>
+            <TableCell>Fecha</TableCell>
+            <TableCell>Tipo</TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {upcoming.map((m) => (
+            <TableRow key={m.id}>
+              <TableCell sx={{ fontWeight: 500 }}>{m.name}</TableCell>
+              <TableCell>{new Date(m.date).toLocaleDateString('es-AR')}</TableCell>
+              <TableCell><Chip label={m.typeLabel} size="small" variant="outlined" /></TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
+  );
+}
+
+function MilestoneBar({ milestones }: { milestones: MilestoneSummary[] }) {
+  const completed = milestones.filter((m) => m.status === 'COMPLETED').length;
+  const total = milestones.length;
+  return (
+    <Box>
+      <Box sx={{ display: 'flex', gap: 0.5, mb: 1.5, height: 24 }}>
+        {milestones.map((m) => (
+          <Box key={m.id} title={`${m.name}: ${m.statusLabel}`}
+            sx={{ flex: 1, borderRadius: 1, bgcolor: m.status === 'COMPLETED' ? '#2e7d32' : '#e0e0e0', transition: 'background 0.3s' }}
+          />
+        ))}
+      </Box>
+      <Typography variant="caption" sx={{ color: '#78909c' }}>{completed}/{total} hitos completados ({total ? Math.round(completed / total * 100) : 0}%)</Typography>
+    </Box>
+  );
+}

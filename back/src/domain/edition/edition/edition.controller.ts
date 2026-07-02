@@ -25,6 +25,7 @@ import { CreateEditionDto } from './dto/create-edition.dto';
 import { UpdateEditionDto } from './dto/update-edition.dto';
 import { EditionService } from './edition.service';
 import { EditionInfoResponseDto } from './dto/edition-info-response.dto';
+import { EditionDetailResponseDto } from './dto/edition-detail-response.dto';
 import { EditionListQueryDto } from './dto/edition-list-query.dto';
 import { PaginatedEditionResponseDto } from './dto/edition-list-response.dto';
 
@@ -66,8 +67,8 @@ export class EditionController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.editionService.findOne(id);
+  async findOne(@Param('id') id: string): Promise<EditionDetailResponseDto> {
+    return this.editionService.findDetail(id);
   }
 
   @Patch(':id')
