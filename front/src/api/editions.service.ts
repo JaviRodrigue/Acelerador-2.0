@@ -20,3 +20,7 @@ export async function getEdition(id: string): Promise<EditionDetail> {
   const { data } = await api.get<EditionDetail>(`/edition/${id}`);
   return data;
 }
+
+export async function deleteEdition(id: string): Promise<void> {
+  await api.delete(`/edition/${id}`);
+}

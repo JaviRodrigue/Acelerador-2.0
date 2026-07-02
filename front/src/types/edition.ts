@@ -8,6 +8,7 @@ export interface Edition {
   startDate: string;
   endDate: string;
   createdAt: string;
+  teamCount?: number;
 }
 
 export interface CreateEditionDto {

@@ -18,7 +18,7 @@ const WelcomePage: React.FC = () => {
       <Typography variant="h2" component="h1" sx={{ fontWeight: 'bold' }} gutterBottom>
         PANTALLA PRINCIPAL
       </Typography>
-      <Stack direction="row" spacing={4} mt={4}>
+      <Stack direction="row" spacing={4} sx={{ mt: 4 }}>
         <Button
           component={RouterLink}
           to="/login"

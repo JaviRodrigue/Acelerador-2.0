@@ -1,9 +1,9 @@
 import React from 'react';
 import { Box, Typography, Grid } from '@mui/material';
 import TeamCard from '../components/equipos/TeamCard';
+import type { Team } from '../components/equipos/TeamCard';
 
-// 🐴 ponytail: Mock data. In a real app, this would come from an API call.
-const mockTeams = [
+const mockTeams: Team[] = [
   { id: 1, name: 'Equipo Alfa', projectName: 'Educación Rural', status: 'Activo', members: [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }] },
   { id: 2, name: 'Beta Builders', projectName: 'Salud Comunitaria', status: 'Ejecución', members: [{ id: 1 }, { id: 2 }, { id: 3 }] },
   { id: 3, name: 'Gamma Group', projectName: 'App de Reciclaje', status: 'Planificación', members: [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }, { id: 5 }] },
@@ -22,7 +22,7 @@ const EquiposPage: React.FC = () => {
       
       <Grid container spacing={3}>
         {mockTeams.map((team) => (
-          <Grid item xs={12} sm={6} md={4} key={team.id}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={team.id}>
             <TeamCard team={team} />
           </Grid>
         ))}

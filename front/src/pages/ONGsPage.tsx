@@ -107,7 +107,7 @@ export default function ONGsPage() {
   return (
     <Box sx={{ bgcolor: '#F8FAFC', minHeight: '100%', p: 3 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h4" fontWeight={700} color="#0F172A">
+        <Typography variant="h4" sx={{ fontWeight: 700, color: '#0F172A' }}>
           ONGs
         </Typography>
         <Button
@@ -154,7 +154,7 @@ export default function ONGsPage() {
                   <TableCell sx={{ color: '#64748B', fontSize: 13 }}>
                     {contact ? `${contact.firstName} ${contact.lastName}` : '—'}
                     <br />
-                    <Typography component="span" variant="caption" color="#64748B">
+                    <Typography component="span" variant="caption" sx={{ color: '#64748B' }}>
                       {contact?.email ?? ''}
                     </Typography>
                   </TableCell>

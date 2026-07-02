@@ -3,23 +3,22 @@ import {
   Box, Typography, Button, TextField, Select, MenuItem, FormControl, InputLabel,
   Card, CardContent, IconButton, Menu, Dialog, DialogTitle, DialogContent,
   DialogActions, Chip, CircularProgress, Tabs, Tab, Table, TableBody, TableCell,
-  TableContainer, TableRow, Paper, TableHead,
+  TableContainer, Paper, TableHead, TableRow,
 } from '@mui/material';
 import { Add, MoreVert } from '@mui/icons-material';
 import type { Edition, EditionStatus, EditionDetail, UpdateEditionDto } from '../types/edition';
-import { getEditions, createEdition, updateEdition, getEdition } from '../api/editions.service';
+import { getEditions, createEdition, updateEdition, getEdition, deleteEdition } from '../api/editions.service';
 import { getApiError } from '../api/auth.service';
 
-const STATUS_CFG: Record<EditionStatus, { label: string; color: 'default' | 'primary' | 'info' | 'warning' | 'success' }> = {
-  PLANNED:  { label: 'Planificada', color: 'default' },
-  OPEN:     { label: 'Convocatoria', color: 'info' },
-  ACTIVE:   { label: 'Activa', color: 'primary' },
-  CLOSING:  { label: 'Cerrando', color: 'warning' },
-  FINISHED: { label: 'Finalizada', color: 'success' },
-  ARCHIVED: { label: 'Archivada', color: 'default' },
+const STATUS_CFG: Record<EditionStatus, { label: string; bg: string; color: string }> = {
+  PLANNED:  { label: 'Planificación', bg: '#FEF3C7', color: '#D97706' },
+  OPEN:     { label: 'Convocatoria',  bg: '#DBEAFE', color: '#1D4ED8' },
+  ACTIVE:   { label: 'Ejecución',     bg: '#EDE9FE', color: '#6D28D9' },
+  CLOSING:  { label: 'Cerrando',      bg: '#FEF3C7', color: '#D97706' },
+  FINISHED: { label: 'Finalizada',    bg: '#F1F5F9', color: '#475569' },
+  ARCHIVED: { label: 'Archivada',     bg: '#F8FAFC', color: '#64748B' },
 };
 
-// ponytail: no date library
 function formatDate(iso: string) {
   const [y, m, d] = iso.slice(0, 10).split('-');
   return `${d}/${m}/${y}`;
@@ -53,6 +52,9 @@ export default function EdicionesPage() {
   const [viewLoading, setViewLoading] = useState(false);
   const [viewTab, setViewTab] = useState(0);
 
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<Edition | null>(null);
+
   useEffect(() => {
     setLoading(true);
     setError('');
@@ -62,7 +64,6 @@ export default function EdicionesPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  // ponytail: client-side filter, no debounce
   const filtered = useMemo(() => {
     return editions.filter(e => {
       if (search && !e.name.toLowerCase().includes(search.toLowerCase())) return false;
@@ -75,7 +76,6 @@ export default function EdicionesPage() {
     });
   }, [editions, search, filterStatus, filterYear]);
 
-  // ponytail: derive years from data
   const years = useMemo(() => {
     const set = new Set(editions.map(e => new Date(e.startDate).getFullYear().toString()));
     return [...set].sort();
@@ -88,7 +88,6 @@ export default function EdicionesPage() {
       await createEdition(form);
       setDialogOpen(false);
       setForm(EMPTY_FORM);
-      // ponytail: refetch all instead of optimistic update
       const data = await getEditions();
       setEditions(data);
       setError('');
@@ -167,6 +166,39 @@ export default function EdicionesPage() {
     setEditingEdition(null);
   };
 
+  const handleArchive = async () => {
+    if (!menuEdition) return;
+    setMenuAnchor(null);
+    try {
+      await updateEdition(menuEdition.id, { status: 'ARCHIVED' });
+      const data = await getEditions();
+      setEditions(data);
+      setError('');
+    } catch (e) {
+      setError(getApiError(e));
+    }
+  };
+
+  const handleDeleteClick = (edition: Edition) => {
+    setMenuAnchor(null);
+    setDeleteTarget(edition);
+    setConfirmDeleteOpen(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return;
+    try {
+      await deleteEdition(deleteTarget.id);
+      setConfirmDeleteOpen(false);
+      setDeleteTarget(null);
+      const data = await getEditions();
+      setEditions(data);
+      setError('');
+    } catch (e) {
+      setError(getApiError(e));
+    }
+  };
+
   if (loading) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8 }}>
@@ -176,10 +208,15 @@ export default function EdicionesPage() {
   }
 
   return (
-    <Box>
+    <Box sx={{ bgcolor: '#F8FAFC', minHeight: '100vh', p: 3 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h4" fontWeight="bold">Ediciones</Typography>
-        <Button variant="contained" startIcon={<Add />} onClick={() => setDialogOpen(true)}>
+        <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#0F172A' }}>Ediciones</Typography>
+        <Button
+          variant="contained"
+          startIcon={<Add />}
+          onClick={() => setDialogOpen(true)}
+          sx={{ bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}
+        >
           Nueva edición
         </Button>
       </Box>
@@ -192,9 +229,9 @@ export default function EdicionesPage() {
           size="small"
           value={search}
           onChange={e => setSearch(e.target.value)}
-          sx={{ minWidth: 240 }}
+          sx={{ minWidth: 240, bgcolor: '#fff' }}
         />
-        <FormControl size="small" sx={{ minWidth: 140 }}>
+        <FormControl size="small" sx={{ minWidth: 140, bgcolor: '#fff' }}>
           <InputLabel>Estado</InputLabel>
           <Select value={filterStatus} label="Estado" onChange={e => setFilterStatus(e.target.value)}>
             <MenuItem value="">Todos</MenuItem>
@@ -203,7 +240,7 @@ export default function EdicionesPage() {
             ))}
           </Select>
         </FormControl>
-        <FormControl size="small" sx={{ minWidth: 120 }}>
+        <FormControl size="small" sx={{ minWidth: 120, bgcolor: '#fff' }}>
           <InputLabel>Año</InputLabel>
           <Select value={filterYear} label="Año" onChange={e => setFilterYear(e.target.value)}>
             <MenuItem value="">Todos</MenuItem>
@@ -215,25 +252,40 @@ export default function EdicionesPage() {
       </Box>
 
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-        {filtered.map(edition => (
-          <Card key={edition.id} sx={{ display: 'flex', alignItems: 'center', p: 2 }}>
-            <CardContent sx={{ flex: 1, py: 0 }}>
-              <Typography variant="h6" fontWeight={600}>{edition.name}</Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                Inicio: {formatDate(edition.startDate)} · Fin: {formatDate(edition.endDate)}
-              </Typography>
-            </CardContent>
-            <Chip
-              label={STATUS_CFG[edition.status].label}
-              color={STATUS_CFG[edition.status].color}
-              size="small"
-              sx={{ mr: 1 }}
-            />
-            <IconButton onClick={e => { setMenuAnchor(e.currentTarget); setMenuEdition(edition); }}>
-              <MoreVert />
-            </IconButton>
-          </Card>
-        ))}
+        {filtered.map(edition => {
+          const cfg = STATUS_CFG[edition.status];
+          return (
+            <Card
+              key={edition.id}
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                p: 2,
+                borderRadius: 2,
+                border: '1px solid #E2E8F0',
+                bgcolor: '#fff',
+              }}
+            >
+              <CardContent sx={{ flex: 1, py: 0 }}>
+                <Typography sx={{ fontWeight: 700, color: '#0F172A', fontSize: '1rem' }}>
+                  {edition.name}
+                </Typography>
+                <Typography variant="body2" sx={{ color: '#64748B', mt: 0.5 }}>
+                  Inicio: {formatDate(edition.startDate)} · Fin: {formatDate(edition.endDate)}
+                  {edition.teamCount !== undefined && ` · Equipos: ${edition.teamCount}`}
+                </Typography>
+              </CardContent>
+              <Chip
+                label={cfg.label}
+                size="small"
+                sx={{ bgcolor: cfg.bg, color: cfg.color, fontWeight: 600, mr: 1 }}
+              />
+              <IconButton onClick={e => { setMenuAnchor(e.currentTarget); setMenuEdition(edition); }}>
+                <MoreVert />
+              </IconButton>
+            </Card>
+          );
+        })}
         {filtered.length === 0 && (
           <Typography color="text.secondary" sx={{ textAlign: 'center', py: 4 }}>
             No se encontraron ediciones
@@ -248,8 +300,13 @@ export default function EdicionesPage() {
       >
         <MenuItem onClick={() => menuEdition && handleView(menuEdition.id)}>Ver</MenuItem>
         <MenuItem onClick={() => menuEdition && handleOpenEdit(menuEdition)}>Editar</MenuItem>
-        <MenuItem onClick={() => setMenuAnchor(null)}>Duplicar</MenuItem>
-        <MenuItem onClick={() => setMenuAnchor(null)}>Archivar</MenuItem>
+        <MenuItem onClick={handleArchive}>Archivar</MenuItem>
+        <MenuItem
+          onClick={() => menuEdition && handleDeleteClick(menuEdition)}
+          sx={{ color: 'error.main' }}
+        >
+          Eliminar
+        </MenuItem>
       </Menu>
 
       <Dialog open={dialogOpen} onClose={handleCloseDialog} maxWidth="sm" fullWidth>
@@ -274,7 +331,7 @@ export default function EdicionesPage() {
               label="Fecha inicio"
               type="date"
               fullWidth
-              InputLabelProps={{ shrink: true }}
+              slotProps={{ inputLabel: { shrink: true } }}
               value={form.startDate}
               onChange={e => setForm(f => ({ ...f, startDate: e.target.value }))}
             />
@@ -282,7 +339,7 @@ export default function EdicionesPage() {
               label="Fecha fin"
               type="date"
               fullWidth
-              InputLabelProps={{ shrink: true }}
+              slotProps={{ inputLabel: { shrink: true } }}
               value={form.endDate}
               onChange={e => setForm(f => ({ ...f, endDate: e.target.value }))}
             />
@@ -318,7 +375,7 @@ export default function EdicionesPage() {
               label="Fecha inicio"
               type="date"
               fullWidth
-              InputLabelProps={{ shrink: true }}
+              slotProps={{ inputLabel: { shrink: true } }}
               value={editForm.startDate}
               onChange={e => setEditForm(f => ({ ...f, startDate: e.target.value }))}
             />
@@ -326,7 +383,7 @@ export default function EdicionesPage() {
               label="Fecha fin"
               type="date"
               fullWidth
-              InputLabelProps={{ shrink: true }}
+              slotProps={{ inputLabel: { shrink: true } }}
               value={editForm.endDate}
               onChange={e => setEditForm(f => ({ ...f, endDate: e.target.value }))}
             />
@@ -356,7 +413,15 @@ export default function EdicionesPage() {
         <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           {viewEdition?.name ?? 'Edición'}
           {viewEdition && (
-            <Chip label={viewEdition.statusLabel} color={STATUS_CFG[viewEdition.status].color} size="small" />
+            <Chip
+              label={viewEdition.statusLabel}
+              size="small"
+              sx={{
+                bgcolor: STATUS_CFG[viewEdition.status].bg,
+                color: STATUS_CFG[viewEdition.status].color,
+                fontWeight: 600,
+              }}
+            />
           )}
         </DialogTitle>
         <DialogContent>
@@ -387,7 +452,7 @@ export default function EdicionesPage() {
                       { label: 'Hitos', count: viewEdition.milestones.length },
                     ].map(item => (
                       <Paper key={item.label} variant="outlined" sx={{ flex: 1, minWidth: 120, p: 2, textAlign: 'center' }}>
-                        <Typography variant="h5" fontWeight="bold">{item.count}</Typography>
+                        <Typography variant="h5" sx={{ fontWeight: 'bold' }}>{item.count}</Typography>
                         <Typography variant="body2" color="text.secondary">{item.label}</Typography>
                       </Paper>
                     ))}
@@ -521,6 +586,22 @@ export default function EdicionesPage() {
         </DialogContent>
         <DialogActions>
           <Button onClick={handleCloseView}>Cerrar</Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog open={confirmDeleteOpen} onClose={() => setConfirmDeleteOpen(false)} maxWidth="xs" fullWidth>
+        <DialogTitle>Eliminar edición</DialogTitle>
+        <DialogContent>
+          <Typography>
+            ¿Estás seguro de que deseas eliminar <strong>{deleteTarget?.name}</strong>?
+            Esta acción no se puede deshacer.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setConfirmDeleteOpen(false)}>Cancelar</Button>
+          <Button variant="contained" color="error" onClick={handleDeleteConfirm}>
+            Eliminar
+          </Button>
         </DialogActions>
       </Dialog>
     </Box>

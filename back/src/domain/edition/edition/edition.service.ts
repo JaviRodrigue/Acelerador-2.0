@@ -39,8 +39,12 @@ export class EditionService {
     search?: string;
     from?: string;
     to?: string;
-  }): Promise<Edition[]> {
-    const qb = this.editionRepository.createQueryBuilder('edition');
+  }): Promise<(Edition & { teamCount?: number })[]> {
+    const qb = this.editionRepository
+      .createQueryBuilder('edition')
+      .leftJoin('edition.teams', 'team')
+      .addSelect('COUNT(team.id)', 'teamCount')
+      .groupBy('edition.id');
 
     if (query.status) {
       qb.andWhere('edition.status = :status', { status: query.status });
@@ -60,7 +64,11 @@ export class EditionService {
       qb.andWhere('edition.endDate <= :to', { to: query.to });
     }
 
-    return qb.getMany();
+    const { raw, entities } = await qb.getRawAndEntities();
+    return entities.map((e, i) => ({
+      ...e,
+      teamCount: parseInt(raw[i]?.teamCount ?? '0', 10),
+    }));
   }
 
   async findOne(id: string): Promise<Edition> {
