@@ -1,36 +1,96 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Project } from './entities/project.entity';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { ProjectStatus } from '../../database/enums';
+import { Team } from '../team/team/entities/team.entity';
 
 @Injectable()
 export class ProjectService {
   constructor(
     @InjectRepository(Project)
     private readonly projectRepository: Repository<Project>,
+    @InjectRepository(Team)
+    private readonly teamRepository: Repository<Team>,
   ) {}
 
-  create(createProjectDto: CreateProjectDto) {
-    return 'This action adds a new project';
+  async create(dto: CreateProjectDto): Promise<Project> {
+    const project = this.projectRepository.create({
+      title: dto.title,
+      description: dto.description,
+      editionId: dto.editionId,
+      status: ProjectStatus.AVAILABLE,
+    });
+    return this.projectRepository.save(project);
   }
 
-  findAll() {
-    return `This action returns all project`;
+  async findAll(editionId?: string): Promise<Project[]> {
+    const qb = this.projectRepository
+      .createQueryBuilder('project')
+      .leftJoinAndSelect('project.team', 'team')
+      .orderBy('project.createdAt', 'DESC');
+
+    if (editionId) {
+      qb.where('project.editionId = :editionId', { editionId });
+    }
+
+    return qb.getMany();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} project`;
+  async findOne(id: string): Promise<Project | null> {
+    return this.projectRepository.findOne({
+      where: { id },
+      relations: { team: true },
+    });
   }
 
-  update(id: number, updateProjectDto: UpdateProjectDto) {
-    return `This action updates a #${id} project`;
+  async update(id: string, dto: UpdateProjectDto): Promise<Project | null> {
+    await this.projectRepository.update(id, dto as any);
+    return this.projectRepository.findOne({
+      where: { id },
+      relations: { team: true },
+    });
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} project`;
+  async remove(id: string): Promise<void> {
+    const project = await this.projectRepository.findOne({ where: { id } });
+    if (!project) throw new NotFoundException('Proyecto no encontrado');
+
+    const teamWithProject = await this.teamRepository.findOne({
+      where: { projectId: id },
+    });
+    if (teamWithProject) {
+      await this.teamRepository.update(teamWithProject.id, { projectId: null as any });
+    }
+
+    await this.projectRepository.delete(id);
+  }
+
+  async assignToTeam(projectId: string, teamId: string): Promise<{ message: string }> {
+    const project = await this.projectRepository.findOne({ where: { id: projectId } });
+    if (!project) throw new NotFoundException('Proyecto no encontrado');
+
+    const team = await this.teamRepository.findOne({ where: { id: teamId } });
+    if (!team) throw new NotFoundException('Equipo no encontrado');
+
+    if (team.projectId) {
+      throw new ConflictException('El equipo ya tiene un proyecto asignado');
+    }
+
+    // Check if project already assigned to another team
+    const existingTeam = await this.teamRepository.findOne({
+      where: { projectId },
+    });
+    if (existingTeam) {
+      throw new ConflictException('El proyecto ya está asignado a otro equipo');
+    }
+
+    await this.teamRepository.update(teamId, { projectId });
+    await this.projectRepository.update(projectId, { status: ProjectStatus.ASSIGNED });
+
+    return { message: 'Proyecto asignado al equipo correctamente' };
   }
 
   async findFinalProjects(): Promise<any[]> {

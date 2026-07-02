@@ -33,12 +33,12 @@ import { SeedModule } from './seed/seed.module';
       {
         name: 'short',
         ttl: 1000,
-        limit: 3,
+        limit: parseInt(process.env.THROTTLE_SHORT_LIMIT ?? '15', 10),
       },
       {
         name: 'medium',
         ttl: 60000,
-        limit: 20,
+        limit: parseInt(process.env.THROTTLE_MEDIUM_LIMIT ?? '60', 10),
       },
     ]),
     AuthModule,

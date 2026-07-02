@@ -42,17 +42,49 @@ export class TeamService {
   create(createTeamDto: CreateTeamDto) {
     return 'This action adds a new team';
   }
-  findAll() {
-    return `This action returns all team`;
+
+  async findAll(editionId?: string): Promise<any[]> {
+    const qb = this.teamRepository
+      .createQueryBuilder('team')
+      .leftJoinAndSelect('team.project', 'project')
+      .leftJoin('team.participants', 'tp')
+      .leftJoin('team.mentors', 'tm')
+      .addSelect('COUNT(DISTINCT tp.id)', 'participantCount')
+      .addSelect('COUNT(DISTINCT tm.id)', 'mentorCount')
+      .groupBy('team.id')
+      .addGroupBy('project.id')
+      .orderBy('team.createdAt', 'DESC');
+
+    if (editionId) {
+      qb.where('team.editionId = :editionId', { editionId });
+    }
+
+    const { raw, entities } = await qb.getRawAndEntities();
+    return entities.map((e, i) => ({
+      ...e,
+      participantCount: parseInt(raw[i]?.participantCount ?? '0', 10),
+      mentorCount: parseInt(raw[i]?.mentorCount ?? '0', 10),
+    }));
   }
-  findOne(id: number) {
-    return `This action returns a #${id} team`;
+
+  async findOne(id: string): Promise<Team | null> {
+    return this.teamRepository.findOne({
+      where: { id },
+      relations: {
+        project: true,
+        participants: { participant: { user: true, organization: true } },
+        mentors: { mentor: { user: true, organization: true } },
+      },
+    });
   }
-  update(id: number, updateTeamDto: UpdateTeamDto) {
-    return `This action updates a #${id} team`;
+
+  async update(id: string, updateTeamDto: UpdateTeamDto): Promise<Team | null> {
+    await this.teamRepository.update(id, updateTeamDto as any);
+    return this.teamRepository.findOne({ where: { id } });
   }
-  remove(id: number) {
-    return `This action removes a #${id} team`;
+
+  async remove(id: string): Promise<void> {
+    await this.teamRepository.delete(id);
   }
 
   async findMyTeams(
@@ -197,5 +229,27 @@ export class TeamService {
     });
     await this.teamMentorRepository.save(assignment);
     return { message: 'Mentor asignado correctamente' };
+  }
+
+  async removeParticipant(dto: { teamId: string; participantId: string }): Promise<{ message: string }> {
+    const result = await this.teamParticipantRepository.delete({
+      teamId: dto.teamId,
+      participantId: dto.participantId,
+    });
+    if (result.affected === 0) {
+      throw new NotFoundException('El participante no está asignado a este equipo');
+    }
+    return { message: 'Participante removido del equipo' };
+  }
+
+  async removeMentor(dto: { teamId: string; mentorId: string }): Promise<{ message: string }> {
+    const result = await this.teamMentorRepository.delete({
+      teamId: dto.teamId,
+      mentorId: dto.mentorId,
+    });
+    if (result.affected === 0) {
+      throw new NotFoundException('El mentor no está asignado a este equipo');
+    }
+    return { message: 'Mentor removido del equipo' };
   }
 }

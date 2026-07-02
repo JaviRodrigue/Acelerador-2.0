@@ -2,12 +2,12 @@ import { useState, useEffect, useMemo } from 'react';
 import {
   Box, Typography, Button, TextField, Select, MenuItem, FormControl, InputLabel,
   Card, CardContent, IconButton, Menu, Dialog, DialogTitle, DialogContent,
-  DialogActions, Chip, CircularProgress, Tabs, Tab, Table, TableBody, TableCell,
-  TableContainer, Paper, TableHead, TableRow,
+  DialogActions, Chip, CircularProgress,
 } from '@mui/material';
 import { Add, MoreVert } from '@mui/icons-material';
-import type { Edition, EditionStatus, EditionDetail, UpdateEditionDto } from '../types/edition';
-import { getEditions, createEdition, updateEdition, getEdition, deleteEdition } from '../api/editions.service';
+import { useNavigate } from 'react-router-dom';
+import type { Edition, EditionStatus, UpdateEditionDto } from '../types/edition';
+import { getEditions, createEdition, updateEdition, deleteEdition } from '../api/editions.service';
 import { getApiError } from '../api/auth.service';
 
 const STATUS_CFG: Record<EditionStatus, { label: string; bg: string; color: string }> = {
@@ -27,6 +27,7 @@ function formatDate(iso: string) {
 const EMPTY_FORM = { name: '', description: '', startDate: '', endDate: '' };
 
 export default function EdicionesPage() {
+  const navigate = useNavigate();
   const [editions, setEditions] = useState<Edition[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -47,10 +48,6 @@ export default function EdicionesPage() {
   const [editForm, setEditForm] = useState(EMPTY_FORM);
   const [editStatus, setEditStatus] = useState<EditionStatus | ''>('');
 
-  const [viewDialogOpen, setViewDialogOpen] = useState(false);
-  const [viewEdition, setViewEdition] = useState<EditionDetail | null>(null);
-  const [viewLoading, setViewLoading] = useState(false);
-  const [viewTab, setViewTab] = useState(0);
 
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Edition | null>(null);
@@ -103,25 +100,9 @@ export default function EdicionesPage() {
     setForm(EMPTY_FORM);
   };
 
-  const handleView = async (id: string) => {
+  const handleView = (id: string) => {
     setMenuAnchor(null);
-    setViewLoading(true);
-    setViewDialogOpen(true);
-    try {
-      const data = await getEdition(id);
-      setViewEdition(data);
-    } catch (e) {
-      setError(getApiError(e));
-      setViewDialogOpen(false);
-    } finally {
-      setViewLoading(false);
-    }
-  };
-
-  const handleCloseView = () => {
-    setViewDialogOpen(false);
-    setViewEdition(null);
-    setViewTab(0);
+    navigate(`/ediciones/${id}`);
   };
 
   const handleOpenEdit = (edition: Edition) => {
@@ -406,186 +387,6 @@ export default function EdicionesPage() {
           <Button variant="contained" onClick={handleEdit} disabled={submitting || !editForm.name}>
             {submitting ? 'Guardando...' : 'Guardar cambios'}
           </Button>
-        </DialogActions>
-      </Dialog>
-
-      <Dialog open={viewDialogOpen} onClose={handleCloseView} maxWidth="md" fullWidth>
-        <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          {viewEdition?.name ?? 'Edición'}
-          {viewEdition && (
-            <Chip
-              label={viewEdition.statusLabel}
-              size="small"
-              sx={{
-                bgcolor: STATUS_CFG[viewEdition.status].bg,
-                color: STATUS_CFG[viewEdition.status].color,
-                fontWeight: 600,
-              }}
-            />
-          )}
-        </DialogTitle>
-        <DialogContent>
-          {viewLoading ? (
-            <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}><CircularProgress /></Box>
-          ) : viewEdition ? (
-            <>
-              <Tabs value={viewTab} onChange={(_, v) => setViewTab(v)} sx={{ mb: 2 }}>
-                <Tab label="General" />
-                <Tab label={`Equipos (${viewEdition.teams.length})`} />
-                <Tab label={`Proyectos (${viewEdition.projects.length})`} />
-                <Tab label={`Participantes (${viewEdition.participants.length})`} />
-                <Tab label={`Mentores (${viewEdition.mentors.length})`} />
-                <Tab label={`Hitos (${viewEdition.milestones.length})`} />
-              </Tabs>
-
-              {viewTab === 0 && (
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                  <Typography variant="body1"><strong>Descripción:</strong> {viewEdition.description ?? '—'}</Typography>
-                  <Typography variant="body1"><strong>Inicio:</strong> {formatDate(viewEdition.startDate)}</Typography>
-                  <Typography variant="body1"><strong>Fin:</strong> {formatDate(viewEdition.endDate)}</Typography>
-                  <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mt: 2 }}>
-                    {[
-                      { label: 'Equipos', count: viewEdition.teams.length },
-                      { label: 'Proyectos', count: viewEdition.projects.length },
-                      { label: 'Participantes', count: viewEdition.participants.length },
-                      { label: 'Mentores', count: viewEdition.mentors.length },
-                      { label: 'Hitos', count: viewEdition.milestones.length },
-                    ].map(item => (
-                      <Paper key={item.label} variant="outlined" sx={{ flex: 1, minWidth: 120, p: 2, textAlign: 'center' }}>
-                        <Typography variant="h5" sx={{ fontWeight: 'bold' }}>{item.count}</Typography>
-                        <Typography variant="body2" color="text.secondary">{item.label}</Typography>
-                      </Paper>
-                    ))}
-                  </Box>
-                </Box>
-              )}
-
-              {viewTab === 1 && viewEdition.teams.length === 0 && <Typography color="text.secondary">Sin equipos</Typography>}
-              {viewTab === 1 && viewEdition.teams.length > 0 && (
-                <TableContainer component={Paper} variant="outlined">
-                  <Table size="small">
-                    <TableHead>
-                      <TableRow>
-                        <TableCell>Nombre</TableCell>
-                        <TableCell>Estado</TableCell>
-                      </TableRow>
-                    </TableHead>
-                    <TableBody>
-                      {viewEdition.teams.map(t => (
-                        <TableRow key={t.id}>
-                          <TableCell>{t.name}</TableCell>
-                          <TableCell><Chip label={t.statusLabel} size="small" /></TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </TableContainer>
-              )}
-
-              {viewTab === 2 && viewEdition.projects.length === 0 && <Typography color="text.secondary">Sin proyectos</Typography>}
-              {viewTab === 2 && viewEdition.projects.length > 0 && (
-                <TableContainer component={Paper} variant="outlined">
-                  <Table size="small">
-                    <TableHead>
-                      <TableRow>
-                        <TableCell>Título</TableCell>
-                        <TableCell>Estado</TableCell>
-                      </TableRow>
-                    </TableHead>
-                    <TableBody>
-                      {viewEdition.projects.map(p => (
-                        <TableRow key={p.id}>
-                          <TableCell>{p.title}</TableCell>
-                          <TableCell><Chip label={p.statusLabel} size="small" /></TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </TableContainer>
-              )}
-
-              {viewTab === 3 && viewEdition.participants.length === 0 && <Typography color="text.secondary">Sin participantes</Typography>}
-              {viewTab === 3 && viewEdition.participants.length > 0 && (
-                <TableContainer component={Paper} variant="outlined">
-                  <Table size="small">
-                    <TableHead>
-                      <TableRow>
-                        <TableCell>Nombre</TableCell>
-                        <TableCell>Email</TableCell>
-                        <TableCell>Organización</TableCell>
-                        <TableCell>Estado</TableCell>
-                      </TableRow>
-                    </TableHead>
-                    <TableBody>
-                      {viewEdition.participants.map(p => (
-                        <TableRow key={p.id}>
-                          <TableCell>{p.user.firstName} {p.user.lastName}</TableCell>
-                          <TableCell>{p.user.email}</TableCell>
-                          <TableCell>{p.organization?.name ?? '—'}</TableCell>
-                          <TableCell><Chip label={p.statusLabel} size="small" /></TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </TableContainer>
-              )}
-
-              {viewTab === 4 && viewEdition.mentors.length === 0 && <Typography color="text.secondary">Sin mentores</Typography>}
-              {viewTab === 4 && viewEdition.mentors.length > 0 && (
-                <TableContainer component={Paper} variant="outlined">
-                  <Table size="small">
-                    <TableHead>
-                      <TableRow>
-                        <TableCell>Nombre</TableCell>
-                        <TableCell>Email</TableCell>
-                        <TableCell>Organización</TableCell>
-                        <TableCell>Estado</TableCell>
-                      </TableRow>
-                    </TableHead>
-                    <TableBody>
-                      {viewEdition.mentors.map(m => (
-                        <TableRow key={m.id}>
-                          <TableCell>{m.user.firstName} {m.user.lastName}</TableCell>
-                          <TableCell>{m.user.email}</TableCell>
-                          <TableCell>{m.organization?.name ?? '—'}</TableCell>
-                          <TableCell><Chip label={m.statusLabel} size="small" /></TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </TableContainer>
-              )}
-
-              {viewTab === 5 && viewEdition.milestones.length === 0 && <Typography color="text.secondary">Sin hitos</Typography>}
-              {viewTab === 5 && viewEdition.milestones.length > 0 && (
-                <TableContainer component={Paper} variant="outlined">
-                  <Table size="small">
-                    <TableHead>
-                      <TableRow>
-                        <TableCell>Nombre</TableCell>
-                        <TableCell>Fecha</TableCell>
-                        <TableCell>Tipo</TableCell>
-                        <TableCell>Estado</TableCell>
-                      </TableRow>
-                    </TableHead>
-                    <TableBody>
-                      {viewEdition.milestones.map(m => (
-                        <TableRow key={m.id}>
-                          <TableCell>{m.name}</TableCell>
-                          <TableCell>{formatDate(m.date)}</TableCell>
-                          <TableCell><Chip label={m.typeLabel} size="small" /></TableCell>
-                          <TableCell><Chip label={m.statusLabel} size="small" /></TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </TableContainer>
-              )}
-            </>
-          ) : null}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleCloseView}>Cerrar</Button>
         </DialogActions>
       </Dialog>
 

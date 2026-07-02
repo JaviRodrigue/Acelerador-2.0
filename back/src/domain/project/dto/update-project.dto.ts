@@ -1,4 +1,16 @@
-import { PartialType } from '@nestjs/swagger';
-import { CreateProjectDto } from './create-project.dto';
+import { IsString, IsOptional, IsEnum } from 'class-validator';
+import { ProjectStatus } from '../../../database/enums';
 
-export class UpdateProjectDto extends PartialType(CreateProjectDto) {}
+export class UpdateProjectDto {
+  @IsOptional()
+  @IsString()
+  title?: string;
+
+  @IsOptional()
+  @IsString()
+  description?: string;
+
+  @IsOptional()
+  @IsEnum(ProjectStatus)
+  status?: ProjectStatus;
+}

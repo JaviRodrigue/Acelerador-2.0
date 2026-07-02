@@ -35,6 +35,8 @@ import { CreateTeamAdminDto } from './dto/create-team-admin.dto';
 import { CreateTeamResponseDto } from './dto/create-team-response.dto';
 import { AssignParticipantDto } from '../team_participant/dto/assign-participant.dto';
 import { AssignMentorDto } from '../team_mentor/dto/assign-mentor.dto';
+import { RemoveParticipantDto } from '../team_participant/dto/remove-participant.dto';
+import { RemoveMentorDto } from '../team_mentor/dto/remove-mentor.dto';
 
 @Controller('team')
 export class TeamController {
@@ -52,8 +54,12 @@ export class TeamController {
   }
 
   @Get()
-  findAll() {
-    return this.teamService.findAll();
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Listar equipos, opcionalmente filtrar por edición' })
+  @ApiQuery({ name: 'editionId', required: false, type: String })
+  findAll(@Query('editionId') editionId?: string) {
+    return this.teamService.findAll(editionId);
   }
 
   @Get('active')
@@ -111,18 +117,47 @@ export class TeamController {
   }
 
   @Get(':id')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Obtener detalle de un equipo' })
   findOne(@Param('id') id: string) {
-    return this.teamService.findOne(+id);
+    return this.teamService.findOne(id);
   }
 
   @Patch(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Actualizar equipo (nombre, estado)' })
   update(@Param('id') id: string, @Body() updateTeamDto: UpdateTeamDto) {
-    return this.teamService.update(+id, updateTeamDto);
+    return this.teamService.update(id, updateTeamDto);
   }
 
   @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Eliminar equipo' })
   remove(@Param('id') id: string) {
-    return this.teamService.remove(+id);
+    return this.teamService.remove(id);
+  }
+
+  @Post('remove-participant')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Remover un participante de un equipo' })
+  async removeParticipant(@Body() dto: RemoveParticipantDto): Promise<{ message: string }> {
+    return this.teamService.removeParticipant(dto);
+  }
+
+  @Post('remove-mentor')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Remover un mentor de un equipo' })
+  async removeMentor(@Body() dto: RemoveMentorDto): Promise<{ message: string }> {
+    return this.teamService.removeMentor(dto);
   }
 
   @Get(':id/project')

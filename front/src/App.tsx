@@ -7,13 +7,13 @@ import Header from './components/layout/Header.tsx';
 import Sidebar from './components/layout/Sidebar.tsx';
 
 // Public pages
-import WelcomePage from './pages/WelcomePage.tsx';
 import Login from './pages/Login';
 import Register from './pages/Register';
 
 // Authenticated pages (Dashboard)
 import DashboardPage from './pages/DashboardPage.tsx';
 import EdicionesPage from './pages/EdicionesPage.tsx';
+import EditionManagePage from './pages/EditionManagePage.tsx';
 import ONGsPage from './pages/ONGsPage.tsx';
 import EquiposPage from './pages/EquiposPage.tsx';
 import SeguimientoPage from './pages/SeguimientoPage.tsx';
@@ -55,7 +55,7 @@ function App() {
   return (
     <Routes>
       {/* Public routes */}
-      <Route path="/" element={<WelcomePage />} />
+      <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
 
@@ -63,6 +63,7 @@ function App() {
       <Route element={<PrivateRoute />}>
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/ediciones" element={<EdicionesPage />} />
+        <Route path="/ediciones/:id" element={<EditionManagePage />} />
         <Route path="/ongs" element={<ONGsPage />} />
         <Route path="/equipos" element={<EquiposPage />} />
         <Route path="/seguimiento" element={<SeguimientoPage />} />
