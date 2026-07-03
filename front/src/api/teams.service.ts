@@ -1,3 +1,4 @@
+import api from './auth.service';
 import { Team, TeamDetail, CreateTeamDto, UpdateTeamDto, AssignParticipantDto, RemoveParticipantDto, AssignMentorDto, RemoveMentorDto } from '../types/team';
 
 export async function getTeams(editionId?: string): Promise<Team[]> {

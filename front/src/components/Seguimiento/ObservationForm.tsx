@@ -49,7 +49,7 @@ const ObservationForm: React.FC<ObservationFormProps> = ({ teams, onNewObservati
               label="Seleccionar equipo"
               value={teamId}
               onChange={(e) => setTeamId(e.target.value)}
-              SelectProps={{ native: true }}
+              slotProps={{ select: { native: true } }}
             >
               <option value=""></option>
               {teams.map(team => (

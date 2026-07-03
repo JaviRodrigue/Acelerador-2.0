@@ -2,7 +2,7 @@ import React from 'react';
 import { Card, CardContent, Typography, Box, Stack } from '@mui/material';
 import StatusChip from '../shared/StatusChip';
 import MemberCircles from './MemberCircles';
-import { Team } from '../../types/team';
+import { Team, TEAM_STATUS_LABELS } from '../../types/team';
 
 interface TeamCardProps {
   team: Team;
@@ -14,7 +14,7 @@ const TeamCard: React.FC<TeamCardProps> = ({ team }) => {
       <CardContent sx={{ position: 'relative', p: 3 }}>
         {/* Header Section */}
         <Box sx={{ position: 'absolute', top: 16, right: 16 }}>
-          <StatusChip status={team.status} />
+          <StatusChip status={TEAM_STATUS_LABELS[team.status] as any} />
         </Box>
         
         <Stack spacing={2}>

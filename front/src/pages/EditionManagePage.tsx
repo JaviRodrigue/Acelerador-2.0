@@ -18,7 +18,8 @@ import { getProjects, createProject, updateProject, deleteProject, assignProject
 import { getParticipants, createParticipant, updateParticipant, deleteParticipant } from '../api/participants.service';
 import { getMentors, createMentor, updateMentor, deleteMentor } from '../api/mentors.service';
 import { getMilestones, createMilestone, updateMilestone, deleteMilestone } from '../api/milestones.service';
-import { getUsers, type UserBrief } from '../api/users.service';
+import { getUsers } from '../api/users.service';
+import type { UserProfile } from '../types/user';
 import { getOrganizations } from '../api/organizations.service';
 import type { Organization } from '../types/organization';
 import { getApiError } from '../api/auth.service';
@@ -89,7 +90,7 @@ export default function EditionManagePage() {
   const [participants, setParticipants] = useState<EditionParticipant[]>([]);
   const [mentorsList, setMentorsList] = useState<EditionMentor[]>([]);
   const [milestones, setMilestones] = useState<MilestoneSummary[]>([]);
-  const [users, setUsers] = useState<UserBrief[]>([]);
+  const [users, setUsers] = useState<UserProfile[]>([]);
   const [orgs, setOrgs] = useState<Organization[]>([]);
 
   const fetchAll = useCallback(async () => {
@@ -104,7 +105,7 @@ export default function EditionManagePage() {
         getParticipants(),
         getMentors(),
         getMilestones(id),
-        getUsers().catch(() => [] as UserBrief[]),
+        getUsers().catch(() => [] as UserProfile[]),
         getOrganizations().catch(() => [] as Organization[]),
       ]);
       setEdition(ed);
