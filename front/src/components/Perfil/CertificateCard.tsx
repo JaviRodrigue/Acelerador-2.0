@@ -2,7 +2,7 @@ import React from 'react';
 import { Card, CardContent, Typography, Box, Chip } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import SchoolIcon from '@mui/icons-material/School';
-import { Certificate, CertificateType } from '../types/certificate';
+import { Certificate, CertificateType } from '../../types/certificate';
 
 interface CertificateCardProps {
   certificate: Certificate;
