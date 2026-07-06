@@ -1,9 +1,14 @@
 import api from './auth.service';
-import type { Team, TeamDetail, CreateTeamDto, UpdateTeamDto, AssignParticipantDto, RemoveParticipantDto, AssignMentorDto, RemoveMentorDto } from '../types/team';
+import { Team, TeamDetail, TeamMine, CreateTeamDto, UpdateTeamDto, AssignParticipantDto, RemoveParticipantDto, AssignMentorDto, RemoveMentorDto } from '../types/team';
 
 export async function getTeams(editionId?: string): Promise<Team[]> {
   const params = editionId ? { editionId } : {};
   const { data } = await api.get<Team[]>('/team', { params });
+  return data;
+}
+
+export async function getMyTeams(): Promise<TeamMine[]> {
+  const { data } = await api.get<TeamMine[]>('/team/mine');
   return data;
 }
 

@@ -4,10 +4,10 @@ import {
   Card, CardContent, IconButton, Menu, Dialog, DialogTitle, DialogContent,
   DialogActions, Chip, CircularProgress,
 } from '@mui/material';
-import { Add, MoreVert } from '@mui/icons-material';
+import { Add, MoreVert, ChevronLeft, ChevronRight } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
-import type { Edition, EditionStatus, UpdateEditionDto } from '../types/edition';
-import { getEditions, createEdition, updateEdition, deleteEdition } from '../api/editions.service';
+import type { EditionInfo, EditionHistoryItem, EditionDetail, EditionStatus, UpdateEditionDto } from '../types/edition';
+import { createEdition, getEdition, updateEdition, deleteEdition, getCurrentEdition, getEditionHistory } from '../api/editions.service';
 import { getApiError } from '../api/auth.service';
 
 const STATUS_CFG: Record<EditionStatus, { label: string; bg: string; color: string }> = {
@@ -28,7 +28,8 @@ const EMPTY_FORM = { name: '', description: '', startDate: '', endDate: '' };
 
 export default function EdicionesPage() {
   const navigate = useNavigate();
-  const [editions, setEditions] = useState<Edition[]>([]);
+  const [items, setItems] = useState<EditionHistoryItem[]>([]);
+  const [currentEdition, setCurrentEdition] = useState<EditionInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -41,28 +42,57 @@ export default function EdicionesPage() {
   const [submitting, setSubmitting] = useState(false);
 
   const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
-  const [menuEdition, setMenuEdition] = useState<Edition | null>(null);
+  const [menuEdition, setMenuEdition] = useState<EditionHistoryItem | null>(null);
 
   const [editDialogOpen, setEditDialogOpen] = useState(false);
-  const [editingEdition, setEditingEdition] = useState<Edition | null>(null);
+  const [editingEdition, setEditingEdition] = useState<EditionDetail | null>(null);
   const [editForm, setEditForm] = useState(EMPTY_FORM);
   const [editStatus, setEditStatus] = useState<EditionStatus | ''>('');
 
-
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState<Edition | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<EditionHistoryItem | null>(null);
+
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+
+  const limit = 10;
+
+  const loadPage = async (p: number) => {
+    try {
+      setError('');
+      const result = await getEditionHistory(p, limit);
+      setItems(result.data);
+      setTotalPages(result.totalPages);
+      setPage(result.page);
+    } catch (e) {
+      setError(getApiError(e));
+    }
+  };
 
   useEffect(() => {
     setLoading(true);
     setError('');
-    getEditions()
-      .then(setEditions)
+
+    Promise.all([
+      getEditionHistory(1, limit),
+      getCurrentEdition().catch(() => null),
+    ])
+      .then(([result, current]) => {
+        setItems(result.data);
+        setTotalPages(result.totalPages);
+        setPage(result.page);
+        setCurrentEdition(current);
+      })
       .catch(e => setError(getApiError(e)))
       .finally(() => setLoading(false));
   }, []);
 
   const filtered = useMemo(() => {
-    return editions.filter(e => {
+    let list = items;
+    if (currentEdition) {
+      list = list.filter(e => e.id !== currentEdition.id);
+    }
+    return list.filter(e => {
       if (search && !e.name.toLowerCase().includes(search.toLowerCase())) return false;
       if (filterStatus && e.status !== filterStatus) return false;
       if (filterYear) {
@@ -71,12 +101,12 @@ export default function EdicionesPage() {
       }
       return true;
     });
-  }, [editions, search, filterStatus, filterYear]);
+  }, [items, search, filterStatus, filterYear, currentEdition]);
 
   const years = useMemo(() => {
-    const set = new Set(editions.map(e => new Date(e.startDate).getFullYear().toString()));
+    const set = new Set(items.map(e => new Date(e.startDate).getFullYear().toString()));
     return [...set].sort();
-  }, [editions]);
+  }, [items]);
 
   const handleCreate = async () => {
     if (!form.name || !form.startDate || !form.endDate) return;
@@ -85,8 +115,14 @@ export default function EdicionesPage() {
       await createEdition(form);
       setDialogOpen(false);
       setForm(EMPTY_FORM);
-      const data = await getEditions();
-      setEditions(data);
+      const [result, current] = await Promise.all([
+        getEditionHistory(1, limit),
+        getCurrentEdition().catch(() => null),
+      ]);
+      setItems(result.data);
+      setTotalPages(result.totalPages);
+      setPage(result.page);
+      setCurrentEdition(current);
       setError('');
     } catch (e) {
       setError(getApiError(e));
@@ -105,17 +141,22 @@ export default function EdicionesPage() {
     navigate(`/ediciones/${id}`);
   };
 
-  const handleOpenEdit = (edition: Edition) => {
-    setEditingEdition(edition);
-    setEditForm({
-      name: edition.name,
-      description: edition.description ?? '',
-      startDate: edition.startDate.slice(0, 10),
-      endDate: edition.endDate.slice(0, 10),
-    });
-    setEditStatus(edition.status);
+  const handleOpenEdit = async (item: EditionHistoryItem) => {
     setMenuAnchor(null);
-    setEditDialogOpen(true);
+    try {
+      const edition = await getEdition(item.id);
+      setEditingEdition(edition);
+      setEditForm({
+        name: edition.name,
+        description: edition.description ?? '',
+        startDate: edition.startDate.slice(0, 10),
+        endDate: edition.endDate.slice(0, 10),
+      });
+      setEditStatus(edition.status);
+      setEditDialogOpen(true);
+    } catch (e) {
+      setError(getApiError(e));
+    }
   };
 
   const handleEdit = async () => {
@@ -132,8 +173,13 @@ export default function EdicionesPage() {
       await updateEdition(editingEdition.id, dto);
       setEditDialogOpen(false);
       setEditingEdition(null);
-      const data = await getEditions();
-      setEditions(data);
+      const [result, current] = await Promise.all([
+        getEditionHistory(page, limit),
+        getCurrentEdition().catch(() => null),
+      ]);
+      setItems(result.data);
+      setTotalPages(result.totalPages);
+      setCurrentEdition(current);
       setError('');
     } catch (e) {
       setError(getApiError(e));
@@ -152,17 +198,22 @@ export default function EdicionesPage() {
     setMenuAnchor(null);
     try {
       await updateEdition(menuEdition.id, { status: 'ARCHIVED' });
-      const data = await getEditions();
-      setEditions(data);
+      const [result, current] = await Promise.all([
+        getEditionHistory(page, limit),
+        getCurrentEdition().catch(() => null),
+      ]);
+      setItems(result.data);
+      setTotalPages(result.totalPages);
+      setCurrentEdition(current);
       setError('');
     } catch (e) {
       setError(getApiError(e));
     }
   };
 
-  const handleDeleteClick = (edition: Edition) => {
+  const handleDeleteClick = (item: EditionHistoryItem) => {
     setMenuAnchor(null);
-    setDeleteTarget(edition);
+    setDeleteTarget(item);
     setConfirmDeleteOpen(true);
   };
 
@@ -172,8 +223,13 @@ export default function EdicionesPage() {
       await deleteEdition(deleteTarget.id);
       setConfirmDeleteOpen(false);
       setDeleteTarget(null);
-      const data = await getEditions();
-      setEditions(data);
+      const [result, current] = await Promise.all([
+        getEditionHistory(page, limit),
+        getCurrentEdition().catch(() => null),
+      ]);
+      setItems(result.data);
+      setTotalPages(result.totalPages);
+      setCurrentEdition(current);
       setError('');
     } catch (e) {
       setError(getApiError(e));
@@ -204,6 +260,34 @@ export default function EdicionesPage() {
 
       {error && <Typography color="error" sx={{ mb: 2 }}>{error}</Typography>}
 
+      {currentEdition && (
+        <Card
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            p: 2,
+            mb: 3,
+            borderRadius: 2,
+            border: '2px solid #6D28D9',
+            bgcolor: '#EDE9FE',
+          }}
+        >
+          <CardContent sx={{ flex: 1, py: 0 }}>
+            <Typography sx={{ fontWeight: 700, color: '#0F172A', fontSize: '1.1rem' }}>
+              {currentEdition.name}
+            </Typography>
+            <Typography variant="body2" sx={{ color: '#475569', mt: 0.5 }}>
+              Inicio: {formatDate(currentEdition.startDate)} · Fin: {formatDate(currentEdition.endDate)}
+            </Typography>
+          </CardContent>
+          <Chip
+            label={currentEdition.statusLabel}
+            size="small"
+            sx={{ bgcolor: '#6D28D9', color: '#fff', fontWeight: 600, mr: 1 }}
+          />
+        </Card>
+      )}
+
       <Box sx={{ display: 'flex', gap: 2, mb: 3, flexWrap: 'wrap' }}>
         <TextField
           placeholder="Buscar edición..."
@@ -232,6 +316,10 @@ export default function EdicionesPage() {
         </FormControl>
       </Box>
 
+      <Typography variant="subtitle1" sx={{ fontWeight: 600, color: '#0F172A', mb: 2 }}>
+        Historial
+      </Typography>
+
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         {filtered.map(edition => {
           const cfg = STATUS_CFG[edition.status];
@@ -252,8 +340,8 @@ export default function EdicionesPage() {
                   {edition.name}
                 </Typography>
                 <Typography variant="body2" sx={{ color: '#64748B', mt: 0.5 }}>
-                  Inicio: {formatDate(edition.startDate)} · Fin: {formatDate(edition.endDate)}
-                  {edition.teamCount !== undefined && ` · Equipos: ${edition.teamCount}`}
+                  Inicio: {formatDate(edition.startDate)}
+                  {edition.totalTeams !== undefined && ` · Equipos: ${edition.totalTeams}`}
                 </Typography>
               </CardContent>
               <Chip
@@ -273,6 +361,26 @@ export default function EdicionesPage() {
           </Typography>
         )}
       </Box>
+
+      {totalPages > 1 && (
+        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 2, mt: 3 }}>
+          <IconButton
+            disabled={page <= 1}
+            onClick={() => loadPage(page - 1)}
+          >
+            <ChevronLeft />
+          </IconButton>
+          <Typography variant="body2" sx={{ color: '#64748B' }}>
+            Página {page} de {totalPages}
+          </Typography>
+          <IconButton
+            disabled={page >= totalPages}
+            onClick={() => loadPage(page + 1)}
+          >
+            <ChevronRight />
+          </IconButton>
+        </Box>
+      )}
 
       <Menu
         anchorEl={menuAnchor}

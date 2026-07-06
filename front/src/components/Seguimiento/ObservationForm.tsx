@@ -1,0 +1,81 @@
+import React, { useState } from 'react';
+import { Card, CardContent, Typography, Box, Stack, TextField, Button, CircularProgress } from '@mui/material';
+import { addObservation } from '../../api/followups.service';
+import { Team } from '../../types/team';
+
+interface ObservationFormProps {
+  teams: Team[];
+  onNewObservation: () => void;
+}
+
+const ObservationForm: React.FC<ObservationFormProps> = ({ teams, onNewObservation }) => {
+  const [teamId, setTeamId] = useState('');
+  const [message, setMessage] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!teamId || !message) {
+      setError('Por favor, seleccione un equipo y escriba un mensaje.');
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      await addObservation(teamId, message);
+      setMessage('');
+      setTeamId('');
+      onNewObservation();
+    } catch (err) {
+      setError('Error al guardar la observación. Intente de nuevo.');
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Card>
+      <CardContent>
+        <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold' }}>
+          Nueva observación
+        </Typography>
+        <form onSubmit={handleSubmit}>
+          <Stack spacing={2}>
+            {/* TODO: Replace with a real select component */}
+            <TextField
+              select
+              label="Seleccionar equipo"
+              value={teamId}
+              onChange={(e) => setTeamId(e.target.value)}
+              slotProps={{ select: { native: true } }}
+            >
+              <option value=""></option>
+              {teams.map(team => (
+                <option key={team.id} value={team.id}>
+                  {team.name}
+                </option>
+              ))}
+            </TextField>
+            <TextField
+              multiline
+              rows={4}
+              label="Observación"
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+            />
+            {error && <Typography color="error">{error}</Typography>}
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <Button type="submit" variant="contained" color="primary" disabled={loading}>
+                {loading ? <CircularProgress size={24} /> : 'Guardar'}
+              </Button>
+            </Box>
+          </Stack>
+        </form>
+      </CardContent>
+    </Card>
+  );
+};
+
+export default ObservationForm;

@@ -1,14 +1,17 @@
+import { UserProfile } from '../types/user';
 import api from './auth.service';
 
-export interface UserBrief {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  roles?: { role: string }[];
+export async function getUsers(): Promise<UserProfile[]> {
+  const { data } = await api.get<UserProfile[]>('/user');
+  return data;
 }
 
-export async function getUsers(): Promise<UserBrief[]> {
-  const { data } = await api.get<UserBrief[]>('/user');
+export async function getUserById(id: string): Promise<UserProfile> {
+  const { data } = await api.get<UserProfile>(`/user/${id}`);
+  return data;
+}
+
+export async function updateUser(id: string, user: Partial<UserProfile>): Promise<UserProfile> {
+  const { data } = await api.patch<UserProfile>(`/user/${id}`, user);
   return data;
 }

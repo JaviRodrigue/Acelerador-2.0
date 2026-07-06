@@ -81,6 +81,34 @@ export interface MilestoneSummary {
   statusLabel: string;
 }
 
+export interface EditionInfo {
+  id: string;
+  name: string;
+  description: string | null;
+  startDate: string;
+  endDate: string;
+  status: EditionStatus;
+  statusLabel: string;
+  createdAt: string;
+}
+
+export interface EditionHistoryItem {
+  id: string;
+  name: string;
+  status: EditionStatus;
+  startDate: string;
+  year: number | null;
+  totalTeams: number;
+}
+
+export interface PaginatedEditions {
+  data: EditionHistoryItem[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
 export interface EditionDetail {
   id: string;
   name: string;

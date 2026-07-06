@@ -10,7 +10,8 @@ export class MemberResponseDto {
 
 export class ProjectInTeamResponseDto {
   id: string;
-  name: string;
+  title: string;
+  status: string;
 }
 
 export class TeamDetailResponseDto {
@@ -30,7 +31,8 @@ export class TeamDetailResponseDto {
     response.project = team?.project
       ? {
           id: team?.project?.id ?? '',
-          name: team?.project?.name ?? '',
+          title: team?.project?.title ?? '',
+          status: team?.project?.status ?? '',
         }
       : null;
 

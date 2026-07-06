@@ -62,6 +62,10 @@ const theme = createTheme({
         background: '#EDE7F6', // Lavanda (violeta claro)
         text: '#5E35B1', // Azul violáceo
       },
+      inactivo: {
+        background: '#F5F5F5', // Gris muy claro
+        text: '#757575', // Gris oscuro
+      },
     },
   },
   typography: {
