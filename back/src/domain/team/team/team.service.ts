@@ -5,7 +5,7 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, In } from 'typeorm';
 import { TeamStatus, UserRole } from '../../../database/enums';
 import { Team } from './entities/team.entity';
 import { CreateTeamDto } from './dto/create-team.dto';
@@ -89,10 +89,50 @@ export class TeamService {
 
   async findMyTeams(
     userId: string,
-    role: string,
+    roles: string[],
   ): Promise<TeamDetailResponseDto[]> {
-    // ... implementado en back
-    return [];
+    let teamIds: string[] = [];
+
+    if (roles.includes(UserRole.PARTICIPANT)) {
+      const editionParticipants = await this.editionParticipantRepository.find({
+        where: { userId },
+      });
+      if (editionParticipants.length > 0) {
+        const partIds = editionParticipants.map(ep => ep.id);
+        const teamParts = await this.teamParticipantRepository.find({
+          where: { participantId: In(partIds) },
+        });
+        teamIds = [...teamIds, ...teamParts.map(tp => tp.teamId)];
+      }
+    }
+
+    if (roles.includes(UserRole.MENTOR)) {
+      const editionMentors = await this.editionMentorRepository.find({
+        where: { userId },
+      });
+      if (editionMentors.length > 0) {
+        const menIds = editionMentors.map(em => em.id);
+        const teamMents = await this.teamMentorRepository.find({
+          where: { mentorId: In(menIds) },
+        });
+        teamIds = [...teamIds, ...teamMents.map(tm => tm.teamId)];
+      }
+    }
+
+    teamIds = [...new Set(teamIds)];
+
+    if (teamIds.length === 0) return [];
+
+    const teams = await this.teamRepository.find({
+      where: { id: In(teamIds) },
+      relations: {
+        project: true,
+        participants: { participant: { user: true } },
+        mentors: { mentor: { user: true } },
+      },
+    });
+
+    return teams.map(team => TeamDetailResponseDto.from(team));
   }
 
   async findActiveTeams(): Promise<ActiveTeamResponseDto[]> {

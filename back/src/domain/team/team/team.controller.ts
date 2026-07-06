@@ -75,10 +75,10 @@ export class TeamController {
   @ApiBearerAuth()
   @Get('mine')
   findMine(
-    @Req() req: { user: AuthenticatedUser & { role: string } },
+    @Req() req: { user: AuthenticatedUser },
   ): Promise<TeamDetailResponseDto[]> {
     const user = req.user;
-    return this.teamService.findMyTeams(user.id, user.role);
+    return this.teamService.findMyTeams(user.id, user.roles);
   }
 
   @Post('assign-participant')

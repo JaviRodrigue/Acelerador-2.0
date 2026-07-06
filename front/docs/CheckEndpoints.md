@@ -92,9 +92,9 @@
 | Endpoint | Backend | Frontend |
 |----------|---------|----------|
 | `POST /team` | ✅ | ❌ |
-| `GET /team` | ✅ | `EditionManagePage.tsx` (Equipos tab) |
+| `GET /team` | ✅ | `EquiposPage.tsx` (admin) |
 | `GET /team/active` | ✅ | ❌ |
-| `GET /team/mine` | ✅ | ❌ |
+| `GET /team/mine` | ✅ | `EquiposPage.tsx` (participante) |
 | `GET /team/:id` | ✅ | ❌ |
 | `GET /team/:id/project` | ✅ | ❌ |
 | `PATCH /team/:id` | ✅ | ❌ |
