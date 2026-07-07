@@ -39,9 +39,21 @@ interface ObservationCardProps {
 
 const ObservationCard: React.FC<ObservationCardProps> = ({ followups }) => {
   // Get all observations and sort them by date
-  const allObservations = followups
-    .flatMap(f => f.observations.map(o => ({ ...o, teamName: f.team.name })))
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const allObservations = [];
+  const safeFollowups = followups || [];
+
+  for (let i = 0; i < safeFollowups.length; i++) {
+      const f = safeFollowups[i];
+      // Ensure followup and its observations exist before trying to map
+      if (f && f.observations) {
+          for (let j = 0; j < f.observations.length; j++) {
+              const o = f.observations[j];
+              allObservations.push({ ...o, teamName: f.team.name });
+          }
+      }
+  }
+  allObservations.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
 
   return (
     <Card>
