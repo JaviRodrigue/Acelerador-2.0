@@ -10,8 +10,19 @@ interface SummaryCardProps {
 }
 
 const SummaryCard: React.FC<SummaryCardProps> = ({ followups, teams }) => {
-  const observationsThisWeek = followups
-    .flatMap(f => f.observations)
+  const allObservations = [];
+  const safeFollowups = followups || [];
+
+  for (let i = 0; i < safeFollowups.length; i++) {
+    const f = safeFollowups[i];
+    if (f && f.observations) {
+      for (let j = 0; j < f.observations.length; j++) {
+        allObservations.push(f.observations[j]);
+      }
+    }
+  }
+
+  const observationsThisWeek = allObservations
     .filter(o => isThisWeek(new Date(o.createdAt), { weekStartsOn: 1 })).length;
 
   const teamsWithAlerts = teams.filter(t => t.status === 'WITH_ALERTS').length;
