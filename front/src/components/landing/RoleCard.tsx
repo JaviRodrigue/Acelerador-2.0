@@ -12,7 +12,9 @@ const RoleCard: React.FC<RoleCardProps> = ({ icon, title, description }) => {
     <Card sx={{ height: '100%' }}>
       <CardContent sx={{ p: 4 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-          {React.cloneElement(icon, { sx: { fontSize: 28, mr: 1.5, color: 'primary.main' } })}
+          <Box component="span" sx={{ fontSize: 28, mr: 1.5, color: 'primary.main', display: 'flex', alignItems: 'center' }}>
+            {icon}
+          </Box>
           <Typography variant="h6" component="h3" sx={{ fontWeight: 'bold' }}>
             {title}
           </Typography>

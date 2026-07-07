@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import {
 	Box,
 	Typography,
-	Button,
 	CircularProgress,
 	Alert,
 	Grid,
@@ -14,18 +13,14 @@ import ProfileCard from "../components/Perfil/ProfileCard";
 import ProfileDetailsCard from "../components/Perfil/ProfileDetailsCard";
 import CertificatesList from "../components/Perfil/CertificatesList";
 
-import ProfileEditModal from "../components/Perfil/ProfileEditModal";
 const PerfilPage: React.FC = () => {
 	const { user: authUser } = useAuth();
 	const [user, setUser] = useState<UserProfile | null>(null);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
-	const [openEditModal, setOpenEditModal] = useState(false);
-
-	const handleOpenEditModal = () => setOpenEditModal(true);
-	const handleCloseEditModal = () => setOpenEditModal(false);
 
 	const fetchUser = async () => {
+		setLoading(true);
 		if (!authUser) {
 			setError("No se pudo cargar la información del usuario.");
 			setLoading(false);
@@ -47,11 +42,6 @@ const PerfilPage: React.FC = () => {
 	useEffect(() => {
 		fetchUser();
 	}, [authUser]);
-
-	const handleUpdateSuccess = () => {
-		fetchUser(); // Re-fetch user data
-		handleCloseEditModal(); // Close modal after successful update
-	};
 
 	if (loading) {
 		return (
@@ -87,39 +77,22 @@ const PerfilPage: React.FC = () => {
 				<Typography variant="h4" component="h1" sx={{ fontWeight: "bold" }}>
 					Mi Perfil
 				</Typography>
-				<Button
-					variant="contained"
-					color="primary"
-					onClick={handleOpenEditModal}
-				>
-					Editar Perfil
-				</Button>
 			</Box>
 
 			<Grid container spacing={3}>
-				<Grid size={{ xs: 12, md: 4 }}>
+				<Grid item xs={12} md={4}>
 					<Box>
 						<ProfileCard user={user} />
 					</Box>
 				</Grid>
-				<Grid size={{ xs: 12, md: 8 }}>
+				<Grid item xs={12} md={8}>
 					<Box>
-						<ProfileDetailsCard user={user} />
+						<ProfileDetailsCard user={user} onUpdate={fetchUser} />
 					</Box>
 				</Grid>
 			</Grid>
 
 			<CertificatesList />
-
-			{user && (
-				<ProfileEditModal
-					key={user.id}
-					open={openEditModal}
-					onClose={handleCloseEditModal}
-					user={user}
-					onUpdateSuccess={handleUpdateSuccess}
-				/>
-			)}
 		</Box>
 	);
 };
