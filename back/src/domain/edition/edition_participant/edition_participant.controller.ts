@@ -19,6 +19,7 @@ import { CreateEditionParticipantDto } from './dto/create-edition_participant.dt
 import { UpdateEditionParticipantDto } from './dto/update-edition_participant.dto';
 import { EditionParticipantService } from './edition_participant.service';
 import { MyParticipationStatusResponseDto } from './dto/my-participation-status-response.dto';
+import { ActiveParticipantResponseDto } from './dto/active-participants-response.dto';
 
 @Controller('edition-participant')
 @UseGuards(JwtAuthGuard)
@@ -37,6 +38,22 @@ export class EditionParticipantController {
   @Get()
   findAll(@Query('editionId') editionId?: string) {
     return this.editionParticipantService.findAll(editionId);
+  }
+
+  @Get('active')
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Obtiene participantes de ediciones activas según rol del usuario',
+  })
+  async getActiveParticipants(
+    @Request() req,
+  ): Promise<ActiveParticipantResponseDto[]> {
+    const userRole = req.user.roles?.[0] ?? '';
+    return this.editionParticipantService.findByActiveEdition(
+      req.user.id,
+      userRole,
+      req.user.organizationId,
+    );
   }
 
   @Get('my-status')
