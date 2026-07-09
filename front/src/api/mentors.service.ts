@@ -1,13 +1,20 @@
 import api from './auth.service';
-import type { EditionMentor, CreateMentorDto, UpdateMentorDto } from '../types/mentor';
+import type { EditionMentor, CreateMentorDto, UpdateMentorDto, EnrollMentorDto } from '../types/mentor';
+import type { UserProfile } from '../types/user';
 
-export async function getMentors(): Promise<EditionMentor[]> {
-  const { data } = await api.get<EditionMentor[]>('/edition-mentor');
+export async function getMentors(editionId?: string): Promise<EditionMentor[]> {
+  const params = editionId ? { editionId } : {};
+  const { data } = await api.get<EditionMentor[]>('/edition-mentor', { params });
   return data;
 }
 
 export async function createMentor(dto: CreateMentorDto): Promise<EditionMentor> {
   const { data } = await api.post<EditionMentor>('/edition-mentor', dto);
+  return data;
+}
+
+export async function enrollMentor(dto: EnrollMentorDto): Promise<UserProfile> {
+  const { data } = await api.post<UserProfile>('/admin/enroll-mentor', dto);
   return data;
 }
 

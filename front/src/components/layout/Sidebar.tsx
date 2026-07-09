@@ -9,6 +9,7 @@ const drawerWidth = 240;
 const ROLE_ACCESS: Record<string, string[]> = {
   Dashboard:    ['ADMIN', 'PARTICIPANT', 'MENTOR', 'NGO_MANAGER', 'COMPANY_MANAGER', 'JUDGE'],
   Ediciones:    ['ADMIN'],
+  Mentores:     ['ADMIN'],
   ONGs:         ['ADMIN', 'NGO_MANAGER'],
   Equipos:      ['ADMIN', 'PARTICIPANT', 'MENTOR'],
   Seguimiento:  ['ADMIN', 'PARTICIPANT', 'MENTOR'],
@@ -23,6 +24,7 @@ const Sidebar: React.FC = () => {
   const navItems = [
     { name: 'Dashboard', path: '/dashboard' },
     { name: 'Ediciones', path: '/ediciones' },
+    { name: 'Mentores', path: '/mentores' },
     { name: 'ONGs', path: '/ongs' },
     { name: 'Equipos', path: '/equipos' },
     { name: 'Seguimiento', path: '/seguimiento' },

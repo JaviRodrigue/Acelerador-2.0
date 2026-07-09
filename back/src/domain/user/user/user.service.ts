@@ -41,14 +41,17 @@ export class UserService {
     return this.findOne(savedUser.id);
   }
 
-  findAll(): Promise<User[]> {
-    return this.userRepository.find({
-      relations: {
-        userRoles: {
-          role: true,
-        },
-      },
-    });
+  async findAll(role?: string): Promise<User[]> {
+    const qb = this.userRepository
+      .createQueryBuilder('user')
+      .leftJoinAndSelect('user.userRoles', 'userRoles')
+      .leftJoinAndSelect('userRoles.role', 'role');
+
+    if (role) {
+      qb.andWhere('role.name = :role', { role });
+    }
+
+    return qb.getMany();
   }
 
   async findOne(id: string): Promise<User> {

@@ -8,7 +8,8 @@ import { Repository, DataSource } from 'typeorm';
 import { Team } from '../team/team/entities/team.entity';
 import { Followup } from '../followup/entities/followup.entity';
 import { EditionParticipant } from '../edition/edition_participant/entities/edition_participant.entity';
-import { EditionStatus, UserRole as UserRoleEnum } from '../../database/enums';
+import { EditionMentor } from '../edition/edition_mentor/entities/edition_mentor.entity';
+import { EditionStatus, MentorStatus, UserRole as UserRoleEnum } from '../../database/enums';
 import { TeamProgressResponseDto } from './dto/team-progress-response.dto';
 import { MentorAlertResponseDto } from './dto/mentor-alerts-response.dto';
 import { UserParticipationResponseDto } from './dto/user-participation-response.dto';
@@ -29,6 +30,8 @@ export class AdminService {
     private readonly followupRepository: Repository<Followup>,
     @InjectRepository(EditionParticipant)
     private readonly editionParticipantRepository: Repository<EditionParticipant>,
+    @InjectRepository(EditionMentor)
+    private readonly editionMentorRepository: Repository<EditionMentor>,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -134,6 +137,17 @@ export class AdminService {
         role: 'COLLABORATOR',
       });
       await manager.save(newMember);
+
+      // 6. Register as EditionMentor if editionId provided
+      if (dto.editionId) {
+        const editionMentor = manager.create(EditionMentor, {
+          editionId: dto.editionId,
+          userId: savedUser.id,
+          organizationId: dto.organizationId,
+          status: MentorStatus.REGISTERED,
+        });
+        await manager.save(editionMentor);
+      }
 
       return savedUser;
     });
