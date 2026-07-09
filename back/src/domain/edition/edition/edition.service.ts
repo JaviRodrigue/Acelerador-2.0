@@ -180,4 +180,8 @@ export class EditionService {
 
     return null;
   }
+
+  async count(): Promise<number> {
+    return this.editionRepository.count();
+  }
 }

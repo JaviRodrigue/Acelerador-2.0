@@ -1,5 +1,6 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { EditionModule } from '../../edition/edition/edition.module';
 import { EditionMentor } from '../../edition/edition_mentor/entities/edition_mentor.entity';
 import { EditionParticipant } from '../../edition/edition_participant/entities/edition_participant.entity';
 import { TeamMentor } from '../team_mentor/entities/team_mentor.entity';
@@ -21,6 +22,7 @@ import { Team } from './entities/team.entity';
       User,
       Project,
     ]),
+    forwardRef(() => EditionModule),
   ],
   controllers: [TeamController],
   providers: [TeamService],

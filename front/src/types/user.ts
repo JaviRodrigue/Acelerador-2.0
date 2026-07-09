@@ -7,4 +7,36 @@ export interface UserProfile {
   active: boolean;
   roles: { role: { name: string } }[];
   createdAt: string;
+  team?: {
+    id: string;
+    name: string;
+  } | null;
 }
+
+export enum UserRole {
+  ADMIN = 'ADMIN',
+  PARTICIPANT = 'PARTICIPANT',
+  MENTOR = 'MENTOR',
+  NGO_MANAGER = 'NGO_MANAGER',
+  COMPANY_MANAGER = 'COMPANY_MANAGER',
+  JUDGE = 'JUDGE',
+}
+
+export interface FilterUsersQueryDto {
+  search?: string;
+  role?: UserRole;
+  active?: boolean;
+  page?: number;
+  limit?: number;
+  editionId?: string;
+  teamId?: string;
+}
+
+export interface PaginatedUsersResponseDto {
+  data: UserProfile[];
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+

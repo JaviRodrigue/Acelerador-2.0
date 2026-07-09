@@ -7,6 +7,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { getTypeOrmConfig } from './database/typeorm.config';
 import { AuthModule } from './domain/auth/auth.module';
+import { JwtAuthGuard } from './domain/auth/guards/jwt-auth.guard';
 import { RoleModule } from './domain/user/role/role.module';
 import { UserRoleModule } from './domain/user/user_role/user_role.module';
 import { UserModule } from './domain/user/user/user.module';
@@ -24,6 +25,7 @@ import { EditionParticipantModule } from './domain/edition/edition_participant/e
 import { EditionModule } from './domain/edition/edition/edition.module';
 import { MilestoneModule } from './domain/edition/milestone/milestone.module';
 import { AdminModule } from './domain/admin/admin.module';
+import { StatisticsModule } from './domain/statistics/statistics.module';
 import { SeedModule } from './seed/seed.module';
 
 @Module({
@@ -59,6 +61,7 @@ import { SeedModule } from './seed/seed.module';
     EditionModule,
     MilestoneModule,
     AdminModule,
+    StatisticsModule,
     SeedModule,
   ],
   controllers: [AppController],
@@ -67,6 +70,10 @@ import { SeedModule } from './seed/seed.module';
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
     },
   ],
 })

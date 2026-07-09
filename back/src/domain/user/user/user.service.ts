@@ -151,4 +151,13 @@ export class UserService {
       throw new NotFoundException(`User with ID ${id} not found`);
     }
   }
+
+  async countByRole(roleName: string): Promise<number> {
+    return this.userRepository
+      .createQueryBuilder('user')
+      .leftJoin('user.userRoles', 'userRoles')
+      .leftJoin('userRoles.role', 'role')
+      .where('role.name = :roleName', { roleName })
+      .getCount();
+  }
 }

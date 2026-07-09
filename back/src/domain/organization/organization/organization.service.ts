@@ -95,4 +95,8 @@ export class OrganizationService {
   async remove(id: string): Promise<void> {
     await this.organizationRepository.delete(id);
   }
+
+  async count(): Promise<number> {
+    return this.organizationRepository.count();
+  }
 }

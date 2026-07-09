@@ -292,4 +292,8 @@ export class TeamService {
     }
     return { message: 'Mentor removido del equipo' };
   }
+
+  async count(): Promise<number> {
+    return this.teamRepository.count();
+  }
 }
