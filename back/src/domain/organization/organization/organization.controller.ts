@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   UseGuards,
+  Request,
 } from '@nestjs/common';
 import { OrganizationService } from './organization.service';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
@@ -15,6 +16,8 @@ import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../../auth/guards/roles.guard';
 import { Roles } from '../../auth/decorators/roles.decorator';
 import { UserRole } from '../../../database/enums';
+import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+import { ActiveOrganizationResponseDto } from './dto/active-organizations-response.dto';
 
 @Controller('organization')
 export class OrganizationController {
@@ -30,6 +33,15 @@ export class OrganizationController {
   @Get()
   findAll() {
     return this.organizationService.findAll();
+  }
+
+  @Get('active-edition')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Obtiene las organizaciones con participación en la edición activa' })
+  async getByActiveEdition(): Promise<ActiveOrganizationResponseDto[]> {
+    return this.organizationService.findByActiveEdition();
   }
 
   @Get(':id')

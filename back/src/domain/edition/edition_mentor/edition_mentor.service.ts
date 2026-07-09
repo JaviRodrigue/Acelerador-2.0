@@ -5,10 +5,11 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { MentorStatus } from '../../../database/enums';
+import { EditionStatus, MentorStatus } from '../../../database/enums';
 import { CreateEditionMentorDto } from './dto/create-edition_mentor.dto';
 import { UpdateEditionMentorDto } from './dto/update-edition_mentor.dto';
 import { EditionMentor } from './entities/edition_mentor.entity';
+import { ActiveMentorResponseDto } from './dto/active-mentors-response.dto';
 
 @Injectable()
 export class EditionMentorService {
@@ -89,5 +90,24 @@ export class EditionMentorService {
   async remove(id: string): Promise<void> {
     const mentor = await this.findOne(id);
     await this.mentorRepository.remove(mentor);
+  }
+
+  async findByActiveEdition(): Promise<ActiveMentorResponseDto[]> {
+    const mentors = await this.mentorRepository
+      .createQueryBuilder('em')
+      .innerJoin('em.edition', 'edition')
+      .leftJoinAndSelect('em.user', 'user')
+      .leftJoinAndSelect('em.organization', 'organization')
+      .where('edition.status IN (:...statuses)', {
+        statuses: [
+          EditionStatus.OPEN,
+          EditionStatus.ACTIVE,
+          EditionStatus.CLOSING,
+        ],
+      })
+      .orderBy('user.last_name', 'ASC')
+      .getMany();
+
+    return mentors.map(ActiveMentorResponseDto.from);
   }
 }

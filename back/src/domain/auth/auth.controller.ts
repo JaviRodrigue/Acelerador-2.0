@@ -8,6 +8,7 @@ import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { AuthenticatedUser } from './interfaces/authenticated-user.interface';
 import { ThrottlerGuard } from '@nestjs/throttler';
+import { Public } from './decorators/public.decorator';
 
 type AuthenticatedRequest = Request & {
   user: AuthenticatedUser;
@@ -17,18 +18,21 @@ type AuthenticatedRequest = Request & {
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  @Public()
   @UseGuards(ThrottlerGuard)
   @Post('register')
   register(@Body() registerDto: RegisterDto) {
     return this.authService.register(registerDto);
   }
 
+  @Public()
   @UseGuards(ThrottlerGuard)
   @Post('login')
   login(@Body() loginDto: LoginDto) {
     return this.authService.login(loginDto);
   }
 
+  @Public()
   @UseGuards(ThrottlerGuard)
   @Post('refresh')
   refresh(@Body() refreshTokenDto: RefreshTokenDto) {

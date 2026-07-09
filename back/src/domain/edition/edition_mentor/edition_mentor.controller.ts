@@ -16,6 +16,8 @@ import { RolesGuard } from '../../auth/guards/roles.guard';
 import { CreateEditionMentorDto } from './dto/create-edition_mentor.dto';
 import { UpdateEditionMentorDto } from './dto/update-edition_mentor.dto';
 import { EditionMentorService } from './edition_mentor.service';
+import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+import { ActiveMentorResponseDto } from './dto/active-mentors-response.dto';
 
 @Controller('edition-mentor')
 @UseGuards(JwtAuthGuard)
@@ -32,6 +34,15 @@ export class EditionMentorController {
   @Get()
   findAll(@Query('editionId') editionId?: string) {
     return this.editionMentorService.findAll(editionId);
+  }
+
+  @Get('active-edition')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Obtiene los mentores de la edición activa' })
+  async getByActiveEdition(): Promise<ActiveMentorResponseDto[]> {
+    return this.editionMentorService.findByActiveEdition();
   }
 
   @Get(':id')
