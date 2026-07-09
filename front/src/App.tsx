@@ -9,6 +9,7 @@ import Sidebar from './components/layout/Sidebar.tsx';
 // Public pages
 import Login from './pages/Login';
 import Register from './pages/Register';
+import LandingPage from './pages/LandingPage';
 
 // Authenticated pages (Dashboard)
 import DashboardPage from './pages/DashboardPage.tsx';
@@ -69,7 +70,8 @@ function App() {
   return (
     <Routes>
       {/* Public routes */}
-      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/inicio" element={<LandingPage />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
 

@@ -1,7 +1,8 @@
-import React from 'react';
-import { Card, CardContent, Typography, Box, Chip, Stack } from '@mui/material';
+import React, { useState } from 'react';
+import { Card, CardContent, Typography, Box, Chip, Stack, Button, Modal } from '@mui/material';
 import { UserProfile } from '../../types/user';
 import { format } from 'date-fns';
+import ProfileEditModal from './ProfileEditModal';
 
 interface ProfileDetailsCardProps {
   user: UserProfile;
@@ -16,8 +17,13 @@ const RoleChip: React.FC<{ role: string }> = ({ role }) => (
 );
 
 const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({ user }) => {
+  const [openEditModal, setOpenEditModal] = useState(false);
+
+  const handleOpenEditModal = () => setOpenEditModal(true);
+  const handleCloseEditModal = () => setOpenEditModal(false);
+
   return (
-    <Card>
+    <Card sx={{ flexGrow: 1 }}>
       <CardContent sx={{ p: 3 }}>
         <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold' }}>
           Detalles de la cuenta
@@ -28,7 +34,7 @@ const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({ user }) => {
               Roles asignados
             </Typography>
             <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
-              {user.roles.map(role => <RoleChip key={role.role.name} role={role.role.name} />)}
+              {user.roles?.map(role => role.role?.name && <RoleChip key={role.role.name} role={role.role.name} />)}
             </Stack>
           </Box>
           <Box>
@@ -48,6 +54,7 @@ const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({ user }) => {
             </Typography>
           </Box>
         </Stack>
+        <ProfileEditModal open={openEditModal} onClose={handleCloseEditModal} />
       </CardContent>
     </Card>
   );

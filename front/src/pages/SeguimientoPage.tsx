@@ -7,12 +7,20 @@ import { Team } from '../types/team';
 import ObservationCard from '../components/Seguimiento/ObservationCard';
 import ObservationForm from '../components/Seguimiento/ObservationForm';
 import SummaryCard from '../components/Seguimiento/SummaryCard';
+import { useAuth } from '../hooks/useAuth';
 
 const SeguimientoPage: React.FC = () => {
+  const { user: authUser } = useAuth(); // Ponytail: Get authenticated user
   const [followups, setFollowups] = useState<Followup[]>([]);
   const [teams, setTeams] = useState<Team[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Ponytail: Check if user has 'participante' role
+  const isParticipant = authUser?.roles?.some(
+    (roleObj) => roleObj.role?.name === 'participante' // Ponytail: Added optional chaining here
+  );
+
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -57,7 +65,9 @@ const SeguimientoPage: React.FC = () => {
         <Grid size={{ xs: 12, md: 4 }}>
           <Grid container spacing={3}>
             <Grid size={{ xs: 12 }}>
-              <ObservationForm teams={teams} onNewObservation={fetchData} />
+              {!isParticipant && ( // Ponytail: Conditionally render form
+                <ObservationForm teams={teams} onNewObservation={fetchData} />
+              )}
             </Grid>
             <Grid size={{ xs: 12 }}>
               <SummaryCard followups={followups} teams={teams} />

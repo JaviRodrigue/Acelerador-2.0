@@ -24,18 +24,18 @@ declare module '@mui/material/styles' {
 const theme = createTheme({
   palette: {
     primary: {
-      main: '#2A3A8D', // Un azul oscuro principal
+      main: '#6366F1', // Tono violeta principal de la landing
     },
     secondary: {
-      main: '#8E9FD4', // Un tono lavanda/azulado para acentos
+      main: '#818CF8', // Un tono más claro del primario para acentos
     },
     background: {
-      default: '#F4F6F8', // Gris azulado muy claro para el fondo de la pantalla
+      default: '#F7F9FB', // Fondo de la página
       paper: '#FFFFFF', // Blanco para las tarjetas y superficies
     },
     text: {
-      primary: '#1A253C', // Azul muy oscuro para texto principal
-      secondary: '#6C757D', // Gris para texto secundario
+      primary: '#0F172A', // slate-900 para texto principal
+      secondary: '#64748B', // slate-500 para texto secundario
     },
     status: {
       activo: {
@@ -88,7 +88,7 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: 12,
-          border: '1px solid #E0E0E0',
+          border: '1px solid #E2E8F0', // slate-200
           boxShadow: 'none',
         },
       },

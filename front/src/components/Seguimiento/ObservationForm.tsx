@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Card, CardContent, Typography, Box, Stack, TextField, Button, CircularProgress } from '@mui/material';
 import { addObservation } from '../../api/followups.service';
 import { Team } from '../../types/team';
+import { AxiosError } from 'axios';
+import { getApiError } from '../../api/auth.service';
 
 interface ObservationFormProps {
   teams: Team[];
@@ -28,7 +30,11 @@ const ObservationForm: React.FC<ObservationFormProps> = ({ teams, onNewObservati
       setTeamId('');
       onNewObservation();
     } catch (err) {
-      setError('Error al guardar la observación. Intente de nuevo.');
+      if (err instanceof AxiosError && err.response?.status === 403) {
+        setError('No tienes permisos para agregar observaciones. Verifica tu sesión o roles.');
+      } else {
+        setError(getApiError(err)); // Use the generic error handler from auth.service
+      }
       console.error(err);
     } finally {
       setLoading(false);
