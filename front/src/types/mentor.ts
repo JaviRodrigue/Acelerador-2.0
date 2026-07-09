@@ -22,6 +22,15 @@ export interface UpdateMentorDto {
   organizationId?: string;
 }
 
+export interface EnrollMentorDto {
+  firstName: string;
+  lastName: string;
+  email: string;
+  organizationId: string;
+  editionId: string;
+  password: string;
+}
+
 export const MENTOR_STATUS_LABELS: Record<MentorStatus, string> = {
   REGISTERED: 'Registrado',
   PENDING_VALIDATION: 'Pendiente de validación',

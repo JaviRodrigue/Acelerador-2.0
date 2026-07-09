@@ -6,6 +6,7 @@ import {
   Patch,
   Param,
   Delete,
+  Query,
   UseGuards,
   Request,
 } from '@nestjs/common';
@@ -34,8 +35,8 @@ export class EditionParticipantController {
   }
 
   @Get()
-  findAll() {
-    return this.editionParticipantService.findAll();
+  findAll(@Query('editionId') editionId?: string) {
+    return this.editionParticipantService.findAll(editionId);
   }
 
   @Get('my-status')

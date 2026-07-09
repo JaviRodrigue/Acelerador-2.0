@@ -18,8 +18,10 @@ import EdicionesPage from './pages/EdicionesPage.tsx';
 import EditionManagePage from './pages/EditionManagePage.tsx';
 import ONGsPage from './pages/ONGsPage.tsx';
 import EquiposPage from './pages/EquiposPage.tsx';
+import TeamDetailPage from './pages/TeamDetailPage.tsx';
 import SeguimientoPage from './pages/SeguimientoPage.tsx';
 import PerfilPage from './pages/PerfilPage.tsx';
+import MentoresPage from './pages/MentoresPage.tsx';
 
 const drawerWidth = 240;
 
@@ -42,6 +44,7 @@ const ROUTE_ROLES: Record<string, string[]> = {
   '/participantes': ['ADMIN', 'MENTOR'],
   '/ediciones': ['ADMIN'],
   '/ongs': ['ADMIN', 'NGO_MANAGER'],
+  '/mentores': ['ADMIN'],
 };
 
 // Component to protect routes
@@ -85,6 +88,8 @@ function App() {
         <Route path="/ediciones/:id" element={<EditionManagePage />} />
         <Route path="/ongs" element={<ONGsPage />} />
         <Route path="/equipos" element={<EquiposPage />} />
+        <Route path="/equipos/:id" element={<TeamDetailPage />} />
+        <Route path="/mentores" element={<MentoresPage />} />
         <Route path="/seguimiento" element={<SeguimientoPage />} />
         <Route path="/perfil" element={<PerfilPage />} />
       </Route>

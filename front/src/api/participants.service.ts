@@ -1,8 +1,9 @@
 import api from './auth.service';
 import type { EditionParticipant, CreateParticipantDto, UpdateParticipantDto } from '../types/participant';
 
-export async function getParticipants(): Promise<EditionParticipant[]> {
-  const { data } = await api.get<EditionParticipant[]>('/edition-participant');
+export async function getParticipants(editionId?: string): Promise<EditionParticipant[]> {
+  const params = editionId ? { editionId } : {};
+  const { data } = await api.get<EditionParticipant[]>('/edition-participant', { params });
   return data;
 }
 

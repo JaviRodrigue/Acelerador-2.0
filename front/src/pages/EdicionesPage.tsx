@@ -262,6 +262,7 @@ export default function EdicionesPage() {
 
       {currentEdition && (
         <Card
+          onClick={() => navigate(`/ediciones/${currentEdition.id}`)}
           sx={{
             display: 'flex',
             alignItems: 'center',
@@ -270,6 +271,7 @@ export default function EdicionesPage() {
             borderRadius: 2,
             border: '2px solid #6D28D9',
             bgcolor: '#EDE9FE',
+            cursor: 'pointer',
           }}
         >
           <CardContent sx={{ flex: 1, py: 0 }}>
@@ -405,6 +407,7 @@ export default function EdicionesPage() {
             <TextField
               label="Nombre"
               fullWidth
+              required
               value={form.name}
               onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
             />
@@ -420,7 +423,8 @@ export default function EdicionesPage() {
               label="Fecha inicio"
               type="date"
               fullWidth
-              InputLabelProps={{ shrink: true }}
+              required
+              slotProps={{ inputLabel: { shrink: true } }}
               value={form.startDate}
               onChange={e => setForm(f => ({ ...f, startDate: e.target.value }))}
             />
@@ -428,7 +432,8 @@ export default function EdicionesPage() {
               label="Fecha fin"
               type="date"
               fullWidth
-              InputLabelProps={{ shrink: true }}
+              required
+              slotProps={{ inputLabel: { shrink: true } }}
               value={form.endDate}
               onChange={e => setForm(f => ({ ...f, endDate: e.target.value }))}
             />
@@ -464,7 +469,7 @@ export default function EdicionesPage() {
               label="Fecha inicio"
               type="date"
               fullWidth
-              InputLabelProps={{ shrink: true }}
+              slotProps={{ inputLabel: { shrink: true } }}
               value={editForm.startDate}
               onChange={e => setEditForm(f => ({ ...f, startDate: e.target.value }))}
             />
@@ -472,7 +477,7 @@ export default function EdicionesPage() {
               label="Fecha fin"
               type="date"
               fullWidth
-              InputLabelProps={{ shrink: true }}
+              slotProps={{ inputLabel: { shrink: true } }}
               value={editForm.endDate}
               onChange={e => setEditForm(f => ({ ...f, endDate: e.target.value }))}
             />

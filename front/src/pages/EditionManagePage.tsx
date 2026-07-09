@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   Box, Typography, Button, TextField, Select, MenuItem, FormControl, InputLabel,
@@ -6,17 +6,17 @@ import {
   Paper, Chip, IconButton, Dialog, DialogTitle, DialogContent, DialogActions,
   CircularProgress, Alert,
 } from '@mui/material';
-import { ArrowBack, Add, Edit, Delete } from '@mui/icons-material';
+import { ArrowBack, Add, Edit, Delete, PersonAdd } from '@mui/icons-material';
 import type { EditionDetail, EditionStatus, MilestoneSummary, UpdateEditionDto } from '../types/edition';
 import type { Team, TeamStatus, CreateTeamDto, UpdateTeamDto as UpdateTeamDtoType } from '../types/team';
 import type { Project, ProjectStatus, CreateProjectDto, UpdateProjectDto as UpdateProjectDtoType } from '../types/project';
 import type { EditionParticipant, ParticipantStatus, CreateParticipantDto } from '../types/participant';
-import type { EditionMentor, MentorStatus, CreateMentorDto } from '../types/mentor';
+import type { EditionMentor, MentorStatus } from '../types/mentor';
 import { getEdition, updateEdition } from '../api/editions.service';
 import { getTeams, getTeam, createTeam, updateTeam, deleteTeam, assignParticipant, removeParticipant, assignMentor, removeMentor } from '../api/teams.service';
 import { getProjects, createProject, updateProject, deleteProject, assignProjectToTeam } from '../api/projects.service';
 import { getParticipants, createParticipant, updateParticipant, deleteParticipant } from '../api/participants.service';
-import { getMentors, createMentor, updateMentor, deleteMentor } from '../api/mentors.service';
+import { getMentors, updateMentor, deleteMentor } from '../api/mentors.service';
 import { getMilestones, createMilestone, updateMilestone, deleteMilestone } from '../api/milestones.service';
 import { getUsers } from '../api/users.service';
 import type { UserProfile } from '../types/user';
@@ -102,8 +102,8 @@ export default function EditionManagePage() {
         getEdition(id),
         getTeams(id),
         getProjects(id),
-        getParticipants(),
-        getMentors(),
+        getParticipants(id),
+        getMentors(id),
         getMilestones(id),
         getUsers().catch(() => [] as UserProfile[]),
         getOrganizations().catch(() => [] as Organization[]),
@@ -111,8 +111,8 @@ export default function EditionManagePage() {
       setEdition(ed);
       setTeams(ts.filter(t => t.editionId === id));
       setProjects(ps.filter(p => p.editionId === id));
-      setParticipants(parts.filter(p => p.editionId === id));
-      setMentorsList(ments.filter(m => m.editionId === id));
+      setParticipants(parts);
+      setMentorsList(ments);
       setMilestones(mils);
       setUsers(us);
       setOrgs(os);
@@ -242,9 +242,9 @@ export default function EditionManagePage() {
     if (!membersDialogTeam) return;
     try {
       await assignParticipant({ teamId: membersDialogTeam.id, participantId });
-      setAddPartOpen(false);
       const detail = await getTeam(membersDialogTeam.id);
       setTeamDetail(detail);
+      setAddPartOpen(false);
     } catch (e) {
       setError(getApiError(e));
     }
@@ -265,9 +265,9 @@ export default function EditionManagePage() {
     if (!membersDialogTeam) return;
     try {
       await assignMentor({ teamId: membersDialogTeam.id, mentorId });
-      setAddMentorOpen(false);
       const detail = await getTeam(membersDialogTeam.id);
       setTeamDetail(detail);
+      setAddMentorOpen(false);
     } catch (e) {
       setError(getApiError(e));
     }
@@ -284,11 +284,15 @@ export default function EditionManagePage() {
     }
   };
 
-  const assignedParticipantIds = new Set(teamDetail?.participants?.map((p: any) => p.participant.id) ?? []);
-  const unassignedParticipants = participants.filter(p => !assignedParticipantIds.has(p.id));
+  const unassignedParticipants = useMemo(() => {
+    const assignedIds = new Set(teamDetail?.participants?.map((p: any) => p.participant.id) ?? []);
+    return participants.filter(p => !assignedIds.has(p.id));
+  }, [teamDetail, participants]);
 
-  const assignedMentorIds = new Set(teamDetail?.mentors?.map((m: any) => m.mentor.id) ?? []);
-  const unassignedMentors = mentorsList.filter(m => !assignedMentorIds.has(m.id));
+  const unassignedMentors = useMemo(() => {
+    const assignedIds = new Set(teamDetail?.mentors?.map((m: any) => m.mentor.id) ?? []);
+    return mentorsList.filter(m => !assignedIds.has(m.id));
+  }, [teamDetail, mentorsList]);
 
   // ─── Proyectos tab ───
   const [projDialogOpen, setProjDialogOpen] = useState<'create' | 'edit' | null>(null);
@@ -379,8 +383,8 @@ export default function EditionManagePage() {
       setPartDialogOpen(false);
       setPartUserId('');
       setPartOrgId('');
-      const data = await getParticipants();
-      setParticipants(data.filter(p => p.editionId === id));
+      const data = await getParticipants(id);
+      setParticipants(data);
     } catch (e) {
       setError(getApiError(e));
     } finally {
@@ -393,8 +397,8 @@ export default function EditionManagePage() {
     try {
       await updateParticipant(editPartTarget.id, { status: editPartStatus });
       setEditPartTarget(null);
-      const data = await getParticipants();
-      setParticipants(data.filter(p => p.editionId === id));
+      const data = await getParticipants(id);
+      setParticipants(data);
     } catch (e) {
       setError(getApiError(e));
     }
@@ -405,48 +409,25 @@ export default function EditionManagePage() {
     try {
       await deleteParticipant(deletePartTarget.id);
       setDeletePartTarget(null);
-      const data = await getParticipants();
-      setParticipants(data.filter(p => p.editionId === id));
+      const data = await getParticipants(id);
+      setParticipants(data);
     } catch (e) {
       setError(getApiError(e));
     }
   };
 
   // ─── Mentores tab ───
-  const [mentorDialogOpen, setMentorDialogOpen] = useState(false);
-  const [mentorUserId, setMentorUserId] = useState('');
-  const [mentorOrgId, setMentorOrgId] = useState('');
-  const [mentorSubmitting, setMentorSubmitting] = useState(false);
   const [deleteMentorTarget, setDeleteMentorTarget] = useState<EditionMentor | null>(null);
   const [editMentorTarget, setEditMentorTarget] = useState<EditionMentor | null>(null);
   const [editMentorStatus, setEditMentorStatus] = useState<MentorStatus>('REGISTERED');
-
-  const handleCreateMentor = async () => {
-    if (!id || !mentorUserId) return;
-    setMentorSubmitting(true);
-    try {
-      const dto: CreateMentorDto = { editionId: id, userId: mentorUserId };
-      if (mentorOrgId) dto.organizationId = mentorOrgId;
-      await createMentor(dto);
-      setMentorDialogOpen(false);
-      setMentorUserId('');
-      setMentorOrgId('');
-      const data = await getMentors();
-      setMentorsList(data.filter(m => m.editionId === id));
-    } catch (e) {
-      setError(getApiError(e));
-    } finally {
-      setMentorSubmitting(false);
-    }
-  };
 
   const handleUpdateMentorStatus = async () => {
     if (!editMentorTarget) return;
     try {
       await updateMentor(editMentorTarget.id, { status: editMentorStatus });
       setEditMentorTarget(null);
-      const data = await getMentors();
-      setMentorsList(data.filter(m => m.editionId === id));
+      const data = await getMentors(id);
+      setMentorsList(data);
     } catch (e) {
       setError(getApiError(e));
     }
@@ -457,8 +438,8 @@ export default function EditionManagePage() {
     try {
       await deleteMentor(deleteMentorTarget.id);
       setDeleteMentorTarget(null);
-      const data = await getMentors();
-      setMentorsList(data.filter(m => m.editionId === id));
+      const data = await getMentors(id);
+      setMentorsList(data);
     } catch (e) {
       setError(getApiError(e));
     }
@@ -618,7 +599,7 @@ export default function EditionManagePage() {
                       <TableCell>{t.mentorCount ?? '-'}</TableCell>
                       <TableCell>{t.project?.title ?? '—'}</TableCell>
                       <TableCell>
-                        <IconButton size="small" onClick={() => openMembersDialog(t)}><Edit fontSize="small" /></IconButton>
+                        <IconButton size="small" onClick={() => openMembersDialog(t)}><PersonAdd fontSize="small" /></IconButton>
                         <IconButton size="small" onClick={() => openEditTeam(t)}><Edit fontSize="small" /></IconButton>
                         <IconButton size="small" onClick={() => setDeleteTeamTarget(t)}><Delete fontSize="small" /></IconButton>
                       </TableCell>
@@ -727,9 +708,6 @@ export default function EditionManagePage() {
       {/* ─── TAB 4: Mentores ─── */}
       {tab === 4 && (
         <Box>
-          <Button variant="contained" startIcon={<Add />} onClick={() => { setMentorUserId(''); setMentorOrgId(''); setMentorDialogOpen(true); }} sx={{ mb: 2, bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}>
-            Agregar mentor
-          </Button>
           {mentorsList.length === 0 ? (
             <Typography color="text.secondary">Sin mentores</Typography>
           ) : (
@@ -1044,18 +1022,21 @@ export default function EditionManagePage() {
         <DialogContent>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
             <FormControl fullWidth>
-              <InputLabel>Usuario</InputLabel>
-              <Select value={partUserId} label="Usuario" onChange={e => setPartUserId(e.target.value)}>
-                {users.filter(u => !participants.some(p => p.userId === u.id)).map(u => (
+              <InputLabel>Usuario (Referente ONG)</InputLabel>
+              <Select value={partUserId} label="Usuario (Referente ONG)" onChange={e => setPartUserId(e.target.value)}>
+                {users
+                  .filter(u => u.roles?.some(r => r.role?.name === 'NGO_MANAGER'))
+                  .filter(u => !participants.some(p => p.userId === u.id))
+                  .map(u => (
                   <MenuItem key={u.id} value={u.id}>{u.firstName} {u.lastName} ({u.email})</MenuItem>
                 ))}
               </Select>
             </FormControl>
             <FormControl fullWidth>
-              <InputLabel>Organización (opcional)</InputLabel>
-              <Select value={partOrgId} label="Organización (opcional)" onChange={e => setPartOrgId(e.target.value)}>
+              <InputLabel>Organización</InputLabel>
+              <Select value={partOrgId} label="Organización" onChange={e => setPartOrgId(e.target.value)}>
                 <MenuItem value="">Sin organización</MenuItem>
-                {orgs.map(o => (
+                {orgs.filter(o => o.type === 'NGO').map(o => (
                   <MenuItem key={o.id} value={o.id}>{o.name}</MenuItem>
                 ))}
               </Select>
@@ -1098,38 +1079,6 @@ export default function EditionManagePage() {
         <DialogActions>
           <Button onClick={() => setDeletePartTarget(null)}>Cancelar</Button>
           <Button variant="contained" color="error" onClick={handleDeleteParticipant}>Eliminar</Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Add Mentor to Edition */}
-      <Dialog open={mentorDialogOpen} onClose={() => setMentorDialogOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Agregar mentor a la edición</DialogTitle>
-        <DialogContent>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
-            <FormControl fullWidth>
-              <InputLabel>Usuario</InputLabel>
-              <Select value={mentorUserId} label="Usuario" onChange={e => setMentorUserId(e.target.value)}>
-                {users.filter(u => !mentorsList.some(m => m.userId === u.id)).map(u => (
-                  <MenuItem key={u.id} value={u.id}>{u.firstName} {u.lastName} ({u.email})</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <FormControl fullWidth>
-              <InputLabel>Organización (opcional)</InputLabel>
-              <Select value={mentorOrgId} label="Organización (opcional)" onChange={e => setMentorOrgId(e.target.value)}>
-                <MenuItem value="">Sin organización</MenuItem>
-                {orgs.map(o => (
-                  <MenuItem key={o.id} value={o.id}>{o.name}</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Box>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setMentorDialogOpen(false)}>Cancelar</Button>
-          <Button variant="contained" onClick={handleCreateMentor} disabled={mentorSubmitting || !mentorUserId}>
-            {mentorSubmitting ? 'Agregando...' : 'Agregar'}
-          </Button>
         </DialogActions>
       </Dialog>
 

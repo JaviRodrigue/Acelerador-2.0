@@ -4,6 +4,7 @@ import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip,
 } from '@mui/material';
 import MetricCard from '../components/MetricCard';
+import { useAuth } from '../hooks/useAuth';
 import type { Edition, EditionDetail, MilestoneSummary } from '../types/edition';
 import { getEdition } from '../api/editions.service';
 import {
@@ -46,6 +47,8 @@ function upcomingMilestones(ms: MilestoneSummary[]): MilestoneSummary[] {
 }
 
 export default function DashboardPage() {
+  const { user } = useAuth();
+  const isParticipant = user?.roles?.includes('PARTICIPANT');
   const [allEditions, setAllEditions] = useState<Edition[]>([]);
   const [orgs, setOrgs] = useState<OrgItem[]>([]);
   const [detail, setDetail] = useState<EditionDetail | null>(null);
@@ -108,12 +111,18 @@ export default function DashboardPage() {
           <Typography variant="h4" sx={{ fontWeight: 800, color: '#1a237e' }}>Dashboard</Typography>
           <Typography variant="body1" sx={{ color: '#78909c' }}>Resumen general del Acelerador</Typography>
         </Box>
-        <FormControl size="small" sx={{ minWidth: 220 }}>
-          <InputLabel>Edición</InputLabel>
-          <Select value={selectedEditionId} label="Edición" onChange={(e) => setSelectedEditionId(e.target.value)}>
-            {allEditions.map((ed) => <MenuItem key={ed.id} value={ed.id}>{ed.name}</MenuItem>)}
-          </Select>
-        </FormControl>
+        {isParticipant ? (
+          <Typography variant="h6" sx={{ color: '#1a237e', fontWeight: 600 }}>
+            {detail?.name ?? 'Edición actual'}
+          </Typography>
+        ) : (
+          <FormControl size="small" sx={{ minWidth: 220 }}>
+            <InputLabel>Edición</InputLabel>
+            <Select value={selectedEditionId} label="Edición" onChange={(e) => setSelectedEditionId(e.target.value)}>
+              {allEditions.map((ed) => <MenuItem key={ed.id} value={ed.id}>{ed.name}</MenuItem>)}
+            </Select>
+          </FormControl>
+        )}
       </Box>
 
       {error && <Typography color="error" sx={{ mb: 2 }}>{error}</Typography>}

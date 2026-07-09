@@ -1,6 +1,7 @@
 import {
   IsEmail,
   IsNotEmpty,
+  IsOptional,
   IsString,
   IsUUID,
   MinLength,
@@ -19,17 +20,21 @@ export class EnrollMentorDto {
   @IsNotEmpty()
   email: string;
 
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  phone: string;
+  phone?: string;
 
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  jobTitle: string;
+  jobTitle?: string;
 
   @IsUUID()
   @IsNotEmpty()
   organizationId: string;
+
+  @IsOptional()
+  @IsUUID()
+  editionId?: string;
 
   @IsString()
   @IsNotEmpty()

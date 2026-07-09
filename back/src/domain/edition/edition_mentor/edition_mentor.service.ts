@@ -39,8 +39,11 @@ export class EditionMentorService {
     return this.mentorRepository.save(mentor);
   }
 
-  findAll(): Promise<EditionMentor[]> {
+  findAll(editionId?: string): Promise<EditionMentor[]> {
+    const where: any = {};
+    if (editionId) where.editionId = editionId;
     return this.mentorRepository.find({
+      where,
       relations: {
         user: true,
         organization: true,

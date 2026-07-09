@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, Not, In } from 'typeorm';
 import { EditionStatus } from '../../../database/enums';
 import { CreateEditionDto } from './dto/create-edition.dto';
 import { UpdateEditionDto } from './dto/update-edition.dto';
@@ -25,6 +25,26 @@ export class EditionService {
   ) {}
   async create(createEditionDto: CreateEditionDto): Promise<Edition> {
     this.validateDates(createEditionDto.startDate, createEditionDto.endDate);
+
+    const activeEdition = await this.editionRepository.findOne({
+      where: { status: EditionStatus.ACTIVE },
+    });
+    if (activeEdition) {
+      throw new BadRequestException(
+        'No se puede crear una edición porque ya hay una edición en curso.',
+      );
+    }
+
+    const nonFinishedCount = await this.editionRepository.count({
+      where: {
+        status: Not(In([EditionStatus.FINISHED, EditionStatus.ARCHIVED])),
+      },
+    });
+    if (nonFinishedCount > 0) {
+      throw new BadRequestException(
+        'No se puede crear una edición porque hay ediciones previas sin finalizar.',
+      );
+    }
 
     const edition = this.editionRepository.create({
       ...createEditionDto,
@@ -162,23 +182,18 @@ export class EditionService {
   }
 
   async findCurrentEdition(): Promise<EditionInfoResponseDto | null> {
-    const activeEdition = await this.editionRepository.findOne({
-      where: { status: EditionStatus.ACTIVE },
+    const edition = await this.editionRepository.findOne({
+      where: {
+        status: In([
+          EditionStatus.PLANNED,
+          EditionStatus.OPEN,
+          EditionStatus.ACTIVE,
+          EditionStatus.CLOSING,
+        ]),
+      },
       order: { createdAt: 'DESC' },
     });
-    if (activeEdition) {
-      return EditionInfoResponseDto.from(activeEdition);
-    }
-
-    const openEdition = await this.editionRepository.findOne({
-      where: { status: EditionStatus.OPEN },
-      order: { createdAt: 'DESC' },
-    });
-    if (openEdition) {
-      return EditionInfoResponseDto.from(openEdition);
-    }
-
-    return null;
+    return edition ? EditionInfoResponseDto.from(edition) : null;
   }
 
   async count(): Promise<number> {

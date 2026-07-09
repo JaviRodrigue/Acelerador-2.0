@@ -6,6 +6,7 @@ import {
   Patch,
   Param,
   Delete,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { UserRole } from '../../../database/enums';
@@ -29,8 +30,8 @@ export class EditionMentorController {
   }
 
   @Get()
-  findAll() {
-    return this.editionMentorService.findAll();
+  findAll(@Query('editionId') editionId?: string) {
+    return this.editionMentorService.findAll(editionId);
   }
 
   @Get(':id')
