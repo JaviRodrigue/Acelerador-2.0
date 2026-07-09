@@ -87,7 +87,7 @@ const PerfilPage: React.FC = () => {
 				</Grid>
 				<Grid item xs={12} md={8}>
 					<Box>
-						<ProfileDetailsCard user={user} onUpdate={fetchUser} />
+						<ProfileDetailsCard user={user} />
 					</Box>
 				</Grid>
 			</Grid>

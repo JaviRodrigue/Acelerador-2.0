@@ -424,7 +424,7 @@ export default function EdicionesPage() {
               type="date"
               fullWidth
               required
-              slotProps={{ inputLabel: { shrink: true } }}
+              InputLabelProps={{ shrink: true }}
               value={form.startDate}
               onChange={e => setForm(f => ({ ...f, startDate: e.target.value }))}
             />
@@ -433,7 +433,7 @@ export default function EdicionesPage() {
               type="date"
               fullWidth
               required
-              slotProps={{ inputLabel: { shrink: true } }}
+              InputLabelProps={{ shrink: true }}
               value={form.endDate}
               onChange={e => setForm(f => ({ ...f, endDate: e.target.value }))}
             />
@@ -469,7 +469,7 @@ export default function EdicionesPage() {
               label="Fecha inicio"
               type="date"
               fullWidth
-              slotProps={{ inputLabel: { shrink: true } }}
+              InputLabelProps={{ shrink: true }}
               value={editForm.startDate}
               onChange={e => setEditForm(f => ({ ...f, startDate: e.target.value }))}
             />
@@ -477,7 +477,7 @@ export default function EdicionesPage() {
               label="Fecha fin"
               type="date"
               fullWidth
-              slotProps={{ inputLabel: { shrink: true } }}
+              InputLabelProps={{ shrink: true }}
               value={editForm.endDate}
               onChange={e => setEditForm(f => ({ ...f, endDate: e.target.value }))}
             />
