@@ -36,8 +36,8 @@ export class UserController {
   }
 
   @Get()
-  findAll() {
-    return this.userService.findAll();
+  findAll(@Query('role') role?: string) {
+    return this.userService.findAll(role);
   }
 
   @ApiQuery({

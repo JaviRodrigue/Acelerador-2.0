@@ -1,5 +1,6 @@
 import React from 'react';
-import { Card, CardContent, Typography, Box, Stack } from '@mui/material';
+import { Card, CardContent, Typography, Box, Stack, Button } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
 import StatusChip from '../shared/StatusChip';
 import MemberCircles from './MemberCircles';
 import { Team, TEAM_STATUS_LABELS } from '../../types/team';
@@ -9,6 +10,8 @@ interface TeamCardProps {
 }
 
 const TeamCard: React.FC<TeamCardProps> = ({ team }) => {
+  const navigate = useNavigate();
+
   return (
     <Card>
       <CardContent sx={{ position: 'relative', p: 3 }}>
@@ -19,7 +22,7 @@ const TeamCard: React.FC<TeamCardProps> = ({ team }) => {
         
         <Stack spacing={2}>
           {/* Team Name */}
-          <Typography variant="h6" component="div" sx={{ fontWeight: 'bold', pr: '120px' /* Space for the chip */ }}>
+          <Typography variant="h6" component="div" sx={{ fontWeight: 'bold', pr: '120px' }}>
             {team.name}
           </Typography>
 
@@ -36,9 +39,16 @@ const TeamCard: React.FC<TeamCardProps> = ({ team }) => {
           {/* Footer Section */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, pt: 2 }}>
             <MemberCircles count={team.participantCount || 0} />
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>
               {team.participantCount || 0} miembros
             </Typography>
+            <Button
+              size="small"
+              variant="outlined"
+              onClick={() => navigate(`/equipos/${team.id}`)}
+            >
+              Ver más
+            </Button>
           </Box>
         </Stack>
       </CardContent>

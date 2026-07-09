@@ -45,6 +45,7 @@ export interface TeamDetail {
   editionId: string;
   projectId?: string;
   project?: { id: string; title: string } | null;
+  edition?: { id: string; name: string } | null;
   participants: { id: string; participant: TeamMember }[];
   mentors: { id: string; mentor: TeamMember }[];
 }

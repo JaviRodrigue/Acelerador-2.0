@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
-import { Card, CardContent, Typography, Box, Chip, Stack, Button, Modal } from '@mui/material';
+import React from 'react';
+import { Card, CardContent, Typography, Box, Chip, Stack } from '@mui/material';
 import { UserProfile } from '../../types/user';
 import { format } from 'date-fns';
-import ProfileEditModal from './ProfileEditModal';
 
 interface ProfileDetailsCardProps {
   user: UserProfile;
@@ -17,11 +16,6 @@ const RoleChip: React.FC<{ role: string }> = ({ role }) => (
 );
 
 const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({ user }) => {
-  const [openEditModal, setOpenEditModal] = useState(false);
-
-  const handleOpenEditModal = () => setOpenEditModal(true);
-  const handleCloseEditModal = () => setOpenEditModal(false);
-
   return (
     <Card sx={{ flexGrow: 1 }}>
       <CardContent sx={{ p: 3 }}>
@@ -54,7 +48,6 @@ const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({ user }) => {
             </Typography>
           </Box>
         </Stack>
-        <ProfileEditModal open={openEditModal} onClose={handleCloseEditModal} />
       </CardContent>
     </Card>
   );

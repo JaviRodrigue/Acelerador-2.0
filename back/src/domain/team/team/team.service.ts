@@ -74,6 +74,7 @@ export class TeamService {
       where: { id },
       relations: {
         project: true,
+        edition: true,
         participants: { participant: { user: true, organization: true } },
         mentors: { mentor: { user: true, organization: true } },
       },
