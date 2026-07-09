@@ -1,4 +1,12 @@
-import { PartialType } from '@nestjs/swagger';
-import { CreateTeamDto } from './create-team.dto';
+import { IsString, IsOptional, IsEnum } from 'class-validator';
+import { TeamStatus } from '../../../../database/enums';
 
-export class UpdateTeamDto extends PartialType(CreateTeamDto) {}
+export class UpdateTeamDto {
+  @IsOptional()
+  @IsString()
+  name?: string;
+
+  @IsOptional()
+  @IsEnum(TeamStatus)
+  status?: TeamStatus;
+}

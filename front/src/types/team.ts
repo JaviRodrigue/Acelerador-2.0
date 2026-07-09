@@ -25,6 +25,7 @@ export interface Team {
   projectId?: string;
   createdAt: string;
   project?: { id: string; title: string } | null;
+  edition?: { id: string; name: string } | null;
   participantCount?: number;
   mentorCount?: number;
 }

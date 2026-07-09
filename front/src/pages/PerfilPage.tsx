@@ -69,12 +69,12 @@ const PerfilPage: React.FC = () => {
       </Box>
       
       <Grid container spacing={3}>
-        <Grid item="true" component="div" xs={12} md={4}>
+        <Grid size={{ xs: 12, md: 4 }}>
           <Box>
             <ProfileCard user={user} />
           </Box>
         </Grid>
-        <Grid item="true" component="div" xs={12} md={8}>
+        <Grid size={{ xs: 12, md: 8 }}>
           <Box>
             <ProfileDetailsCard user={user} />
           </Box>

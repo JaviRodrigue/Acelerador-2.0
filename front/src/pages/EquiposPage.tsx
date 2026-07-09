@@ -65,7 +65,7 @@ const EquiposPage: React.FC = () => {
                 <TeamCard team={team} />
               </Grid>
             ))}
-      </Grid>
+        </Grid>
       )}
 
       {((isParticipant && myTeams.length === 0) || (!isParticipant && teams.length === 0)) && (

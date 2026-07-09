@@ -47,12 +47,14 @@ export class TeamService {
     const qb = this.teamRepository
       .createQueryBuilder('team')
       .leftJoinAndSelect('team.project', 'project')
+      .leftJoinAndSelect('team.edition', 'edition')
       .leftJoin('team.participants', 'tp')
       .leftJoin('team.mentors', 'tm')
       .addSelect('COUNT(DISTINCT tp.id)', 'participantCount')
       .addSelect('COUNT(DISTINCT tm.id)', 'mentorCount')
       .groupBy('team.id')
       .addGroupBy('project.id')
+      .addGroupBy('edition.id')
       .orderBy('team.createdAt', 'DESC');
 
     if (editionId) {
