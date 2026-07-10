@@ -17,6 +17,7 @@ import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../../auth/guards/roles.guard';
 import { CreateEditionParticipantDto } from './dto/create-edition_participant.dto';
 import { UpdateEditionParticipantDto } from './dto/update-edition_participant.dto';
+import { UpdateParticipantStatusDto } from './dto/update-participant-status.dto';
 import { EditionParticipantService } from './edition_participant.service';
 import { MyParticipationStatusResponseDto } from './dto/my-participation-status-response.dto';
 import { ActiveParticipantResponseDto } from './dto/active-participants-response.dto';
@@ -69,6 +70,23 @@ export class EditionParticipantController {
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.editionParticipantService.findOne(id);
+  }
+
+  @Patch(':id/status')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.NGO_MANAGER, UserRole.MENTOR)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Actualiza el estado de un participante en la edición' })
+  async updateStatus(
+    @Param('id') id: string,
+    @Body() dto: UpdateParticipantStatusDto,
+    @Request() req,
+  ) {
+    return this.editionParticipantService.updateParticipantStatus(
+      id,
+      dto,
+      req.user.roles[0],
+    );
   }
 
   @Patch(':id')

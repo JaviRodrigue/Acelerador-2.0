@@ -6,6 +6,7 @@ import { EditionMentor } from '../edition/edition_mentor/entities/edition_mentor
 import { MentorStatus } from '../../database/enums';
 import { CreateFollowupDto } from './dto/create-followup.dto';
 import { UpdateFollowupDto } from './dto/update-followup.dto';
+import { FollowupResponseDto } from './dto/followup-response.dto';
 
 @Injectable()
 export class FollowupService {
@@ -20,8 +21,20 @@ export class FollowupService {
     return 'This action adds a new followup';
   }
 
-  findAll(): any {
-    return `This action returns all followup`;
+  async findAll(teamId?: string): Promise<FollowupResponseDto[]> {
+    const qb = this.followupRepository
+      .createQueryBuilder('f')
+      .leftJoinAndSelect('f.team', 'team')
+      .leftJoinAndSelect('f.mentor', 'editionMentor')
+      .leftJoinAndSelect('editionMentor.user', 'user')
+      .orderBy('f.created_at', 'DESC');
+
+    if (teamId) {
+      qb.where('f.team_id = :teamId', { teamId });
+    }
+
+    const followups = await qb.getMany();
+    return followups.map(FollowupResponseDto.from);
   }
 
   findOne(id: number): any {
@@ -59,5 +72,9 @@ export class FollowupService {
     });
 
     return this.followupRepository.save(followup);
+  }
+
+  async findByTeam(teamId: string): Promise<FollowupResponseDto[]> {
+    return this.findAll(teamId);
   }
 }
