@@ -1,5 +1,7 @@
 import {
+  BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -11,6 +13,7 @@ import { UpdateEditionParticipantDto } from './dto/update-edition_participant.dt
 import { EditionParticipant } from './entities/edition_participant.entity';
 import { MyParticipationStatusResponseDto } from './dto/my-participation-status-response.dto';
 import { ActiveParticipantResponseDto } from './dto/active-participants-response.dto';
+import { UpdateParticipantStatusDto } from './dto/update-participant-status.dto';
 
 @Injectable()
 export class EditionParticipantService {
@@ -160,5 +163,49 @@ export class EditionParticipantService {
 
     const participants = await qb.orderBy('user.last_name', 'ASC').getMany();
     return participants.map(ActiveParticipantResponseDto.from);
+  }
+
+  async updateParticipantStatus(
+    id: string,
+    dto: UpdateParticipantStatusDto,
+    requestUserRole: string,
+  ): Promise<{ id: string; status: ParticipantStatus }> {
+    const participation = await this.participantRepository.findOne({ where: { id } });
+    if (!participation) {
+      throw new NotFoundException('Participante no encontrado');
+    }
+
+    const adminTransitions = [
+      ParticipantStatus.APPROVED,
+      ParticipantStatus.REJECTED,
+      ParticipantStatus.ASSIGNED,
+      ParticipantStatus.ACTIVE,
+      ParticipantStatus.FINISHED,
+    ];
+    const ongTransitions = [
+      ParticipantStatus.APPROVED,
+      ParticipantStatus.REJECTED,
+    ];
+    const mentorTransitions = [ParticipantStatus.FINISHED];
+
+    let allowed: ParticipantStatus[] = [];
+    if (requestUserRole === UserRole.ADMIN) {
+      allowed = adminTransitions;
+    } else if (requestUserRole === UserRole.NGO_MANAGER) {
+      allowed = ongTransitions;
+    } else if (requestUserRole === UserRole.MENTOR) {
+      allowed = mentorTransitions;
+    } else {
+      throw new ForbiddenException('No tenés permisos para cambiar el estado del participante');
+    }
+
+    if (!allowed.includes(dto.status)) {
+      throw new BadRequestException(
+        `No podés cambiar el estado a ${dto.status} con tu rol actual`,
+      );
+    }
+
+    await this.participantRepository.update(id, { status: dto.status });
+    return { id: participation.id, status: dto.status };
   }
 }

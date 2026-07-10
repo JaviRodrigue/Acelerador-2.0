@@ -16,6 +16,7 @@ import {
 import { Edition } from './entities/edition.entity';
 import { EditionInfoResponseDto } from './dto/edition-info-response.dto';
 import { EditionDetailResponseDto } from './dto/edition-detail-response.dto';
+import { UpdateEditionStatusDto } from './dto/update-edition-status.dto';
 
 @Injectable()
 export class EditionService {
@@ -198,5 +199,33 @@ export class EditionService {
 
   async count(): Promise<number> {
     return this.editionRepository.count();
+  }
+
+  async updateStatus(
+    id: string,
+    dto: UpdateEditionStatusDto,
+  ): Promise<{ id: string; name: string; status: EditionStatus }> {
+    const edition = await this.editionRepository.findOne({ where: { id } });
+    if (!edition) {
+      throw new NotFoundException('Edición no encontrada');
+    }
+
+    const validTransitions: Record<EditionStatus, EditionStatus[]> = {
+      [EditionStatus.PLANNED]: [EditionStatus.OPEN],
+      [EditionStatus.OPEN]: [EditionStatus.ACTIVE, EditionStatus.PLANNED],
+      [EditionStatus.ACTIVE]: [EditionStatus.CLOSING],
+      [EditionStatus.CLOSING]: [EditionStatus.FINISHED],
+      [EditionStatus.FINISHED]: [EditionStatus.ARCHIVED],
+      [EditionStatus.ARCHIVED]: [],
+    };
+    const allowed = validTransitions[edition.status] ?? [];
+    if (!allowed.includes(dto.status)) {
+      throw new BadRequestException(
+        `No se puede cambiar de ${edition.status} a ${dto.status}`,
+      );
+    }
+
+    await this.editionRepository.update(id, { status: dto.status });
+    return { id: edition.id, name: edition.name, status: dto.status };
   }
 }

@@ -23,6 +23,7 @@ import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../../auth/guards/roles.guard';
 import { CreateEditionDto } from './dto/create-edition.dto';
 import { UpdateEditionDto } from './dto/update-edition.dto';
+import { UpdateEditionStatusDto } from './dto/update-edition-status.dto';
 import { EditionService } from './edition.service';
 import { EditionInfoResponseDto } from './dto/edition-info-response.dto';
 import { EditionDetailResponseDto } from './dto/edition-detail-response.dto';
@@ -90,6 +91,18 @@ export class EditionController {
   @Get(':id')
   async findOne(@Param('id') id: string): Promise<EditionDetailResponseDto> {
     return this.editionService.findDetail(id);
+  }
+
+  @Patch(':id/status')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Actualiza el estado de una edición siguiendo el ciclo de vida válido' })
+  async updateStatus(
+    @Param('id') id: string,
+    @Body() dto: UpdateEditionStatusDto,
+  ) {
+    return this.editionService.updateStatus(id, dto);
   }
 
   @Patch(':id')
