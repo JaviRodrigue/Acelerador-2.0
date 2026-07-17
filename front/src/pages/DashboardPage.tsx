@@ -85,9 +85,18 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (!selectedEditionId) return;
-    getEdition(selectedEditionId).then(setDetail).catch(() => {});
-    getUserParticipation(selectedEditionId).then(setParticipation).catch(() => {});
-    getTeamProgress(selectedEditionId).then(setTeamProgress).catch(() => {});
+    setError('');
+    Promise.all([
+      getEdition(selectedEditionId),
+      getUserParticipation(selectedEditionId),
+      getTeamProgress(selectedEditionId),
+    ])
+      .then(([editionDetail, userPart, teams]) => {
+        setDetail(editionDetail);
+        setParticipation(userPart);
+        setTeamProgress(teams);
+      })
+      .catch((e) => setError(getApiError(e)));
   }, [selectedEditionId]);
 
   const orgDist = useMemo(() => {
@@ -127,7 +136,7 @@ export default function DashboardPage() {
 
       {error && <Typography color="error" sx={{ mb: 2 }}>{error}</Typography>}
 
-      <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mb: 3 }}>
+      <Box sx={{ display: 'flex', gap: 2, flexWrap: 'nowrap', mb: 3 }}>
         <MetricCard label="ONGs activas" value={orgs.filter((o) => o.active).length} footer="Registradas" />
         <MetricCard label="Ediciones" value={allEditions.length} footer={detail?.name ?? '—'} />
         <MetricCard label="Participantes" value={detail?.participants.length ?? 0} footer="En edición" />
@@ -139,17 +148,6 @@ export default function DashboardPage() {
       {detail ? (
         <>
           <EditionProgress detail={detail} />
-
-          {Object.keys(orgDist).length > 0 && (
-            <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', my: 3 }}>
-              {Object.entries(orgDist).map(([label, count]) => (
-                <Paper key={label} variant="outlined" sx={{ flex: '1 1 140px', p: 2, borderRadius: 2, borderColor: '#e0e0e0', textAlign: 'center' }}>
-                  <Typography variant="h5" sx={{ fontWeight: 800, color: '#1a237e' }}>{count}</Typography>
-                  <Typography variant="caption" sx={{ color: '#78909c' }}>{label}</Typography>
-                </Paper>
-              ))}
-            </Box>
-          )}
 
           <Box sx={{ display: 'flex', gap: 3, mb: 3, flexWrap: 'wrap' }}>
             <Paper variant="outlined" sx={{ flex: '1 1 360px', p: 2.5, borderRadius: 2, borderColor: '#e0e0e0' }}>
@@ -186,36 +184,6 @@ export default function DashboardPage() {
                         <TableCell align="center">{t.totalParticipants}</TableCell>
                         <TableCell align="center">{t.totalFollowups}</TableCell>
                         <TableCell align="center">{t.hasAlerts ? <Chip label="⚠" size="small" color="warning" /> : '—'}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            </Paper>
-          )}
-
-          {participation.length > 0 && (
-            <Paper variant="outlined" sx={{ mb: 3, p: 2.5, borderRadius: 2, borderColor: '#e0e0e0' }}>
-              <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#1a237e', mb: 1.5 }}>Participación de usuarios</Typography>
-              <TableContainer>
-                <Table size="small">
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>Nombre</TableCell>
-                      <TableCell>Email</TableCell>
-                      <TableCell>Organización</TableCell>
-                      <TableCell>Estado</TableCell>
-                      <TableCell>Equipo</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {participation.map((p) => (
-                      <TableRow key={p.participationId}>
-                        <TableCell sx={{ fontWeight: 500 }}>{p.fullName}</TableCell>
-                        <TableCell>{p.email}</TableCell>
-                        <TableCell>{p.organizationName ?? '—'}</TableCell>
-                        <TableCell><Chip label={p.statusLabel} size="small" /></TableCell>
-                        <TableCell>{p.teamName ?? '—'}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -273,7 +241,7 @@ function EditionProgress({ detail }: { detail: EditionDetail }) {
   const stepIdx = getStepIndex(detail);
 
   return (
-    <Paper variant="outlined" sx={{ p: 3, borderRadius: 2, borderColor: '#e0e0e0', bgcolor: '#fff' }}>
+    <Paper variant="outlined" sx={{ p: 3, borderRadius: 2, borderColor: '#e0e0e0', bgcolor: '#fff', mb: 3 }}>
       <Typography variant="h6" sx={{ fontWeight: 700, color: '#1a237e', mb: 2 }}>Edición — {detail.name}</Typography>
       <Box sx={{ width: '100%', height: 10, borderRadius: 5, bgcolor: '#e0e7ff', overflow: 'hidden', mb: 1 }}>
         <Box sx={{ width: `${progress}%`, height: '100%', borderRadius: 5, bgcolor: '#7c4dff', transition: 'width 0.5s ease' }} />
