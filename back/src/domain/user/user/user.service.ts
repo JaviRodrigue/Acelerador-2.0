@@ -116,7 +116,7 @@ export class UserService {
   async findFiltered(
     query: FilterUsersQueryDto,
   ): Promise<PaginatedUsersResponseDto> {
-    const { search, role, active, page = 1, limit = 20 } = query;
+    const { search, role, active, editionId, page = 1, limit = 20 } = query;
 
     const qb = this.userRepository
       .createQueryBuilder('user')
@@ -136,6 +136,14 @@ export class UserService {
 
     if (active !== undefined) {
       qb.andWhere('user.active = :active', { active });
+    }
+
+    if (editionId) {
+      qb.andWhere(
+        `(EXISTS (SELECT 1 FROM edition_participants ep WHERE ep.user_id = user.id AND ep.edition_id = :editionId)
+          OR EXISTS (SELECT 1 FROM edition_mentors em WHERE em.user_id = user.id AND em.edition_id = :editionId))`,
+        { editionId },
+      );
     }
 
     qb.orderBy('user.created_at', 'DESC')

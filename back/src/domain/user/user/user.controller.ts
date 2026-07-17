@@ -59,6 +59,12 @@ export class UserController {
     description: 'Filtrar por estado activo/inactivo',
   })
   @ApiQuery({
+    name: 'editionId',
+    required: false,
+    type: String,
+    description: 'Filtrar usuarios vinculados a una edición (participantes o mentores)',
+  })
+  @ApiQuery({
     name: 'page',
     required: false,
     type: Number,

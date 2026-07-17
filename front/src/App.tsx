@@ -21,6 +21,7 @@ import TeamDetailPage from './pages/TeamDetailPage.tsx';
 import SeguimientoPage from './pages/SeguimientoPage.tsx';
 import PerfilPage from './pages/PerfilPage.tsx';
 import MentoresPage from './pages/MentoresPage.tsx';
+import UsersPage from './pages/UsersPage.tsx';
 
 const drawerWidth = 240;
 
@@ -43,6 +44,7 @@ const ROUTE_ROLES: Record<string, string[]> = {
   '/ediciones': ['ADMIN'],
   '/ongs': ['ADMIN', 'NGO_MANAGER'],
   '/mentores': ['ADMIN'],
+  '/usuarios': ['ADMIN'],
 };
 
 // Component to protect routes
@@ -87,6 +89,7 @@ function App() {
         <Route path="/equipos" element={<EquiposPage />} />
         <Route path="/equipos/:id" element={<TeamDetailPage />} />
         <Route path="/mentores" element={<MentoresPage />} />
+        <Route path="/usuarios" element={<UsersPage />} />
         <Route path="/seguimiento" element={<SeguimientoPage />} />
         <Route path="/perfil" element={<PerfilPage />} />
       </Route>
