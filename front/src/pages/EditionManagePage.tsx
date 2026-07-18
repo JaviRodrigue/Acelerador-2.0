@@ -15,8 +15,8 @@ import type { EditionMentor, MentorStatus } from '../types/mentor';
 import { getEdition, updateEdition } from '../api/editions.service';
 import { getTeams, getTeam, createTeam, updateTeam, deleteTeam, assignParticipant, removeParticipant, assignMentor, removeMentor } from '../api/teams.service';
 import { getProjects, createProject, updateProject, deleteProject, assignProjectToTeam } from '../api/projects.service';
-import { getParticipants, createParticipant, updateParticipant, deleteParticipant } from '../api/participants.service';
-import { getMentors, updateMentor, deleteMentor } from '../api/mentors.service';
+import { getParticipants, createParticipant, updateParticipant, updateParticipantStatus, deleteParticipant } from '../api/participants.service';
+import { getMentors, updateMentor, updateMentorStatus, deleteMentor } from '../api/mentors.service';
 import { getMilestones, createMilestone, updateMilestone, deleteMilestone } from '../api/milestones.service';
 import { getUsers } from '../api/users.service';
 import type { UserProfile } from '../types/user';
@@ -395,7 +395,7 @@ export default function EditionManagePage() {
   const handleUpdateParticipantStatus = async () => {
     if (!editPartTarget) return;
     try {
-      await updateParticipant(editPartTarget.id, { status: editPartStatus });
+      await updateParticipantStatus(editPartTarget.id, editPartStatus);
       setEditPartTarget(null);
       const data = await getParticipants(id);
       setParticipants(data);
@@ -424,7 +424,7 @@ export default function EditionManagePage() {
   const handleUpdateMentorStatus = async () => {
     if (!editMentorTarget) return;
     try {
-      await updateMentor(editMentorTarget.id, { status: editMentorStatus });
+      await updateMentorStatus(editMentorTarget.id, editMentorStatus);
       setEditMentorTarget(null);
       const data = await getMentors(id);
       setMentorsList(data);

@@ -1,4 +1,4 @@
-import { IsUUID } from 'class-validator';
+import { IsOptional, IsUUID } from 'class-validator';
 
 export class CreateEditionParticipantDto {
   @IsUUID()
@@ -7,6 +7,7 @@ export class CreateEditionParticipantDto {
   @IsUUID()
   userId: string;
 
+  @IsOptional()
   @IsUUID()
-  organizationId: string;
+  organizationId?: string;
 }

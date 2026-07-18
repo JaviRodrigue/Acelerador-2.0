@@ -9,7 +9,7 @@ import { Add, Edit, Delete } from '@mui/icons-material';
 import type { EditionMentor, MentorStatus, EnrollMentorDto } from '../types/mentor';
 import type { Edition } from '../types/edition';
 import type { Organization } from '../types/organization';
-import { getMentors, enrollMentor, updateMentor, deleteMentor } from '../api/mentors.service';
+import { getMentors, enrollMentor, updateMentor, updateMentorStatus, deleteMentor } from '../api/mentors.service';
 import { getEditions } from '../api/editions.service';
 import { getOrganizations } from '../api/organizations.service';
 import { getApiError } from '../api/auth.service';
@@ -92,7 +92,7 @@ export default function MentoresPage() {
   const handleEditStatus = async () => {
     if (!editTarget) return;
     try {
-      await updateMentor(editTarget.id, { status: editStatus });
+      await updateMentorStatus(editTarget.id, editStatus);
       setEditTarget(null);
       await loadData();
     } catch (err) {

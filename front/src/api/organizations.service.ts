@@ -15,3 +15,12 @@ export async function createOrganization(dto: CreateOrganizationDto): Promise<Or
   const { data } = await api.post<Organization>('/organization', dto);
   return data;
 }
+
+export async function updateOrganization(id: string, dto: Partial<CreateOrganizationDto> & { active?: boolean }): Promise<Organization> {
+  const { data } = await api.patch<Organization>(`/organization/${id}`, dto);
+  return data;
+}
+
+export async function deleteOrganization(id: string): Promise<void> {
+  await api.delete(`/organization/${id}`);
+}

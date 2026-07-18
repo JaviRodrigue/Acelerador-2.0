@@ -1,5 +1,5 @@
 import api from './auth.service';
-import type { EditionParticipant, CreateParticipantDto, UpdateParticipantDto } from '../types/participant';
+import type { EditionParticipant, CreateParticipantDto, UpdateParticipantDto, ParticipantStatus } from '../types/participant';
 
 export async function getParticipants(editionId?: string): Promise<EditionParticipant[]> {
   const params = editionId ? { editionId } : {};
@@ -14,6 +14,11 @@ export async function createParticipant(dto: CreateParticipantDto): Promise<Edit
 
 export async function updateParticipant(id: string, dto: UpdateParticipantDto): Promise<EditionParticipant> {
   const { data } = await api.patch<EditionParticipant>(`/edition-participant/${id}`, dto);
+  return data;
+}
+
+export async function updateParticipantStatus(id: string, status: ParticipantStatus): Promise<EditionParticipant> {
+  const { data } = await api.patch<EditionParticipant>(`/edition-participant/${id}/status`, { status });
   return data;
 }
 
