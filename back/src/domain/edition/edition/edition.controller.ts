@@ -97,7 +97,10 @@ export class EditionController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Actualiza el estado de una edición siguiendo el ciclo de vida válido' })
+  @ApiOperation({
+    summary:
+      'Actualiza el estado de una edición siguiendo el ciclo de vida válido',
+  })
   async updateStatus(
     @Param('id') id: string,
     @Body() dto: UpdateEditionStatusDto,

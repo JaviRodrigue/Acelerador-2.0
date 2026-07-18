@@ -39,7 +39,10 @@ export class OrganizationController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Obtiene las organizaciones con participación en la edición activa' })
+  @ApiOperation({
+    summary:
+      'Obtiene las organizaciones con participación en la edición activa',
+  })
   async getByActiveEdition(): Promise<ActiveOrganizationResponseDto[]> {
     return this.organizationService.findByActiveEdition();
   }

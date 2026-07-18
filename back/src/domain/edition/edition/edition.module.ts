@@ -6,10 +6,7 @@ import { EditionController } from './edition.controller';
 import { EditionService } from './edition.service';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([Edition]),
-    forwardRef(() => TeamModule),
-  ],
+  imports: [TypeOrmModule.forFeature([Edition]), forwardRef(() => TeamModule)],
   controllers: [EditionController],
   providers: [EditionService],
   exports: [EditionService],

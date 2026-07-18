@@ -34,7 +34,9 @@ export class FollowupController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.MENTOR)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Lista followups. Filtrar por teamId con query param opcional.' })
+  @ApiOperation({
+    summary: 'Lista followups. Filtrar por teamId con query param opcional.',
+  })
   @ApiQuery({ name: 'teamId', required: false, type: String })
   async findAll(
     @Query('teamId') teamId?: string,
