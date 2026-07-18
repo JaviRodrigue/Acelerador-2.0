@@ -9,7 +9,11 @@ import { Team } from '../team/team/entities/team.entity';
 import { Followup } from '../followup/entities/followup.entity';
 import { EditionParticipant } from '../edition/edition_participant/entities/edition_participant.entity';
 import { EditionMentor } from '../edition/edition_mentor/entities/edition_mentor.entity';
-import { EditionStatus, MentorStatus, UserRole as UserRoleEnum } from '../../database/enums';
+import {
+  EditionStatus,
+  MentorStatus,
+  UserRole as UserRoleEnum,
+} from '../../database/enums';
 import { TeamProgressResponseDto } from './dto/team-progress-response.dto';
 import { MentorAlertResponseDto } from './dto/mentor-alerts-response.dto';
 import { UserParticipationResponseDto } from './dto/user-participation-response.dto';
@@ -35,7 +39,9 @@ export class AdminService {
     private readonly dataSource: DataSource,
   ) {}
 
-  async getTeamProgress(editionId?: string): Promise<TeamProgressResponseDto[]> {
+  async getTeamProgress(
+    editionId?: string,
+  ): Promise<TeamProgressResponseDto[]> {
     const query = this.teamRepository
       .createQueryBuilder('team')
       .leftJoinAndSelect('team.project', 'project')
@@ -65,7 +71,9 @@ export class AdminService {
     return followups.map((f) => MentorAlertResponseDto.from(f));
   }
 
-  async getUserParticipation(editionId?: string): Promise<UserParticipationResponseDto[]> {
+  async getUserParticipation(
+    editionId?: string,
+  ): Promise<UserParticipationResponseDto[]> {
     const query = this.editionParticipantRepository
       .createQueryBuilder('ep')
       .innerJoinAndSelect('ep.user', 'user')
@@ -78,7 +86,11 @@ export class AdminService {
       query.where('ep.editionId = :editionId', { editionId });
     } else {
       query.where('edition.status IN (:...statuses)', {
-        statuses: [EditionStatus.OPEN, EditionStatus.ACTIVE, EditionStatus.CLOSING],
+        statuses: [
+          EditionStatus.OPEN,
+          EditionStatus.ACTIVE,
+          EditionStatus.CLOSING,
+        ],
       });
     }
 

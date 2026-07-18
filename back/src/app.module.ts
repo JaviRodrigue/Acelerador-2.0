@@ -14,6 +14,7 @@ import { UserModule } from './domain/user/user/user.module';
 import { TeamMentorModule } from './domain/team/team_mentor/team_mentor.module';
 import { TeamParticipantModule } from './domain/team/team_participant/team_participant.module';
 import { TeamModule } from './domain/team/team/team.module';
+import { TeamMessageModule } from './domain/team/team_message/team_message.module';
 import { ProjectModule } from './domain/project/project.module';
 import { OrganizationMemberModule } from './domain/organization/organization_member/organization_member.module';
 import { OrganizationModule } from './domain/organization/organization/organization.module';
@@ -50,6 +51,7 @@ import { SeedModule } from './seed/seed.module';
     TeamMentorModule,
     TeamParticipantModule,
     TeamModule,
+    TeamMessageModule,
     ProjectModule,
     OrganizationMemberModule,
     OrganizationModule,

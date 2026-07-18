@@ -49,11 +49,17 @@ export class EditionDetailResponseDto {
     dto.statusLabel = EDITION_LABELS[edition.status];
     dto.createdAt = edition.createdAt;
 
-    dto.projects = (edition.projects ?? []).map((p) => ProjectSummaryDto.from(p));
+    dto.projects = (edition.projects ?? []).map((p) =>
+      ProjectSummaryDto.from(p),
+    );
     dto.teams = (edition.teams ?? []).map((t) => TeamSummaryDto.from(t));
-    dto.participants = (edition.participants ?? []).map((p) => ParticipantSummaryDto.from(p));
+    dto.participants = (edition.participants ?? []).map((p) =>
+      ParticipantSummaryDto.from(p),
+    );
     dto.mentors = (edition.mentors ?? []).map((m) => MentorSummaryDto.from(m));
-    dto.milestones = (edition.milestones ?? []).map((m) => MilestoneSummaryDto.from(m));
+    dto.milestones = (edition.milestones ?? []).map((m) =>
+      MilestoneSummaryDto.from(m),
+    );
 
     return dto;
   }
