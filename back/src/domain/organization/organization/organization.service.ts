@@ -37,7 +37,9 @@ export class OrganizationService {
 
     if (referents && referents.length > 0) {
       for (const ref of referents) {
-        let user = await this.userRepository.findOne({ where: { email: ref.email } });
+        let user = await this.userRepository.findOne({
+          where: { email: ref.email },
+        });
         if (!user) {
           const hashedPassword = await bcrypt.hash('12345678', 10);
           user = this.userRepository.create({
@@ -65,7 +67,8 @@ export class OrganizationService {
     }
 
     const created = await this.findOne(savedOrg.id);
-    if (!created) throw new NotFoundException('Organization not found after creation');
+    if (!created)
+      throw new NotFoundException('Organization not found after creation');
     return created;
   }
 

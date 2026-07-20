@@ -7,7 +7,11 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { EditionStatus, ParticipantStatus, UserRole } from '../../../database/enums';
+import {
+  EditionStatus,
+  ParticipantStatus,
+  UserRole,
+} from '../../../database/enums';
 import { CreateEditionParticipantDto } from './dto/create-edition_participant.dto';
 import { UpdateEditionParticipantDto } from './dto/update-edition_participant.dto';
 import { EditionParticipant } from './entities/edition_participant.entity';
@@ -170,7 +174,9 @@ export class EditionParticipantService {
     dto: UpdateParticipantStatusDto,
     requestUserRole: string,
   ): Promise<{ id: string; status: ParticipantStatus }> {
-    const participation = await this.participantRepository.findOne({ where: { id } });
+    const participation = await this.participantRepository.findOne({
+      where: { id },
+    });
     if (!participation) {
       throw new NotFoundException('Participante no encontrado');
     }
@@ -196,7 +202,9 @@ export class EditionParticipantService {
     } else if (requestUserRole === UserRole.MENTOR) {
       allowed = mentorTransitions;
     } else {
-      throw new ForbiddenException('No tenés permisos para cambiar el estado del participante');
+      throw new ForbiddenException(
+        'No tenés permisos para cambiar el estado del participante',
+      );
     }
 
     if (!allowed.includes(dto.status)) {

@@ -76,7 +76,9 @@ export class EditionParticipantController {
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.NGO_MANAGER, UserRole.MENTOR)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Actualiza el estado de un participante en la edición' })
+  @ApiOperation({
+    summary: 'Actualiza el estado de un participante en la edición',
+  })
   async updateStatus(
     @Param('id') id: string,
     @Body() dto: UpdateParticipantStatusDto,

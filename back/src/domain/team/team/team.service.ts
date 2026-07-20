@@ -101,11 +101,11 @@ export class TeamService {
         where: { userId },
       });
       if (editionParticipants.length > 0) {
-        const partIds = editionParticipants.map(ep => ep.id);
+        const partIds = editionParticipants.map((ep) => ep.id);
         const teamParts = await this.teamParticipantRepository.find({
           where: { participantId: In(partIds) },
         });
-        teamIds = [...teamIds, ...teamParts.map(tp => tp.teamId)];
+        teamIds = [...teamIds, ...teamParts.map((tp) => tp.teamId)];
       }
     }
 
@@ -114,11 +114,11 @@ export class TeamService {
         where: { userId },
       });
       if (editionMentors.length > 0) {
-        const menIds = editionMentors.map(em => em.id);
+        const menIds = editionMentors.map((em) => em.id);
         const teamMents = await this.teamMentorRepository.find({
           where: { mentorId: In(menIds) },
         });
-        teamIds = [...teamIds, ...teamMents.map(tm => tm.teamId)];
+        teamIds = [...teamIds, ...teamMents.map((tm) => tm.teamId)];
       }
     }
 
@@ -135,7 +135,7 @@ export class TeamService {
       },
     });
 
-    return teams.map(team => TeamDetailResponseDto.from(team));
+    return teams.map((team) => TeamDetailResponseDto.from(team));
   }
 
   async findActiveTeams(): Promise<ActiveTeamResponseDto[]> {
@@ -218,8 +218,12 @@ export class TeamService {
     return CreateTeamResponseDto.from(saved);
   }
 
-  async assignParticipant(dto: AssignParticipantDto): Promise<{ message: string }> {
-    const team = await this.teamRepository.findOne({ where: { id: dto.teamId } });
+  async assignParticipant(
+    dto: AssignParticipantDto,
+  ): Promise<{ message: string }> {
+    const team = await this.teamRepository.findOne({
+      where: { id: dto.teamId },
+    });
     if (!team) {
       throw new NotFoundException('Equipo no encontrado');
     }
@@ -235,7 +239,9 @@ export class TeamService {
       where: { teamId: dto.teamId, participantId: dto.participantId },
     });
     if (existing) {
-      throw new ConflictException('El participante ya está asignado a este equipo');
+      throw new ConflictException(
+        'El participante ya está asignado a este equipo',
+      );
     }
 
     const assignment = this.teamParticipantRepository.create({
@@ -247,7 +253,9 @@ export class TeamService {
   }
 
   async assignMentor(dto: AssignMentorDto): Promise<{ message: string }> {
-    const team = await this.teamRepository.findOne({ where: { id: dto.teamId } });
+    const team = await this.teamRepository.findOne({
+      where: { id: dto.teamId },
+    });
     if (!team) {
       throw new NotFoundException('Equipo no encontrado');
     }
@@ -274,18 +282,26 @@ export class TeamService {
     return { message: 'Mentor asignado correctamente' };
   }
 
-  async removeParticipant(dto: { teamId: string; participantId: string }): Promise<{ message: string }> {
+  async removeParticipant(dto: {
+    teamId: string;
+    participantId: string;
+  }): Promise<{ message: string }> {
     const result = await this.teamParticipantRepository.delete({
       teamId: dto.teamId,
       participantId: dto.participantId,
     });
     if (result.affected === 0) {
-      throw new NotFoundException('El participante no está asignado a este equipo');
+      throw new NotFoundException(
+        'El participante no está asignado a este equipo',
+      );
     }
     return { message: 'Participante removido del equipo' };
   }
 
-  async removeMentor(dto: { teamId: string; mentorId: string }): Promise<{ message: string }> {
+  async removeMentor(dto: {
+    teamId: string;
+    mentorId: string;
+  }): Promise<{ message: string }> {
     const result = await this.teamMentorRepository.delete({
       teamId: dto.teamId,
       mentorId: dto.mentorId,

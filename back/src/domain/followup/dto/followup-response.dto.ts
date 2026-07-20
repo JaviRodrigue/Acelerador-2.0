@@ -7,28 +7,56 @@ export class FollowupResponseDto {
   @ApiProperty({ description: 'ID del equipo', example: 'uuid' })
   teamId: string;
 
-  @ApiProperty({ description: 'Nombre del equipo', example: 'Team Alpha', nullable: true })
+  @ApiProperty({
+    description: 'Nombre del equipo',
+    example: 'Team Alpha',
+    nullable: true,
+  })
   teamName: string | null;
 
-  @ApiProperty({ description: 'Nombre completo del mentor', example: 'Juan Pérez', nullable: true })
+  @ApiProperty({
+    description: 'Nombre completo del mentor',
+    example: 'Juan Pérez',
+    nullable: true,
+  })
   mentorName: string | null;
 
-  @ApiProperty({ description: 'Observaciones generales', example: 'El equipo avanzó bien.', nullable: true })
+  @ApiProperty({
+    description: 'Observaciones generales',
+    example: 'El equipo avanzó bien.',
+    nullable: true,
+  })
   observations: string | null;
 
-  @ApiProperty({ description: 'Alertas o puntos de atención', example: 'Falta coordinación.', nullable: true })
+  @ApiProperty({
+    description: 'Alertas o puntos de atención',
+    example: 'Falta coordinación.',
+    nullable: true,
+  })
   alerts: string | null;
 
-  @ApiProperty({ description: 'Indica si tiene alertas cargadas', example: false })
+  @ApiProperty({
+    description: 'Indica si tiene alertas cargadas',
+    example: false,
+  })
   hasAlerts: boolean;
 
-  @ApiProperty({ description: 'Nivel de participación del equipo', example: 'HIGH' })
+  @ApiProperty({
+    description: 'Nivel de participación del equipo',
+    example: 'HIGH',
+  })
   participationLevel: string;
 
-  @ApiProperty({ description: 'Si el equipo asistió a la reunión', example: true })
+  @ApiProperty({
+    description: 'Si el equipo asistió a la reunión',
+    example: true,
+  })
   attendance: boolean;
 
-  @ApiProperty({ description: 'Fecha de creación', example: '2026-07-10T17:24:31.000Z' })
+  @ApiProperty({
+    description: 'Fecha de creación',
+    example: '2026-07-10T17:24:31.000Z',
+  })
   createdAt: Date;
 
   static from(f: any): FollowupResponseDto {
@@ -39,7 +67,8 @@ export class FollowupResponseDto {
 
     const firstName = f.mentor?.user?.firstName ?? '';
     const lastName = f.mentor?.user?.lastName ?? '';
-    dto.mentorName = (firstName === '' && lastName === '') ? null : (firstName + ' ' + lastName);
+    dto.mentorName =
+      firstName === '' && lastName === '' ? null : firstName + ' ' + lastName;
 
     dto.observations = f.observations ?? null;
     dto.alerts = f.alerts ?? null;
