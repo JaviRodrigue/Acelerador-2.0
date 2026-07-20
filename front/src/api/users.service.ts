@@ -21,8 +21,3 @@ export async function updateUser(id: string, user: Partial<UserProfile>): Promis
   const { data } = await api.patch<UserProfile>(`/user/${id}`, user);
   return data;
 }
-
-export async function getUsersFiltered(params: FilterUsersParams): Promise<PaginatedUsersResponse> {
-  const { data } = await api.get<PaginatedUsersResponse>('/user/filter', { params });
-  return data;
-}

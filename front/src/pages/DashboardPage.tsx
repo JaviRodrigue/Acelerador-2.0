@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect} from 'react';
 import {
   Box, Typography, Paper, CircularProgress, Select, MenuItem, FormControl, InputLabel,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip,
@@ -54,7 +54,7 @@ export default function DashboardPage() {
   const [detail, setDetail] = useState<EditionDetail | null>(null);
   const [selectedEditionId, setSelectedEditionId] = useState<string | ''>('');
   const [alerts, setAlerts] = useState<MentorAlert[]>([]);
-  const [participation, setParticipation] = useState<UserParticipation[]>([]);
+  const [_participation, setParticipation] = useState<UserParticipation[]>([]);
   const [teamProgress, setTeamProgress] = useState<TeamProgress[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -99,15 +99,7 @@ export default function DashboardPage() {
       .catch((e) => setError(getApiError(e)));
   }, [selectedEditionId]);
 
-  const orgDist = useMemo(() => {
-    const groups: Record<string, number> = {};
-    for (const o of orgs) {
-      if (!o.active) continue;
-      const key = o.type === 'NGO' ? 'ONGs' : o.type === 'COMPANY' ? 'Empresas' : o.type === 'EDUCATIONAL_INSTITUTION' ? 'Educativas' : o.type;
-      groups[key] = (groups[key] ?? 0) + 1;
-    }
-    return groups;
-  }, [orgs]);
+
 
   if (loading) {
     return <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8 }}><CircularProgress /></Box>;

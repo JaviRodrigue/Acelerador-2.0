@@ -5,9 +5,9 @@ import {
   Paper, Button, Chip, CircularProgress, IconButton, Menu,
 } from '@mui/material';
 import { ChevronLeft, ChevronRight } from '@mui/icons-material';
-import type { UserFilterResponse } from '../types/user';
+import type { UserProfile, UserRole } from '../types/user';
 import type { Edition, EditionInfo } from '../types/edition';
-import { getUsersFiltered } from '../api/users.service';
+import { getFilteredUsers } from '../api/users.service';
 import { getEditions, getCurrentEdition } from '../api/editions.service';
 import { getApiError } from '../api/auth.service';
 
@@ -40,7 +40,7 @@ const ROLE_COLORS: Record<string, { bg: string; color: string }> = {
 const LIMIT = 20;
 
 export default function UsersPage() {
-  const [users, setUsers] = useState<UserFilterResponse[]>([]);
+  const [users, setUsers] = useState<UserProfile[]>([]);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [page, setPage] = useState(1);
@@ -58,7 +58,7 @@ export default function UsersPage() {
 
   // Actions menu
   const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
-  const [menuUser, setMenuUser] = useState<UserFilterResponse | null>(null);
+  const [menuUser, setMenuUser] = useState<UserProfile | null>(null);
 
   const loadEditions = useCallback(async () => {
     try {
@@ -80,9 +80,9 @@ export default function UsersPage() {
     setLoading(true);
     setError('');
     try {
-      const result = await getUsersFiltered({
+      const result = await getFilteredUsers({
         search: search || undefined,
-        role: filterRole || undefined,
+        role: (filterRole as UserRole) || undefined,
         editionId: filterEditionId || undefined,
         page: p,
         limit: LIMIT,
@@ -192,7 +192,7 @@ export default function UsersPage() {
                     sx={{ '& td': { borderBottom: '1px solid #E2E8F0', py: 1.8 } }}
                   >
                     <TableCell sx={{ fontWeight: 500, color: '#0F172A', fontSize: 13 }}>
-                      {u.fullName}
+                      {`${u.firstName} ${u.lastName}`}
                     </TableCell>
                     <TableCell sx={{ color: '#64748B', fontSize: 13 }}>{u.email}</TableCell>
                     <TableCell>
@@ -200,12 +200,13 @@ export default function UsersPage() {
                         {u.roles.length === 0 ? (
                           <Typography variant="caption" color="text.secondary">—</Typography>
                         ) : (
-                          u.roles.map(role => {
-                            const cfg = ROLE_COLORS[role] ?? { bg: '#F1F5F9', color: '#475569' };
+                          u.roles.map((roleObj: { role: { name: string } }) => {
+                            const roleName = roleObj.role.name;
+                            const cfg = ROLE_COLORS[roleName] ?? { bg: '#F1F5F9', color: '#475569' };
                             return (
                               <Chip
-                                key={role}
-                                label={ROLE_LABELS[role] ?? role}
+                                key={roleName}
+                                label={ROLE_LABELS[roleName] ?? roleName}
                                 size="small"
                                 sx={{
                                   bgcolor: cfg.bg,
@@ -275,7 +276,7 @@ export default function UsersPage() {
         onClose={() => { setMenuAnchor(null); setMenuUser(null); }}
       >
         <MenuItem disabled sx={{ fontSize: 13, color: '#64748B' }}>
-          {menuUser?.fullName ?? 'Usuario'}
+          {menuUser ? `${menuUser.firstName} ${menuUser.lastName}` : 'Usuario'}
         </MenuItem>
         <MenuItem
           sx={{ fontSize: 13 }}

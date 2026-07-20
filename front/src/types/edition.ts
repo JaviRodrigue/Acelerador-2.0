@@ -3,7 +3,7 @@ export type EditionStatus = 'PLANNED' | 'OPEN' | 'ACTIVE' | 'CLOSING' | 'FINISHE
 export interface Edition {
   id: string;
   name: string;
-  description?: string;
+  description?: string | null;
   status: EditionStatus;
   startDate: string;
   endDate: string;
