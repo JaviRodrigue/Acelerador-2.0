@@ -8,9 +8,10 @@ export class TeamMessageResponseDto {
     firstName: string;
     lastName: string;
     avatarUrl: string | null;
+    role: string;
   };
 
-  static from(message: any): TeamMessageResponseDto {
+  static from(message: any, role?: string): TeamMessageResponseDto {
     const dto = new TeamMessageResponseDto();
     dto.id = message?.id;
     dto.teamId = message?.teamId;
@@ -21,6 +22,7 @@ export class TeamMessageResponseDto {
       firstName: message?.user?.firstName ?? '',
       lastName: message?.user?.lastName ?? '',
       avatarUrl: message?.user?.avatarUrl ?? null,
+      role: role ?? '',
     };
     return dto;
   }

@@ -5,6 +5,7 @@ import {
 } from '@mui/material';
 import { ArrowBack } from '@mui/icons-material';
 import { getTeam } from '../api/teams.service';
+import TeamForum from '../components/equipos/TeamForum';
 import { getApiError } from '../api/auth.service';
 import type { TeamDetail, TeamStatus } from '../types/team';
 import type { ProjectStatus } from '../types/project';
@@ -175,6 +176,8 @@ export default function TeamDetailPage() {
           </Box>
         </Stack>
       </Paper>
+
+      <TeamForum teamId={id!} />
     </Box>
   );
 }
