@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, CardContent, Typography, Button, Box } from '@mui/material';
+import { Card, CardContent, Typography, Button } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 
 const WelcomeSection: React.FC = () => {
@@ -9,7 +9,7 @@ const WelcomeSection: React.FC = () => {
         <Typography variant="h2" component="h1" gutterBottom sx={{ fontWeight: 'bold' }}>
           Acelerador 2.0
         </Typography>
-        <Typography variant="h5" color="text.secondary" paragraph>
+        <Typography variant="h5" color="text.secondary" sx={{ mb: 2 }}>
           Plataforma de gestión del Programa Acelerador.
         </Typography>
         <Typography variant="body1" sx={{ maxWidth: '60ch', mx: 'auto', mb: 4 }}>

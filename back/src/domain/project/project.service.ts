@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Project } from './entities/project.entity';
@@ -62,34 +66,48 @@ export class ProjectService {
       where: { projectId: id },
     });
     if (teamWithProject) {
-      await this.teamRepository.update(teamWithProject.id, { projectId: null as any });
+      await this.teamRepository.update(teamWithProject.id, {
+        projectId: null as any,
+      });
     }
 
     await this.projectRepository.delete(id);
   }
 
-  async assignToTeam(projectId: string, teamId: string): Promise<{ message: string }> {
-    const project = await this.projectRepository.findOne({ where: { id: projectId } });
+  async assignToTeam(
+    projectId: string,
+    teamId: string,
+  ): Promise<{ message: string }> {
+    const project = await this.projectRepository.findOne({
+      where: { id: projectId },
+    });
     if (!project) throw new NotFoundException('Proyecto no encontrado');
 
     const team = await this.teamRepository.findOne({ where: { id: teamId } });
     if (!team) throw new NotFoundException('Equipo no encontrado');
 
-    if (team.projectId) {
-      throw new ConflictException('El equipo ya tiene un proyecto asignado');
-    }
-
-    // Check if project already assigned to another team
-    const existingTeam = await this.teamRepository.findOne({
+    const previousTeam = await this.teamRepository.findOne({
       where: { projectId },
     });
-    if (existingTeam) {
-      throw new ConflictException('El proyecto ya está asignado a otro equipo');
+    if (previousTeam && previousTeam.id !== teamId) {
+      await this.teamRepository.update(previousTeam.id, {
+        projectId: null as any,
+      });
+      await this.projectRepository.update(projectId, {
+        status: ProjectStatus.AVAILABLE,
+      });
+    }
+
+    if (team.projectId && team.projectId !== projectId) {
+      await this.projectRepository.update(team.projectId, {
+        status: ProjectStatus.AVAILABLE,
+      });
     }
 
     await this.teamRepository.update(teamId, { projectId });
-    await this.projectRepository.update(projectId, { status: ProjectStatus.ASSIGNED });
-
+    await this.projectRepository.update(projectId, {
+      status: ProjectStatus.ASSIGNED,
+    });
     return { message: 'Proyecto asignado al equipo correctamente' };
   }
 

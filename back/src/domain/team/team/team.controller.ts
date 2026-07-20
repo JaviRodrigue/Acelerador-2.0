@@ -56,7 +56,9 @@ export class TeamController {
   @Get()
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Listar equipos, opcionalmente filtrar por edición' })
+  @ApiOperation({
+    summary: 'Listar equipos, opcionalmente filtrar por edición',
+  })
   @ApiQuery({ name: 'editionId', required: false, type: String })
   findAll(@Query('editionId') editionId?: string) {
     return this.teamService.findAll(editionId);
@@ -147,7 +149,9 @@ export class TeamController {
   @Roles(UserRole.ADMIN)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Remover un participante de un equipo' })
-  async removeParticipant(@Body() dto: RemoveParticipantDto): Promise<{ message: string }> {
+  async removeParticipant(
+    @Body() dto: RemoveParticipantDto,
+  ): Promise<{ message: string }> {
     return this.teamService.removeParticipant(dto);
   }
 
@@ -156,7 +160,9 @@ export class TeamController {
   @Roles(UserRole.ADMIN)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Remover un mentor de un equipo' })
-  async removeMentor(@Body() dto: RemoveMentorDto): Promise<{ message: string }> {
+  async removeMentor(
+    @Body() dto: RemoveMentorDto,
+  ): Promise<{ message: string }> {
     return this.teamService.removeMentor(dto);
   }
 

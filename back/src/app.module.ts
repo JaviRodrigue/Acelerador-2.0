@@ -7,12 +7,14 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { getTypeOrmConfig } from './database/typeorm.config';
 import { AuthModule } from './domain/auth/auth.module';
+import { JwtAuthGuard } from './domain/auth/guards/jwt-auth.guard';
 import { RoleModule } from './domain/user/role/role.module';
 import { UserRoleModule } from './domain/user/user_role/user_role.module';
 import { UserModule } from './domain/user/user/user.module';
 import { TeamMentorModule } from './domain/team/team_mentor/team_mentor.module';
 import { TeamParticipantModule } from './domain/team/team_participant/team_participant.module';
 import { TeamModule } from './domain/team/team/team.module';
+import { TeamMessageModule } from './domain/team/team_message/team_message.module';
 import { ProjectModule } from './domain/project/project.module';
 import { OrganizationMemberModule } from './domain/organization/organization_member/organization_member.module';
 import { OrganizationModule } from './domain/organization/organization/organization.module';
@@ -24,6 +26,7 @@ import { EditionParticipantModule } from './domain/edition/edition_participant/e
 import { EditionModule } from './domain/edition/edition/edition.module';
 import { MilestoneModule } from './domain/edition/milestone/milestone.module';
 import { AdminModule } from './domain/admin/admin.module';
+import { StatisticsModule } from './domain/statistics/statistics.module';
 import { SeedModule } from './seed/seed.module';
 
 @Module({
@@ -48,6 +51,7 @@ import { SeedModule } from './seed/seed.module';
     TeamMentorModule,
     TeamParticipantModule,
     TeamModule,
+    TeamMessageModule,
     ProjectModule,
     OrganizationMemberModule,
     OrganizationModule,
@@ -59,6 +63,7 @@ import { SeedModule } from './seed/seed.module';
     EditionModule,
     MilestoneModule,
     AdminModule,
+    StatisticsModule,
     SeedModule,
   ],
   controllers: [AppController],
@@ -67,6 +72,10 @@ import { SeedModule } from './seed/seed.module';
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
     },
   ],
 })

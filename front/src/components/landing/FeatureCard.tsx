@@ -20,9 +20,10 @@ const FeatureCard: React.FC<FeatureCardProps> = ({ icon, title, description }) =
           height: 64,
           borderRadius: '50%',
           backgroundColor: 'primary.main',
-          color: 'primary.contrastText'
+          color: 'primary.contrastText',
+          fontSize: 32
         }}>
-          {React.cloneElement(icon, { sx: { fontSize: 32 } })}
+          {icon}
         </Box>
         <Typography variant="h6" component="h3" gutterBottom sx={{ fontWeight: 'bold' }}>
           {title}

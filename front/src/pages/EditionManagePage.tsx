@@ -546,8 +546,8 @@ export default function EditionManagePage() {
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, maxWidth: 600 }}>
             <TextField label="Nombre" fullWidth value={editForm.name} onChange={e => setEditForm(f => ({ ...f, name: e.target.value }))} />
             <TextField label="Descripción" fullWidth multiline rows={3} value={editForm.description} onChange={e => setEditForm(f => ({ ...f, description: e.target.value }))} />
-            <TextField label="Fecha inicio" type="date" fullWidth slotProps={{ inputLabel: { shrink: true } }} value={editForm.startDate} onChange={e => setEditForm(f => ({ ...f, startDate: e.target.value }))} />
-            <TextField label="Fecha fin" type="date" fullWidth slotProps={{ inputLabel: { shrink: true } }} value={editForm.endDate} onChange={e => setEditForm(f => ({ ...f, endDate: e.target.value }))} />
+            <TextField label="Fecha inicio" type="date" fullWidth InputLabelProps={{ shrink: true }} value={editForm.startDate} onChange={e => setEditForm(f => ({ ...f, startDate: e.target.value }))} />
+            <TextField label="Fecha fin" type="date" fullWidth InputLabelProps={{ shrink: true }} value={editForm.endDate} onChange={e => setEditForm(f => ({ ...f, endDate: e.target.value }))} />
             <FormControl fullWidth>
               <InputLabel>Estado</InputLabel>
               <Select value={editStatus} label="Estado" onChange={e => setEditStatus(e.target.value as EditionStatus)}>
@@ -1120,7 +1120,7 @@ export default function EditionManagePage() {
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
             <TextField label="Nombre" fullWidth value={milForm.name} onChange={e => setMilForm(f => ({ ...f, name: e.target.value }))} />
             <TextField label="Descripción" fullWidth multiline rows={2} value={milForm.description} onChange={e => setMilForm(f => ({ ...f, description: e.target.value }))} />
-            <TextField label="Fecha" type="date" fullWidth slotProps={{ inputLabel: { shrink: true } }} value={milForm.date} onChange={e => setMilForm(f => ({ ...f, date: e.target.value }))} />
+            <TextField label="Fecha" type="date" fullWidth InputLabelProps={{ shrink: true }} value={milForm.date} onChange={e => setMilForm(f => ({ ...f, date: e.target.value }))} />
             <FormControl fullWidth>
               <InputLabel>Tipo</InputLabel>
               <Select value={milForm.type} label="Tipo" onChange={e => setMilForm(f => ({ ...f, type: e.target.value }))}>

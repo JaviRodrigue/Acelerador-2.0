@@ -1,9 +1,14 @@
-import { UserProfile, UserFilterResponse, PaginatedUsersResponse, FilterUsersParams } from '../types/user';
+import { UserProfile, FilterUsersQueryDto, PaginatedUsersResponseDto } from '../types/user';
 import api from './auth.service';
 
 export async function getUsers(role?: string): Promise<UserProfile[]> {
   const params = role ? { role } : {};
   const { data } = await api.get<UserProfile[]>('/user', { params });
+  return data;
+}
+
+export async function getFilteredUsers(query: FilterUsersQueryDto): Promise<PaginatedUsersResponseDto> {
+  const { data } = await api.get<PaginatedUsersResponseDto>('/user/filter', { params: query });
   return data;
 }
 

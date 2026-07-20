@@ -1,15 +1,23 @@
 import {
+  BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { EditionStatus, ParticipantStatus } from '../../../database/enums';
+import {
+  EditionStatus,
+  ParticipantStatus,
+  UserRole,
+} from '../../../database/enums';
 import { CreateEditionParticipantDto } from './dto/create-edition_participant.dto';
 import { UpdateEditionParticipantDto } from './dto/update-edition_participant.dto';
 import { EditionParticipant } from './entities/edition_participant.entity';
 import { MyParticipationStatusResponseDto } from './dto/my-participation-status-response.dto';
+import { ActiveParticipantResponseDto } from './dto/active-participants-response.dto';
+import { UpdateParticipantStatusDto } from './dto/update-participant-status.dto';
 
 @Injectable()
 export class EditionParticipantService {
@@ -122,5 +130,90 @@ export class EditionParticipantService {
       status: participation.status,
       createdAt: participation.createdAt,
     });
+  }
+
+  async findByActiveEdition(
+    requestUserId: string,
+    requestUserRole: string,
+    requestUserOrganizationId?: string,
+  ): Promise<ActiveParticipantResponseDto[]> {
+    const qb = this.participantRepository
+      .createQueryBuilder('ep')
+      .innerJoin('ep.edition', 'edition')
+      .leftJoinAndSelect('ep.user', 'user')
+      .leftJoinAndSelect('ep.organization', 'organization')
+      .leftJoinAndSelect('ep.teamAssignments', 'teamAssignments')
+      .leftJoinAndSelect('teamAssignments.team', 'team')
+      .where('edition.status IN (:...statuses)', {
+        statuses: [
+          EditionStatus.OPEN,
+          EditionStatus.ACTIVE,
+          EditionStatus.CLOSING,
+        ],
+      });
+
+    if (requestUserRole === UserRole.NGO_MANAGER) {
+      qb.andWhere('ep.organization_id = :orgId', {
+        orgId: requestUserOrganizationId,
+      });
+    }
+
+    if (requestUserRole === UserRole.MENTOR) {
+      qb.innerJoin('teamAssignments.team', 'mentorTeam')
+        .innerJoin('mentorTeam.mentors', 'teamMentor')
+        .innerJoin('teamMentor.mentor', 'editionMentor')
+        .andWhere('editionMentor.user_id = :userId', { userId: requestUserId });
+    }
+
+    const participants = await qb.orderBy('user.last_name', 'ASC').getMany();
+    return participants.map(ActiveParticipantResponseDto.from);
+  }
+
+  async updateParticipantStatus(
+    id: string,
+    dto: UpdateParticipantStatusDto,
+    requestUserRole: string,
+  ): Promise<{ id: string; status: ParticipantStatus }> {
+    const participation = await this.participantRepository.findOne({
+      where: { id },
+    });
+    if (!participation) {
+      throw new NotFoundException('Participante no encontrado');
+    }
+
+    const adminTransitions = [
+      ParticipantStatus.APPROVED,
+      ParticipantStatus.REJECTED,
+      ParticipantStatus.ASSIGNED,
+      ParticipantStatus.ACTIVE,
+      ParticipantStatus.FINISHED,
+    ];
+    const ongTransitions = [
+      ParticipantStatus.APPROVED,
+      ParticipantStatus.REJECTED,
+    ];
+    const mentorTransitions = [ParticipantStatus.FINISHED];
+
+    let allowed: ParticipantStatus[] = [];
+    if (requestUserRole === UserRole.ADMIN) {
+      allowed = adminTransitions;
+    } else if (requestUserRole === UserRole.NGO_MANAGER) {
+      allowed = ongTransitions;
+    } else if (requestUserRole === UserRole.MENTOR) {
+      allowed = mentorTransitions;
+    } else {
+      throw new ForbiddenException(
+        'No tenés permisos para cambiar el estado del participante',
+      );
+    }
+
+    if (!allowed.includes(dto.status)) {
+      throw new BadRequestException(
+        `No podés cambiar el estado a ${dto.status} con tu rol actual`,
+      );
+    }
+
+    await this.participantRepository.update(id, { status: dto.status });
+    return { id: participation.id, status: dto.status };
   }
 }

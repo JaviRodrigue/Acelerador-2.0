@@ -1,13 +1,17 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, In } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
 import { Organization } from './entities/organization.entity';
 import { User } from '../../../domain/user/user/entities/user.entity';
 import { OrganizationMember } from '../organization_member/entities/organization_member.entity';
-import { OrganizationMemberRole } from '../../../database/enums';
+import { EditionStatus, OrganizationMemberRole } from '../../../database/enums';
+import { EditionParticipant } from '../../edition/edition_participant/entities/edition_participant.entity';
+import { EditionMentor } from '../../edition/edition_mentor/entities/edition_mentor.entity';
+import { Edition } from '../../edition/edition/entities/edition.entity';
+import { ActiveOrganizationResponseDto } from './dto/active-organizations-response.dto';
 
 @Injectable()
 export class OrganizationService {
@@ -18,6 +22,10 @@ export class OrganizationService {
     private readonly userRepository: Repository<User>,
     @InjectRepository(OrganizationMember)
     private readonly memberRepository: Repository<OrganizationMember>,
+    @InjectRepository(EditionParticipant)
+    private readonly epRepository: Repository<EditionParticipant>,
+    @InjectRepository(EditionMentor)
+    private readonly emRepository: Repository<EditionMentor>,
   ) {}
 
   async create(
@@ -29,7 +37,9 @@ export class OrganizationService {
 
     if (referents && referents.length > 0) {
       for (const ref of referents) {
-        let user = await this.userRepository.findOne({ where: { email: ref.email } });
+        let user = await this.userRepository.findOne({
+          where: { email: ref.email },
+        });
         if (!user) {
           const hashedPassword = await bcrypt.hash('12345678', 10);
           user = this.userRepository.create({
@@ -57,7 +67,8 @@ export class OrganizationService {
     }
 
     const created = await this.findOne(savedOrg.id);
-    if (!created) throw new NotFoundException('Organization not found after creation');
+    if (!created)
+      throw new NotFoundException('Organization not found after creation');
     return created;
   }
 
@@ -94,5 +105,67 @@ export class OrganizationService {
 
   async remove(id: string): Promise<void> {
     await this.organizationRepository.delete(id);
+  }
+
+  async count(): Promise<number> {
+    return this.organizationRepository.count();
+  }
+
+  async findByActiveEdition(): Promise<ActiveOrganizationResponseDto[]> {
+    const activeEdition = await this.organizationRepository.manager
+      .getRepository(Edition)
+      .findOne({
+        where: [
+          { status: EditionStatus.ACTIVE },
+          { status: EditionStatus.OPEN },
+        ],
+        order: { createdAt: 'DESC' },
+      });
+
+    if (!activeEdition) {
+      return [];
+    }
+
+    const orgsWithParticipants = await this.epRepository
+      .createQueryBuilder('ep')
+      .select('ep.organization_id', 'orgId')
+      .addSelect('COUNT(*)', 'count')
+      .where('ep.edition_id = :editionId', { editionId: activeEdition.id })
+      .groupBy('ep.organization_id')
+      .getRawMany();
+
+    const orgsWithMentors = await this.emRepository
+      .createQueryBuilder('em')
+      .select('em.organization_id', 'orgId')
+      .addSelect('COUNT(*)', 'count')
+      .where('em.edition_id = :editionId', { editionId: activeEdition.id })
+      .groupBy('em.organization_id')
+      .getRawMany();
+
+    const participantMap = new Map(
+      orgsWithParticipants.map((r) => [r.orgId, parseInt(r.count)]),
+    );
+    const mentorMap = new Map(
+      orgsWithMentors.map((r) => [r.orgId, parseInt(r.count)]),
+    );
+
+    const allOrgIds = [
+      ...new Set([...participantMap.keys(), ...mentorMap.keys()]),
+    ];
+    if (allOrgIds.length === 0) {
+      return [];
+    }
+
+    const organizations = await this.organizationRepository.findBy({
+      id: In(allOrgIds),
+    });
+
+    return organizations.map((org) =>
+      ActiveOrganizationResponseDto.from(
+        org,
+        participantMap.get(org.id) ?? 0,
+        mentorMap.get(org.id) ?? 0,
+      ),
+    );
   }
 }

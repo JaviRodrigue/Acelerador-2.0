@@ -35,7 +35,9 @@ export class ProjectController {
 
   @Get()
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Listar proyectos, opcionalmente filtrar por edición' })
+  @ApiOperation({
+    summary: 'Listar proyectos, opcionalmente filtrar por edición',
+  })
   @ApiQuery({ name: 'editionId', required: false, type: String })
   findAll(@Query('editionId') editionId?: string) {
     return this.projectService.findAll(editionId);

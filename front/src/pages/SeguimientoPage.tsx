@@ -18,7 +18,7 @@ const SeguimientoPage: React.FC = () => {
 
   // Ponytail: Check if user has 'participante' role
   const isParticipant = authUser?.roles?.some(
-    (roleObj) => roleObj.role?.name === 'participante' // Ponytail: Added optional chaining here
+    (role) => role === 'participante'
   );
 
 
@@ -59,17 +59,17 @@ const SeguimientoPage: React.FC = () => {
       </Typography>
       
       <Grid container spacing={3}>
-        <Grid size={{ xs: 12, md: 8 }}>
+        <Grid item xs={12} md={8}>
           <ObservationCard followups={followups} />
         </Grid>
-        <Grid size={{ xs: 12, md: 4 }}>
+        <Grid item xs={12} md={4}>
           <Grid container spacing={3}>
-            <Grid size={{ xs: 12 }}>
+            <Grid item xs={12}>
               {!isParticipant && ( // Ponytail: Conditionally render form
                 <ObservationForm teams={teams} onNewObservation={fetchData} />
               )}
             </Grid>
-            <Grid size={{ xs: 12 }}>
+            <Grid item xs={12}>
               <SummaryCard followups={followups} teams={teams} />
             </Grid>
           </Grid>

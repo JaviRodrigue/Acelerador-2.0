@@ -7,33 +7,36 @@ export interface UserProfile {
   active: boolean;
   roles: { role: { name: string } }[];
   createdAt: string;
+  team?: {
+    id: string;
+    name: string;
+  } | null;
 }
 
-export interface UserFilterResponse {
-  id: string;
-  firstName: string;
-  lastName: string;
-  fullName: string;
-  email: string;
-  avatarUrl: string | null;
-  active: boolean;
-  roles: string[];
-  createdAt: string;
+export enum UserRole {
+  ADMIN = 'ADMIN',
+  PARTICIPANT = 'PARTICIPANT',
+  MENTOR = 'MENTOR',
+  NGO_MANAGER = 'NGO_MANAGER',
+  COMPANY_MANAGER = 'COMPANY_MANAGER',
+  JUDGE = 'JUDGE',
 }
 
-export interface PaginatedUsersResponse {
-  data: UserFilterResponse[];
-  total: number;
+export interface FilterUsersQueryDto {
+  search?: string;
+  role?: UserRole;
+  active?: boolean;
+  page?: number;
+  limit?: number;
+  editionId?: string;
+  teamId?: string;
+}
+
+export interface PaginatedUsersResponseDto {
+  data: UserProfile[];
   page: number;
   limit: number;
+  total: number;
   totalPages: number;
 }
 
-export interface FilterUsersParams {
-  search?: string;
-  role?: string;
-  active?: boolean;
-  editionId?: string;
-  page?: number;
-  limit?: number;
-}

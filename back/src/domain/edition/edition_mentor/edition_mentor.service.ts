@@ -2,13 +2,17 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  BadRequestException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { MentorStatus } from '../../../database/enums';
+import { EditionStatus, MentorStatus, UserRole } from '../../../database/enums';
 import { CreateEditionMentorDto } from './dto/create-edition_mentor.dto';
 import { UpdateEditionMentorDto } from './dto/update-edition_mentor.dto';
 import { EditionMentor } from './entities/edition_mentor.entity';
+import { ActiveMentorResponseDto } from './dto/active-mentors-response.dto';
+import { UpdateMentorStatusDto } from './dto/update-mentor-status.dto';
 
 @Injectable()
 export class EditionMentorService {
@@ -89,5 +93,64 @@ export class EditionMentorService {
   async remove(id: string): Promise<void> {
     const mentor = await this.findOne(id);
     await this.mentorRepository.remove(mentor);
+  }
+
+  async findByActiveEdition(): Promise<ActiveMentorResponseDto[]> {
+    const mentors = await this.mentorRepository
+      .createQueryBuilder('em')
+      .innerJoin('em.edition', 'edition')
+      .leftJoinAndSelect('em.user', 'user')
+      .leftJoinAndSelect('em.organization', 'organization')
+      .where('edition.status IN (:...statuses)', {
+        statuses: [
+          EditionStatus.OPEN,
+          EditionStatus.ACTIVE,
+          EditionStatus.CLOSING,
+        ],
+      })
+      .orderBy('user.last_name', 'ASC')
+      .getMany();
+
+    return mentors.map(ActiveMentorResponseDto.from);
+  }
+
+  async updateMentorStatus(
+    id: string,
+    dto: UpdateMentorStatusDto,
+    requestUserRole: string,
+  ): Promise<{ id: string; status: MentorStatus }> {
+    const mentor = await this.mentorRepository.findOne({ where: { id } });
+    if (!mentor) {
+      throw new NotFoundException('Mentor no encontrado en la edición');
+    }
+
+    const adminTransitions = [
+      MentorStatus.PENDING_VALIDATION,
+      MentorStatus.APPROVED,
+      MentorStatus.ASSIGNED,
+      MentorStatus.ACTIVE,
+      MentorStatus.FINISHED,
+    ];
+    const companyTransitions = [MentorStatus.PENDING_VALIDATION];
+
+    let allowed: MentorStatus[] = [];
+    if (requestUserRole === UserRole.ADMIN) {
+      allowed = adminTransitions;
+    } else if (requestUserRole === UserRole.COMPANY_MANAGER) {
+      allowed = companyTransitions;
+    } else {
+      throw new ForbiddenException(
+        'No tenés permisos para cambiar el estado del mentor',
+      );
+    }
+
+    if (!allowed.includes(dto.status)) {
+      throw new BadRequestException(
+        `No podés cambiar el estado a ${dto.status} con tu rol actual`,
+      );
+    }
+
+    await this.mentorRepository.update(id, { status: dto.status });
+    return { id: mentor.id, status: dto.status };
   }
 }

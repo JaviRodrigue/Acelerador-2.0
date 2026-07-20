@@ -1,10 +1,19 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateMilestoneDto } from './dto/create-milestone.dto';
 import { UpdateMilestoneDto } from './dto/update-milestone.dto';
-import { Milestone, MilestoneType } from './entities/milestone.entity';
+import {
+  Milestone,
+  MilestoneType,
+  MilestoneStatus,
+} from './entities/milestone.entity';
 import { MilestoneResponseDto } from './dto/milestone-response.dto';
+import { UpdateMilestoneStatusDto } from './dto/update-milestone-status.dto';
 
 @Injectable()
 export class MilestoneService {
@@ -81,5 +90,22 @@ export class MilestoneService {
       order: { date: 'ASC' },
     });
     return milestones.map(MilestoneResponseDto.from);
+  }
+
+  async updateStatus(
+    id: string,
+    dto: UpdateMilestoneStatusDto,
+  ): Promise<{ id: string; name: string; status: MilestoneStatus }> {
+    const milestone = await this.milestoneRepository.findOne({ where: { id } });
+    if (!milestone) {
+      throw new NotFoundException('Hito no encontrado');
+    }
+
+    if (milestone.status === dto.status) {
+      throw new BadRequestException(`El hito ya está en estado ${dto.status}`);
+    }
+
+    await this.milestoneRepository.update(id, { status: dto.status });
+    return { id: milestone.id, name: milestone.name, status: dto.status };
   }
 }

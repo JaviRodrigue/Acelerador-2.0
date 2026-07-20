@@ -21,6 +21,7 @@ import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../../auth/guards/roles.guard';
 import { CreateMilestoneDto } from './dto/create-milestone.dto';
 import { UpdateMilestoneDto } from './dto/update-milestone.dto';
+import { UpdateMilestoneStatusDto } from './dto/update-milestone-status.dto';
 import { MilestoneService } from './milestone.service';
 import { MilestoneResponseDto } from './dto/milestone-response.dto';
 
@@ -46,6 +47,18 @@ export class MilestoneController {
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.milestoneService.findOne(id);
+  }
+
+  @Patch(':id/status')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'El admin marca un hito o entrega como completado' })
+  async updateStatus(
+    @Param('id') id: string,
+    @Body() dto: UpdateMilestoneStatusDto,
+  ) {
+    return this.milestoneService.updateStatus(id, dto);
   }
 
   @Patch(':id')

@@ -13,6 +13,7 @@ import LandingPage from './pages/LandingPage';
 
 // Authenticated pages (Dashboard)
 import DashboardPage from './pages/DashboardPage.tsx';
+import ParticipantesPage from './pages/ParticipantesPage.tsx';
 import EdicionesPage from './pages/EdicionesPage.tsx';
 import EditionManagePage from './pages/EditionManagePage.tsx';
 import ONGsPage from './pages/ONGsPage.tsx';
@@ -41,6 +42,7 @@ const DashboardLayout = () => (
 );
 
 const ROUTE_ROLES: Record<string, string[]> = {
+  '/participantes': ['ADMIN', 'MENTOR'],
   '/ediciones': ['ADMIN'],
   '/ongs': ['ADMIN', 'NGO_MANAGER'],
   '/mentores': ['ADMIN'],
@@ -83,6 +85,7 @@ function App() {
       {/* Private routes */}
       <Route element={<PrivateRoute />}>
         <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/participantes" element={<ParticipantesPage />} />
         <Route path="/ediciones" element={<EdicionesPage />} />
         <Route path="/ediciones/:id" element={<EditionManagePage />} />
         <Route path="/ongs" element={<ONGsPage />} />
