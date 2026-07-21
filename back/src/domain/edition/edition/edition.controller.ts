@@ -13,9 +13,12 @@ import {
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiBody,
   ApiOperation,
+  ApiParam,
   ApiQuery,
   ApiResponse,
+  ApiTags,
 } from '@nestjs/swagger';
 import { UserRole } from '../../../database/enums';
 import { Roles } from '../../auth/decorators/roles.decorator';
@@ -30,6 +33,7 @@ import { EditionDetailResponseDto } from './dto/edition-detail-response.dto';
 import { EditionListQueryDto } from './dto/edition-list-query.dto';
 import { PaginatedEditionResponseDto } from './dto/edition-list-response.dto';
 
+@ApiTags('Edition')
 @Controller('edition')
 @UseGuards(JwtAuthGuard)
 export class EditionController {
@@ -38,11 +42,25 @@ export class EditionController {
   @Post()
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Create a new edition' })
+  @ApiBody({ type: CreateEditionDto })
+  @ApiResponse({ status: 201, description: 'Edition created successfully' })
+  @ApiResponse({ status: 400, description: 'Bad Request' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   create(@Body() createEditionDto: CreateEditionDto) {
     return this.editionService.create(createEditionDto);
   }
 
   @Get()
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Find all editions' })
+  @ApiQuery({ name: 'status', required: false, type: String })
+  @ApiQuery({ name: 'search', required: false, type: String })
+  @ApiQuery({ name: 'from', required: false, type: String })
+  @ApiQuery({ name: 'to', required: false, type: String })
+  @ApiResponse({ status: 200, description: 'Editions returned successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   findAll(
     @Query('status') status?: string,
     @Query('search') search?: string,
@@ -89,6 +107,12 @@ export class EditionController {
   }
 
   @Get(':id')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Find an edition by ID' })
+  @ApiParam({ name: 'id', type: String, description: 'Edition ID' })
+  @ApiResponse({ status: 200, description: 'Edition returned successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 404, description: 'Edition not found' })
   async findOne(@Param('id') id: string): Promise<EditionDetailResponseDto> {
     return this.editionService.findDetail(id);
   }
@@ -111,6 +135,13 @@ export class EditionController {
   @Patch(':id')
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Update an edition' })
+  @ApiParam({ name: 'id', type: String, description: 'Edition ID' })
+  @ApiBody({ type: UpdateEditionDto })
+  @ApiResponse({ status: 200, description: 'Edition updated successfully' })
+  @ApiResponse({ status: 400, description: 'Bad Request' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   update(@Param('id') id: string, @Body() updateEditionDto: UpdateEditionDto) {
     return this.editionService.update(id, updateEditionDto);
   }
@@ -118,6 +149,11 @@ export class EditionController {
   @Delete(':id')
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Delete an edition' })
+  @ApiParam({ name: 'id', type: String, description: 'Edition ID' })
+  @ApiResponse({ status: 200, description: 'Edition deleted successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   remove(@Param('id') id: string) {
     return this.editionService.remove(id);
   }
