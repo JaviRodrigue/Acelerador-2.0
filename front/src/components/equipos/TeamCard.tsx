@@ -1,15 +1,18 @@
 import React from 'react';
-import { Card, CardContent, Typography, Box, Stack, Button } from '@mui/material';
+import { Card, CardContent, Typography, Box, Stack, Button, IconButton } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
+import { Edit, Delete } from '@mui/icons-material';
 import StatusChip from '../shared/StatusChip';
 import MemberCircles from './MemberCircles';
 import { Team, TEAM_STATUS_LABELS } from '../../types/team';
 
 interface TeamCardProps {
   team: Team;
+  onEdit?: () => void;
+  onDelete?: () => void;
 }
 
-const TeamCard: React.FC<TeamCardProps> = ({ team }) => {
+const TeamCard: React.FC<TeamCardProps> = ({ team, onEdit, onDelete }) => {
   const navigate = useNavigate();
 
   return (
@@ -49,6 +52,16 @@ const TeamCard: React.FC<TeamCardProps> = ({ team }) => {
             >
               Ver más
             </Button>
+            {onEdit && (
+              <IconButton size="small" onClick={onEdit} color="primary" title="Editar equipo">
+                <Edit fontSize="small" />
+              </IconButton>
+            )}
+            {onDelete && (
+              <IconButton size="small" onClick={onDelete} color="error" title="Eliminar equipo">
+                <Delete fontSize="small" />
+              </IconButton>
+            )}
           </Box>
         </Stack>
       </CardContent>

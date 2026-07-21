@@ -11,6 +11,7 @@ import type { EditionDetail, EditionStatus, MilestoneSummary, UpdateEditionDto }
 import type { Team, TeamStatus, CreateTeamDto, UpdateTeamDto as UpdateTeamDtoType } from '../types/team';
 import type { Project, ProjectStatus, CreateProjectDto, UpdateProjectDto as UpdateProjectDtoType } from '../types/project';
 import type { EditionParticipant, ParticipantStatus, CreateParticipantDto } from '../types/participant';
+import { PARTICIPANT_STATUS_LABELS } from '../types/participant';
 import type { EditionMentor, MentorStatus } from '../types/mentor';
 import { getEdition, updateEdition } from '../api/editions.service';
 import { getTeams, getTeam, createTeam, updateTeam, deleteTeam, assignParticipant, removeParticipant, assignMentor, removeMentor } from '../api/teams.service';
@@ -286,7 +287,7 @@ export default function EditionManagePage() {
 
   const unassignedParticipants = useMemo(() => {
     const assignedIds = new Set(teamDetail?.participants?.map((p: any) => p.participant.id) ?? []);
-    return participants.filter(p => !assignedIds.has(p.id));
+    return participants.filter(p => !assignedIds.has(p.id) && p.status === 'APPROVED');
   }, [teamDetail, participants]);
 
   const unassignedMentors = useMemo(() => {
@@ -926,7 +927,7 @@ export default function EditionManagePage() {
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, pt: 1 }}>
               {unassignedParticipants.map(p => (
                 <Button key={p.id} variant="outlined" sx={{ justifyContent: 'flex-start', textTransform: 'none' }} onClick={() => handleAddParticipantToTeam(p.id)}>
-                  {p.user ? `${p.user.firstName} ${p.user.lastName} (${p.user.email})` : p.id}
+                  {p.user ? `${p.user.firstName} ${p.user.lastName} (${p.user.email}) — ${PARTICIPANT_STATUS_LABELS[p.status]}` : p.id}
                 </Button>
               ))}
             </Box>

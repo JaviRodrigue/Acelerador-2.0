@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Box, Typography, TextField, Select, MenuItem, FormControl, InputLabel,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
@@ -154,13 +154,22 @@ export default function UsersPage() {
     }
   }, [search, filterRole, filterEditionId]);
 
+  const initialLoadDone = useRef(false);
+
   useEffect(() => {
-    loadEditions();
-    loadOrgs();
+    const init = async () => {
+      await loadEditions();
+      await loadOrgs();
+      initialLoadDone.current = true;
+      loadUsers(1);
+    };
+    init();
   }, [loadEditions, loadOrgs]);
 
   useEffect(() => {
-    loadUsers(1);
+    if (initialLoadDone.current) {
+      loadUsers(1);
+    }
   }, [loadUsers]);
 
   const handleSearchKeyDown = (e: React.KeyboardEvent) => {
