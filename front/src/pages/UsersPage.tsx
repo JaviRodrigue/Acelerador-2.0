@@ -131,14 +131,14 @@ export default function UsersPage() {
     }
   }, []);
 
-  const loadUsers = useCallback(async (p: number) => {
+  const loadUsers = useCallback(async (p: number, editionIdOverride?: string) => {
     setLoading(true);
     setError('');
     try {
       const result = await getAdminUsers({
         search: search || undefined,
         role: (filterRole || undefined) as UserRole | undefined,
-        editionId: filterEditionId || undefined,
+        editionId: editionIdOverride !== undefined ? editionIdOverride : (filterEditionId || undefined),
         page: p,
         limit: LIMIT,
       });
@@ -158,13 +158,21 @@ export default function UsersPage() {
 
   useEffect(() => {
     const init = async () => {
-      await loadEditions();
+      const [eds, current] = await Promise.all([
+        getEditions(),
+        getCurrentEdition().catch(() => null),
+      ]);
+      setEditions(eds);
+      setCurrentEdition(current);
+      if (current) {
+        setFilterEditionId(current.id);
+      }
       await loadOrgs();
       initialLoadDone.current = true;
-      loadUsers(1);
+      loadUsers(1, current?.id);
     };
     init();
-  }, [loadEditions, loadOrgs]);
+  }, [loadEditions, loadOrgs, loadUsers]);
 
   useEffect(() => {
     if (initialLoadDone.current) {

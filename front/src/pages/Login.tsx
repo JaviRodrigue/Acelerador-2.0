@@ -3,7 +3,6 @@ import { useNavigate, Link } from 'react-router-dom';
 import {
   Box,
   Button,
-  Divider,
   TextField,
   Typography,
 } from '@mui/material';
@@ -77,27 +76,6 @@ export default function Login() {
           {loading ? 'Ingresando...' : 'Iniciar sesión'}
         </Button>
       </Box>
-
-      <Divider sx={{ my: 3 }}>
-        <Typography variant="body2" sx={{ color: '#64748B', px: 1 }}>
-          o continuar con
-        </Typography>
-      </Divider>
-
-      <Button
-        variant="outlined"
-        fullWidth
-        sx={{
-          py: 1.5,
-          textTransform: 'none',
-          fontWeight: 500,
-          color: '#0F172A',
-          borderColor: '#E2E8F0',
-          '&:hover': { borderColor: '#CBD5E1', bgcolor: '#F8FAFC' },
-        }}
-      >
-        Continuar con Google
-      </Button>
 
       <Typography
         variant="body2"

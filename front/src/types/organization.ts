@@ -50,6 +50,12 @@ export interface AssociateUserOrgDto {
   role: string;
 }
 
+export const ORG_MEMBER_ROLE_LABELS: Record<string, string> = {
+  REPRESENTATIVE: 'Representante',
+  COORDINATOR: 'Coordinador',
+  COLLABORATOR: 'Colaborador',
+};
+
 export const ORG_TYPE_COLORS: Record<OrganizationType, 'success' | 'info' | 'warning'> = {
   NGO: 'success',
   COMPANY: 'info',

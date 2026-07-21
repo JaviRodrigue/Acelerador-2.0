@@ -28,6 +28,7 @@ const EquiposPage: React.FC = () => {
   const { user } = useAuth();
   const isAdmin = user?.roles?.includes('ADMIN');
   const isParticipant = user?.roles?.includes('PARTICIPANT');
+  const isMentor = user?.roles?.includes('MENTOR');
 
   const [teams, setTeams] = useState<Team[]>([]);
   const [myTeams, setMyTeams] = useState<TeamMine[]>([]);
@@ -71,7 +72,7 @@ const EquiposPage: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      if (isParticipant) {
+      if (isParticipant || isMentor) {
         const data = await getMyTeams();
         setMyTeams(data);
       } else {
@@ -84,7 +85,7 @@ const EquiposPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [isParticipant]);
+  }, [isParticipant, isMentor]);
 
   const initialLoadDone = useRef(false);
 
@@ -167,7 +168,7 @@ const EquiposPage: React.FC = () => {
     <Box sx={{ flexGrow: 1, p: { xs: 2, md: 3 } }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 2 }}>
         <Typography variant="h4" component="h1" sx={{ fontWeight: 'bold' }}>
-          {isParticipant ? 'Mis Equipos' : 'Equipos'}
+          {(isParticipant || isMentor) ? 'Mis Equipos' : 'Equipos'}
         </Typography>
         {isAdmin && (
           <Button
@@ -181,7 +182,7 @@ const EquiposPage: React.FC = () => {
         )}
       </Box>
 
-      {!isParticipant && editions.length > 0 && (
+      {!isParticipant && !isMentor && editions.length > 0 && (
         <FormControl size="small" sx={{ mb: 3, minWidth: 240 }}>
           <InputLabel>Edición</InputLabel>
           <Select
@@ -197,10 +198,10 @@ const EquiposPage: React.FC = () => {
         </FormControl>
       )}
 
-      {isParticipant ? (
+      {(isParticipant || isMentor) ? (
         <Box>
           {myTeams.map(team => (
-            <TeamDetailView key={team.id} team={team} currentUserId={user?.id ?? ''} />
+            <TeamDetailView key={team.id} team={team} currentUserId={user?.id ?? ''} isMentor={isMentor} />
           ))}
         </Box>
       ) : (
@@ -217,7 +218,7 @@ const EquiposPage: React.FC = () => {
         </Grid>
       )}
 
-      {((isParticipant && myTeams.length === 0) || (!isParticipant && teams.length === 0)) && (
+      {((isParticipant || isMentor) && myTeams.length === 0) || (!isParticipant && !isMentor && teams.length === 0) && (
         <Typography color="text.secondary" sx={{ textAlign: 'center', py: 4 }}>
           No hay equipos disponibles
         </Typography>

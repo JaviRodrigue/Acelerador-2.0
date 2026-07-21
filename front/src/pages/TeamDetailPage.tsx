@@ -3,11 +3,11 @@ import { useParams, useNavigate } from 'react-router-dom';
 import {
   Box, Typography, Button, Paper, Chip, Avatar, Stack, Divider, CircularProgress,
   Dialog, DialogTitle, DialogContent, DialogActions,
-  FormControl, InputLabel, Select, MenuItem,
+  FormControl, InputLabel, Select, MenuItem, IconButton,
 } from '@mui/material';
-import { ArrowBack, PersonAdd } from '@mui/icons-material';
+import { ArrowBack, PersonAdd, Close } from '@mui/icons-material';
 import { useAuth } from '../hooks/useAuth';
-import { getTeam, assignParticipant, assignMentor } from '../api/teams.service';
+import { getTeam, assignParticipant, removeParticipant, assignMentor, removeMentor } from '../api/teams.service';
 import { getParticipants } from '../api/participants.service';
 import { getMentors } from '../api/mentors.service';
 import { getProjects, assignProjectToTeam } from '../api/projects.service';
@@ -133,6 +133,26 @@ export default function TeamDetailPage() {
     }
   };
 
+  const handleRemoveParticipant = async (participantId: string) => {
+    if (!id) return;
+    try {
+      await removeParticipant({ teamId: id, participantId });
+      await refreshTeam();
+    } catch (e) {
+      setError(getApiError(e));
+    }
+  };
+
+  const handleRemoveMentor = async (mentorId: string) => {
+    if (!id) return;
+    try {
+      await removeMentor({ teamId: id, mentorId });
+      await refreshTeam();
+    } catch (e) {
+      setError(getApiError(e));
+    }
+  };
+
   const unassignedParticipants = useMemo(() => {
     const assignedIds = new Set(team?.participants?.map((p: any) => p.participant.id) ?? []);
     return allParticipants.filter(p => !assignedIds.has(p.id) && p.status === 'APPROVED');
@@ -242,7 +262,7 @@ export default function TeamDetailPage() {
                       <Avatar sx={{ width: 32, height: 32, fontSize: '0.8rem', bgcolor: 'primary.main' }}>
                         {m.user.firstName.charAt(0)}{m.user.lastName.charAt(0)}
                       </Avatar>
-                      <Box>
+                      <Box sx={{ flex: 1 }}>
                         <Typography variant="body2" sx={{ fontWeight: 600 }}>
                           {m.user.firstName} {m.user.lastName}
                         </Typography>
@@ -250,6 +270,11 @@ export default function TeamDetailPage() {
                           {m.user.email}{m.organization ? ` · ${m.organization.name}` : ''}
                         </Typography>
                       </Box>
+                      {isAdmin && (
+                        <IconButton size="small" color="error" onClick={() => handleRemoveMentor(m.id)} title="Quitar mentor">
+                          <Close fontSize="small" />
+                        </IconButton>
+                      )}
                     </Box>
                   );
                 })}
@@ -280,7 +305,7 @@ export default function TeamDetailPage() {
                       <Avatar sx={{ width: 32, height: 32, fontSize: '0.8rem', bgcolor: 'grey.400' }}>
                         {p.user.firstName.charAt(0)}{p.user.lastName.charAt(0)}
                       </Avatar>
-                      <Box>
+                      <Box sx={{ flex: 1 }}>
                         <Typography variant="body2" sx={{ fontWeight: 600 }}>
                           {p.user.firstName} {p.user.lastName}
                         </Typography>
@@ -288,6 +313,11 @@ export default function TeamDetailPage() {
                           {p.user.email}{p.organization ? ` · ${p.organization.name}` : ''}
                         </Typography>
                       </Box>
+                      {isAdmin && (
+                        <IconButton size="small" color="error" onClick={() => handleRemoveParticipant(p.id)} title="Quitar participante">
+                          <Close fontSize="small" />
+                        </IconButton>
+                      )}
                     </Box>
                   );
                 })}

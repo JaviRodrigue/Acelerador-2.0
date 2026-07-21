@@ -19,3 +19,7 @@ export async function createOrganization(dto: CreateOrganizationDto): Promise<Or
 export async function associateUserOrganization(dto: AssociateUserOrgDto): Promise<void> {
   await api.post('/organization-member/associate', dto);
 }
+
+export async function removeOrganizationMember(id: string): Promise<void> {
+  await api.delete(`/organization-member/${id}`);
+}

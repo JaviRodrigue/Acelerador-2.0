@@ -307,6 +307,11 @@ export class TeamService {
         'El participante no está asignado a este equipo',
       );
     }
+
+    await this.editionParticipantRepository.update(dto.participantId, {
+      status: ParticipantStatus.APPROVED,
+    });
+
     return { message: 'Participante removido del equipo' };
   }
 
