@@ -1,14 +1,19 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Box, Typography, TextField, Select, MenuItem, FormControl, InputLabel,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  Paper, Button, Chip, CircularProgress, IconButton, Menu,
+  Paper, Button, Chip, CircularProgress, IconButton,
+  Dialog, DialogTitle, DialogContent, DialogActions,
 } from '@mui/material';
-import { ChevronLeft, ChevronRight } from '@mui/icons-material';
-import type { UserProfile, UserRole } from '../types/user';
+import { Add, ChevronLeft, ChevronRight, Visibility, Edit, Delete } from '@mui/icons-material';
+import type { UserFilterResponse, UserRole, UserProfile } from '../types/user';
 import type { Edition, EditionInfo } from '../types/edition';
-import { getFilteredUsers } from '../api/users.service';
+import type { Organization } from '../types/organization';
+import { getAdminUsers, createUser, updateUser } from '../api/users.service';
 import { getEditions, getCurrentEdition } from '../api/editions.service';
+import { getOrganizations, associateUserOrganization } from '../api/organizations.service';
+import { createParticipant } from '../api/participants.service';
+import { createMentor } from '../api/mentors.service';
 import { getApiError } from '../api/auth.service';
 
 const ROLES = [
@@ -37,7 +42,42 @@ const ROLE_COLORS: Record<string, { bg: string; color: string }> = {
   COMPANY_MANAGER:  { bg: '#F1F5F9', color: '#475569' },
 };
 
+const STATUS_LABELS: Record<string, string> = {
+  REGISTERED: 'Registrado',
+  PENDING_VALIDATION: 'Pendiente validación',
+  APPROVED: 'Aprobado',
+  REJECTED: 'Rechazado',
+  ASSIGNED: 'Asignado',
+  ACTIVE: 'Activo',
+  FINISHED: 'Finalizado',
+};
+
+const PARTICIPANT_STATUS_LABELS: Record<string, string> = {
+  ...STATUS_LABELS,
+  PENDING_VALIDATION: 'Pendiente validación ONG',
+  ASSIGNED: 'Asignado a equipo',
+};
+
+const STATUS_COLORS: Record<string, { bg: string; color: string }> = {
+  REGISTERED:         { bg: '#DBEAFE', color: '#1D4ED8' },
+  PENDING_VALIDATION: { bg: '#FEF3C7', color: '#D97706' },
+  APPROVED:           { bg: '#DCFCE7', color: '#16A34A' },
+  REJECTED:           { bg: '#FEE2E2', color: '#DC2626' },
+  ASSIGNED:           { bg: '#EDE9FE', color: '#6D28D9' },
+  ACTIVE:             { bg: '#DCFCE7', color: '#16A34A' },
+  FINISHED:           { bg: '#F1F5F9', color: '#475569' },
+};
+
 const LIMIT = 20;
+
+const EMPTY_CREATE_FORM = {
+  firstName: '',
+  lastName: '',
+  email: '',
+  password: '12345678',
+  role: 'PARTICIPANT',
+  organizationId: '',
+};
 
 export default function UsersPage() {
   const [users, setUsers] = useState<UserProfile[]>([]);
@@ -47,18 +87,24 @@ export default function UsersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Filters
   const [search, setSearch] = useState('');
   const [filterRole, setFilterRole] = useState('');
   const [filterEditionId, setFilterEditionId] = useState('');
 
-  // Editions for filter
   const [editions, setEditions] = useState<Edition[]>([]);
   const [currentEdition, setCurrentEdition] = useState<EditionInfo | null>(null);
 
-  // Actions menu
-  const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
-  const [menuUser, setMenuUser] = useState<UserProfile | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [createForm, setCreateForm] = useState(EMPTY_CREATE_FORM);
+  const [createSubmitting, setCreateSubmitting] = useState(false);
+  const [orgs, setOrgs] = useState<Organization[]>([]);
+
+  const [detailTarget, setDetailTarget] = useState<UserFilterResponse | null>(null);
+  const [editTarget, setEditTarget] = useState<UserFilterResponse | null>(null);
+  const [editForm, setEditForm] = useState({ firstName: '', lastName: '', email: '' });
+  const [editSubmitting, setEditSubmitting] = useState(false);
+  const [deactivateTarget, setDeactivateTarget] = useState<UserFilterResponse | null>(null);
+  const [deactivating, setDeactivating] = useState(false);
 
   const loadEditions = useCallback(async () => {
     try {
@@ -76,14 +122,23 @@ export default function UsersPage() {
     }
   }, []);
 
-  const loadUsers = useCallback(async (p: number) => {
+  const loadOrgs = useCallback(async () => {
+    try {
+      const data = await getOrganizations();
+      setOrgs(data);
+    } catch {
+      // non-critical
+    }
+  }, []);
+
+  const loadUsers = useCallback(async (p: number, editionIdOverride?: string) => {
     setLoading(true);
     setError('');
     try {
-      const result = await getFilteredUsers({
+      const result = await getAdminUsers({
         search: search || undefined,
-        role: (filterRole as UserRole) || undefined,
-        editionId: filterEditionId || undefined,
+        role: (filterRole || undefined) as UserRole | undefined,
+        editionId: editionIdOverride !== undefined ? editionIdOverride : (filterEditionId || undefined),
         page: p,
         limit: LIMIT,
       });
@@ -99,12 +154,30 @@ export default function UsersPage() {
     }
   }, [search, filterRole, filterEditionId]);
 
-  useEffect(() => {
-    loadEditions();
-  }, [loadEditions]);
+  const initialLoadDone = useRef(false);
 
   useEffect(() => {
-    loadUsers(1);
+    const init = async () => {
+      const [eds, current] = await Promise.all([
+        getEditions(),
+        getCurrentEdition().catch(() => null),
+      ]);
+      setEditions(eds);
+      setCurrentEdition(current);
+      if (current) {
+        setFilterEditionId(current.id);
+      }
+      await loadOrgs();
+      initialLoadDone.current = true;
+      loadUsers(1, current?.id);
+    };
+    init();
+  }, [loadEditions, loadOrgs, loadUsers]);
+
+  useEffect(() => {
+    if (initialLoadDone.current) {
+      loadUsers(1);
+    }
   }, [loadUsers]);
 
   const handleSearchKeyDown = (e: React.KeyboardEvent) => {
@@ -113,15 +186,124 @@ export default function UsersPage() {
     }
   };
 
+  const companyOrgs = orgs.filter(o => o.type === 'COMPANY' || o.type === 'EDUCATIONAL_INSTITUTION');
+  const ngoOrgs = orgs.filter(o => o.type === 'NGO');
+
+  const handleCreateUser = async () => {
+    if (!createForm.firstName || !createForm.lastName || !createForm.email) return;
+    if ((createForm.role === 'PARTICIPANT' || createForm.role === 'MENTOR') && !currentEdition) {
+      setError('No hay una edición activa para asignar el usuario');
+      return;
+    }
+    if ((createForm.role === 'PARTICIPANT' || createForm.role === 'MENTOR') && !createForm.organizationId) {
+      setError(createForm.role === 'PARTICIPANT' ? 'Debe seleccionar una ONG' : 'Debe seleccionar una empresa');
+      return;
+    }
+    setCreateSubmitting(true);
+    setError('');
+    try {
+      const user = await createUser({
+        firstName: createForm.firstName,
+        lastName: createForm.lastName,
+        email: createForm.email,
+        password: createForm.password,
+        role: createForm.role as any,
+      });
+
+      if (createForm.role === 'MENTOR') {
+        await associateUserOrganization({
+          userId: user.id,
+          organizationId: createForm.organizationId,
+          role: 'COLLABORATOR',
+        });
+      }
+
+      if (currentEdition) {
+        if (createForm.role === 'PARTICIPANT') {
+          await createParticipant({
+            editionId: currentEdition.id,
+            userId: user.id,
+            organizationId: createForm.organizationId,
+          });
+        } else if (createForm.role === 'MENTOR') {
+          await createMentor({
+            editionId: currentEdition.id,
+            userId: user.id,
+            organizationId: createForm.organizationId,
+          });
+        }
+      }
+
+      setCreateOpen(false);
+      setCreateForm(EMPTY_CREATE_FORM);
+      await loadUsers(1);
+    } catch (err) {
+      setError(getApiError(err));
+    } finally {
+      setCreateSubmitting(false);
+    }
+  };
+
+  const handleEditUser = async () => {
+    if (!editTarget || !editForm.firstName || !editForm.lastName || !editForm.email) return;
+    setEditSubmitting(true);
+    setError('');
+    try {
+      await updateUser(editTarget.id, {
+        firstName: editForm.firstName,
+        lastName: editForm.lastName,
+        email: editForm.email,
+      });
+      setEditTarget(null);
+      await loadUsers(page);
+    } catch (err) {
+      setError(getApiError(err));
+    } finally {
+      setEditSubmitting(false);
+    }
+  };
+
+  const handleDeactivateUser = async () => {
+    if (!deactivateTarget) return;
+    setDeactivating(true);
+    setError('');
+    try {
+      await updateUser(deactivateTarget.id, { active: false } as any);
+      setDeactivateTarget(null);
+      await loadUsers(page);
+    } catch (err) {
+      setError(getApiError(err));
+    } finally {
+      setDeactivating(false);
+    }
+  };
+
+  const statusLabel = (u: UserFilterResponse): string => {
+    if (!u.editionStatus || !u.editionRole) return '—';
+    if (u.editionRole === 'PARTICIPANT') {
+      return PARTICIPANT_STATUS_LABELS[u.editionStatus] ?? u.editionStatus;
+    }
+    return STATUS_LABELS[u.editionStatus] ?? u.editionStatus;
+  };
+
   return (
     <Box sx={{ bgcolor: '#F8FAFC', minHeight: '100vh', p: 3 }}>
-      <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#0F172A', mb: 3 }}>
-        Usuarios
-      </Typography>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+        <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#0F172A' }}>
+          Usuarios
+        </Typography>
+        <Button
+          variant="contained"
+          startIcon={<Add />}
+          onClick={() => { setCreateForm(EMPTY_CREATE_FORM); setCreateOpen(true); }}
+          sx={{ bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}
+        >
+          Crear usuario
+        </Button>
+      </Box>
 
       {error && <Typography color="error" sx={{ mb: 2 }}>{error}</Typography>}
 
-      {/* Filters */}
       <Box sx={{ display: 'flex', gap: 2, mb: 3, flexWrap: 'wrap' }}>
         <TextField
           placeholder="Buscar por nombre o email..."
@@ -161,7 +343,6 @@ export default function UsersPage() {
         </FormControl>
       </Box>
 
-      {/* Table */}
       {loading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8 }}>
           <CircularProgress />
@@ -175,13 +356,14 @@ export default function UsersPage() {
                   <TableCell sx={{ fontWeight: 600, color: '#64748B', fontSize: 12 }}>Nombre</TableCell>
                   <TableCell sx={{ fontWeight: 600, color: '#64748B', fontSize: 12 }}>Email</TableCell>
                   <TableCell sx={{ fontWeight: 600, color: '#64748B', fontSize: 12 }}>Rol</TableCell>
+                  <TableCell sx={{ fontWeight: 600, color: '#64748B', fontSize: 12 }}>Estado</TableCell>
                   <TableCell sx={{ fontWeight: 600, color: '#64748B', fontSize: 12 }}>Acciones</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {users.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={4} align="center" sx={{ py: 4, color: '#64748B' }}>
+                    <TableCell colSpan={5} align="center" sx={{ py: 4, color: '#64748B' }}>
                       No se encontraron usuarios
                     </TableCell>
                   </TableRow>
@@ -221,24 +403,45 @@ export default function UsersPage() {
                       </Box>
                     </TableCell>
                     <TableCell>
-                      <Button
-                        variant="outlined"
-                        size="small"
-                        sx={{
-                          textTransform: 'none',
-                          fontSize: 12,
-                          fontWeight: 600,
-                          color: '#6366F1',
-                          borderColor: '#6366F1',
-                          '&:hover': { borderColor: '#4F46E5', bgcolor: 'rgba(99,102,241,0.04)' },
-                        }}
-                        onClick={e => {
-                          setMenuAnchor(e.currentTarget);
-                          setMenuUser(u);
-                        }}
-                      >
-                        Acciones
-                      </Button>
+                      {u.editionStatus ? (
+                        <Chip
+                          label={statusLabel(u)}
+                          size="small"
+                          sx={{
+                            bgcolor: STATUS_COLORS[u.editionStatus]?.bg ?? '#F1F5F9',
+                            color: STATUS_COLORS[u.editionStatus]?.color ?? '#475569',
+                            fontWeight: 600,
+                            fontSize: 11,
+                          }}
+                        />
+                      ) : (
+                        <Typography variant="caption" color="text.secondary">—</Typography>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <Box sx={{ display: 'flex', gap: 0.5 }}>
+                        <IconButton
+                          size="small"
+                          onClick={() => setDetailTarget(u)}
+                          sx={{ color: '#64748B' }}
+                        >
+                          <Visibility fontSize="small" />
+                        </IconButton>
+                        <IconButton
+                          size="small"
+                          onClick={() => { setEditTarget(u); setEditForm({ firstName: u.firstName, lastName: u.lastName, email: u.email }); }}
+                          sx={{ color: '#6366F1' }}
+                        >
+                          <Edit fontSize="small" />
+                        </IconButton>
+                        <IconButton
+                          size="small"
+                          onClick={() => setDeactivateTarget(u)}
+                          sx={{ color: '#DC2626' }}
+                        >
+                          <Delete fontSize="small" />
+                        </IconButton>
+                      </Box>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -246,7 +449,6 @@ export default function UsersPage() {
             </Table>
           </TableContainer>
 
-          {/* Pagination */}
           {totalPages > 1 && (
             <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 2, mt: 3 }}>
               <IconButton
@@ -269,34 +471,192 @@ export default function UsersPage() {
         </>
       )}
 
-      {/* Actions menu */}
-      <Menu
-        anchorEl={menuAnchor}
-        open={Boolean(menuAnchor)}
-        onClose={() => { setMenuAnchor(null); setMenuUser(null); }}
-      >
-        <MenuItem disabled sx={{ fontSize: 13, color: '#64748B' }}>
-          {menuUser ? `${menuUser.firstName} ${menuUser.lastName}` : 'Usuario'}
-        </MenuItem>
-        <MenuItem
-          sx={{ fontSize: 13 }}
-          onClick={() => { setMenuAnchor(null); setMenuUser(null); }}
-        >
-          Ver detalle
-        </MenuItem>
-        <MenuItem
-          sx={{ fontSize: 13 }}
-          onClick={() => { setMenuAnchor(null); setMenuUser(null); }}
-        >
-          Editar roles
-        </MenuItem>
-        <MenuItem
-          sx={{ fontSize: 13, color: 'error.main' }}
-          onClick={() => { setMenuAnchor(null); setMenuUser(null); }}
-        >
-          Desactivar
-        </MenuItem>
-      </Menu>
+      {/* Create dialog */}
+      <Dialog open={createOpen} onClose={() => setCreateOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>Crear nuevo usuario</DialogTitle>
+        <DialogContent>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+            <TextField
+              label="Nombre"
+              value={createForm.firstName}
+              onChange={e => setCreateForm(f => ({ ...f, firstName: e.target.value }))}
+              fullWidth
+              required
+            />
+            <TextField
+              label="Apellido"
+              value={createForm.lastName}
+              onChange={e => setCreateForm(f => ({ ...f, lastName: e.target.value }))}
+              fullWidth
+              required
+            />
+            <TextField
+              label="Email"
+              type="email"
+              value={createForm.email}
+              onChange={e => setCreateForm(f => ({ ...f, email: e.target.value }))}
+              fullWidth
+              required
+            />
+            <TextField
+              label="Contraseña"
+              type="password"
+              value={createForm.password}
+              onChange={e => setCreateForm(f => ({ ...f, password: e.target.value }))}
+              fullWidth
+              required
+            />
+            <FormControl fullWidth required>
+              <InputLabel>Rol</InputLabel>
+              <Select
+                value={createForm.role}
+                label="Rol"
+                onChange={e => setCreateForm(f => ({ ...f, role: e.target.value, organizationId: '' }))}
+              >
+                {ROLES.map(r => (
+                  <MenuItem key={r.value} value={r.value}>{r.label}</MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            {createForm.role === 'PARTICIPANT' && (
+              <FormControl fullWidth required>
+                <InputLabel>ONG</InputLabel>
+                <Select
+                  value={createForm.organizationId}
+                  label="ONG"
+                  onChange={e => setCreateForm(f => ({ ...f, organizationId: e.target.value }))}
+                >
+                  {ngoOrgs.map(o => (
+                    <MenuItem key={o.id} value={o.id}>{o.name}</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            )}
+            {createForm.role === 'MENTOR' && (
+              <FormControl fullWidth required>
+                <InputLabel>Empresa</InputLabel>
+                <Select
+                  value={createForm.organizationId}
+                  label="Empresa"
+                  onChange={e => setCreateForm(f => ({ ...f, organizationId: e.target.value }))}
+                >
+                  {companyOrgs.map(o => (
+                    <MenuItem key={o.id} value={o.id}>{o.name}</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            )}
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setCreateOpen(false)}>Cancelar</Button>
+          <Button
+            variant="contained"
+            onClick={handleCreateUser}
+            disabled={createSubmitting || !createForm.firstName || !createForm.lastName || !createForm.email || ((createForm.role === 'PARTICIPANT' || createForm.role === 'MENTOR') && !createForm.organizationId)}
+          >
+            {createSubmitting ? 'Creando...' : 'Crear'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Detail dialog */}
+      <Dialog open={!!detailTarget} onClose={() => setDetailTarget(null)} maxWidth="sm" fullWidth>
+        <DialogTitle>Detalle del usuario</DialogTitle>
+        <DialogContent>
+          {detailTarget && (
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, pt: 1 }}>
+              <Box><Typography variant="caption" color="text.secondary">Nombre</Typography><Typography variant="body1">{detailTarget.fullName}</Typography></Box>
+              <Box><Typography variant="caption" color="text.secondary">Email</Typography><Typography variant="body1">{detailTarget.email}</Typography></Box>
+              <Box>
+                <Typography variant="caption" color="text.secondary">Rol</Typography>
+                <Box sx={{ display: 'flex', gap: 0.5, mt: 0.5 }}>
+                  {detailTarget.roles.map(role => (
+                    <Chip key={role} label={ROLE_LABELS[role] ?? role} size="small" sx={{ bgcolor: ROLE_COLORS[role]?.bg ?? '#F1F5F9', color: ROLE_COLORS[role]?.color ?? '#475569', fontWeight: 600 }} />
+                  ))}
+                </Box>
+              </Box>
+              {detailTarget.editionStatus && (
+                <Box>
+                  <Typography variant="caption" color="text.secondary">Estado en edición</Typography>
+                  <Box sx={{ mt: 0.5 }}>
+                    <Chip
+                      label={statusLabel(detailTarget)}
+                      size="small"
+                      sx={{ bgcolor: STATUS_COLORS[detailTarget.editionStatus]?.bg ?? '#F1F5F9', color: STATUS_COLORS[detailTarget.editionStatus]?.color ?? '#475569', fontWeight: 600 }}
+                    />
+                  </Box>
+                </Box>
+              )}
+              <Box><Typography variant="caption" color="text.secondary">Activo</Typography><Typography variant="body1">{detailTarget.active ? 'Sí' : 'No'}</Typography></Box>
+              <Box><Typography variant="caption" color="text.secondary">Creado</Typography><Typography variant="body1">{new Date(detailTarget.createdAt).toLocaleDateString()}</Typography></Box>
+            </Box>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDetailTarget(null)}>Cerrar</Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Edit dialog */}
+      <Dialog open={!!editTarget} onClose={() => setEditTarget(null)} maxWidth="sm" fullWidth>
+        <DialogTitle>Editar usuario</DialogTitle>
+        <DialogContent>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+            <TextField
+              label="Nombre"
+              value={editForm.firstName}
+              onChange={e => setEditForm(f => ({ ...f, firstName: e.target.value }))}
+              fullWidth
+              required
+            />
+            <TextField
+              label="Apellido"
+              value={editForm.lastName}
+              onChange={e => setEditForm(f => ({ ...f, lastName: e.target.value }))}
+              fullWidth
+              required
+            />
+            <TextField
+              label="Email"
+              type="email"
+              value={editForm.email}
+              onChange={e => setEditForm(f => ({ ...f, email: e.target.value }))}
+              fullWidth
+              required
+            />
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setEditTarget(null)}>Cancelar</Button>
+          <Button
+            variant="contained"
+            onClick={handleEditUser}
+            disabled={editSubmitting || !editForm.firstName || !editForm.lastName || !editForm.email}
+          >
+            {editSubmitting ? 'Guardando...' : 'Guardar'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Deactivate dialog */}
+      <Dialog open={!!deactivateTarget} onClose={() => setDeactivateTarget(null)} maxWidth="xs" fullWidth>
+        <DialogTitle>Desactivar usuario</DialogTitle>
+        <DialogContent>
+          <Typography>
+            ¿Desactivar la cuenta de <strong>{deactivateTarget?.fullName ?? 'este usuario'}</strong>?
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            El usuario quedará desactivado y no podrá acceder al sistema.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDeactivateTarget(null)}>Cancelar</Button>
+          <Button variant="contained" color="error" onClick={handleDeactivateUser} disabled={deactivating}>
+            {deactivating ? 'Desactivando...' : 'Desactivar'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }

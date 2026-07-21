@@ -39,14 +39,6 @@ const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({ user }) => {
               {format(new Date(user.createdAt), 'dd/MM/yyyy')}
             </Typography>
           </Box>
-          <Box>
-            <Typography variant="body2" color="text.secondary">
-              ID de Usuario
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ fontFamily: 'monospace' }}>
-              {user.id}
-            </Typography>
-          </Box>
         </Stack>
       </CardContent>
     </Card>

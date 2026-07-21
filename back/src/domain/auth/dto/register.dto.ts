@@ -4,6 +4,7 @@ import {
   IsEnum,
   IsOptional,
   IsString,
+  IsUUID,
   MinLength,
 } from 'class-validator';
 import { UserRole } from '../../../database/enums';
@@ -37,6 +38,10 @@ export class RegisterDto {
     example: 'https://example.com/avatar.png',
     required: false,
   })
+  @IsOptional()
+  @IsUUID()
+  organizationId?: string;
+
   @IsOptional()
   @IsString()
   avatarUrl?: string;

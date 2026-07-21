@@ -1,14 +1,20 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   Box,
   Button,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
   TextField,
   Typography,
 } from '@mui/material';
 import AuthLayout from '../components/layout/AuthLayout';
 import { useAuth } from '../hooks/useAuth';
 import { getApiError } from '../api/auth.service';
+import { getOrganizations } from '../api/organizations.service';
+import type { Organization } from '../types/organization';
 
 export default function Register() {
   const { register } = useAuth();
@@ -18,8 +24,18 @@ export default function Register() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [organizationId, setOrganizationId] = useState('');
+  const [orgs, setOrgs] = useState<Organization[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    getOrganizations()
+      .then(data => setOrgs(data.filter(o => o.type === 'NGO')))
+      .catch(() => {});
+  }, []);
+
+  const ngoOrgs = orgs;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,9 +46,14 @@ export default function Register() {
       return;
     }
 
+    if (!organizationId) {
+      setError('Debe seleccionar una ONG');
+      return;
+    }
+
     setLoading(true);
     try {
-      await register({ firstName, lastName, email, password });
+      await register({ firstName, lastName, email, password, organizationId });
       navigate('/');
     } catch (err) {
       setError(getApiError(err));
@@ -85,8 +106,21 @@ export default function Register() {
           required
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
-          sx={{ mb: 3 }}
+          sx={{ mb: 2 }}
         />
+
+        <FormControl fullWidth required sx={{ mb: 3 }}>
+          <InputLabel>ONG</InputLabel>
+          <Select
+            value={organizationId}
+            label="ONG"
+            onChange={(e) => setOrganizationId(e.target.value)}
+          >
+            {ngoOrgs.map(o => (
+              <MenuItem key={o.id} value={o.id}>{o.name}</MenuItem>
+            ))}
+          </Select>
+        </FormControl>
 
         {error && (
           <Typography color="error" variant="body2" sx={{ mb: 2 }}>
@@ -98,7 +132,7 @@ export default function Register() {
           type="submit"
           variant="contained"
           fullWidth
-          disabled={loading}
+          disabled={loading || !organizationId}
           sx={{
             py: 1.5,
             bgcolor: '#6366F1',

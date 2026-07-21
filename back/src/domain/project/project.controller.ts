@@ -69,7 +69,7 @@ export class ProjectController {
 
   @Post(':id/assign')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ADMIN, UserRole.MENTOR)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Asignar proyecto a un equipo' })
   @ApiParam({ name: 'id', type: String, description: 'Project ID' })
