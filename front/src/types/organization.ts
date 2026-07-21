@@ -44,6 +44,12 @@ export const ORG_TYPE_LABELS: Record<OrganizationType, string> = {
   EDUCATIONAL_INSTITUTION: 'Inst. Educativa',
 };
 
+export interface AssociateUserOrgDto {
+  userId: string;
+  organizationId: string;
+  role: string;
+}
+
 export const ORG_TYPE_COLORS: Record<OrganizationType, 'success' | 'info' | 'warning'> = {
   NGO: 'success',
   COMPANY: 'info',

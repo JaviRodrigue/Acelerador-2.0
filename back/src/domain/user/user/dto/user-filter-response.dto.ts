@@ -10,6 +10,8 @@ export class UserFilterResponseDto {
   active: boolean;
   roles: string[];
   createdAt: Date;
+  editionStatus?: string;
+  editionRole?: string;
 
   static from(user: User): UserFilterResponseDto {
     const dto = new UserFilterResponseDto();

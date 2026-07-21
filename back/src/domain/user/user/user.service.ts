@@ -153,6 +153,36 @@ export class UserService {
     const [users, total] = await qb.getManyAndCount();
 
     const data = users.map((u) => UserFilterResponseDto.from(u));
+
+    if (editionId && users.length > 0) {
+      const userIds = users.map((u) => u.id);
+
+      const partRows: { user_id: string; status: string }[] =
+        await this.userRepository.query(
+          `SELECT user_id, status FROM edition_participants WHERE edition_id = $1 AND user_id = ANY($2)`,
+          [editionId, userIds],
+        );
+
+      const mentorRows: { user_id: string; status: string }[] =
+        await this.userRepository.query(
+          `SELECT user_id, status FROM edition_mentors WHERE edition_id = $1 AND user_id = ANY($2)`,
+          [editionId, userIds],
+        );
+
+      const partMap = new Map(partRows.map((r) => [r.user_id, r.status]));
+      const mentorMap = new Map(mentorRows.map((r) => [r.user_id, r.status]));
+
+      for (const dto of data) {
+        if (partMap.has(dto.id)) {
+          dto.editionStatus = partMap.get(dto.id);
+          dto.editionRole = 'PARTICIPANT';
+        } else if (mentorMap.has(dto.id)) {
+          dto.editionStatus = mentorMap.get(dto.id);
+          dto.editionRole = 'MENTOR';
+        }
+      }
+    }
+
     return PaginatedUsersResponseDto.from(data, total, page, limit);
   }
   async remove(id: string): Promise<void> {

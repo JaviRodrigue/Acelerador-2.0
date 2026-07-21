@@ -21,8 +21,8 @@ import EquiposPage from './pages/EquiposPage.tsx';
 import TeamDetailPage from './pages/TeamDetailPage.tsx';
 import SeguimientoPage from './pages/SeguimientoPage.tsx';
 import PerfilPage from './pages/PerfilPage.tsx';
-import MentoresPage from './pages/MentoresPage.tsx';
 import UsersPage from './pages/UsersPage.tsx';
+import ParticipantValidationPage from './pages/ParticipantValidationPage.tsx';
 
 const drawerWidth = 240;
 
@@ -42,10 +42,10 @@ const DashboardLayout = () => (
 );
 
 const ROUTE_ROLES: Record<string, string[]> = {
-  '/participantes': ['ADMIN', 'MENTOR'],
+  '/participantes': ['MENTOR'],
   '/ediciones': ['ADMIN'],
   '/ongs': ['ADMIN', 'NGO_MANAGER'],
-  '/mentores': ['ADMIN'],
+  '/validar-participantes': ['NGO_MANAGER'],
   '/usuarios': ['ADMIN'],
 };
 
@@ -89,9 +89,9 @@ function App() {
         <Route path="/ediciones" element={<EdicionesPage />} />
         <Route path="/ediciones/:id" element={<EditionManagePage />} />
         <Route path="/ongs" element={<ONGsPage />} />
+        <Route path="/validar-participantes" element={<ParticipantValidationPage />} />
         <Route path="/equipos" element={<EquiposPage />} />
         <Route path="/equipos/:id" element={<TeamDetailPage />} />
-        <Route path="/mentores" element={<MentoresPage />} />
         <Route path="/usuarios" element={<UsersPage />} />
         <Route path="/seguimiento" element={<SeguimientoPage />} />
         <Route path="/perfil" element={<PerfilPage />} />

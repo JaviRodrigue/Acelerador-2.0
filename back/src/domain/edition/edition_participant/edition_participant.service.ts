@@ -139,13 +139,14 @@ export class EditionParticipantService {
   ): Promise<ActiveParticipantResponseDto[]> {
     const qb = this.participantRepository
       .createQueryBuilder('ep')
-      .innerJoin('ep.edition', 'edition')
+      .innerJoinAndSelect('ep.edition', 'edition')
       .leftJoinAndSelect('ep.user', 'user')
       .leftJoinAndSelect('ep.organization', 'organization')
       .leftJoinAndSelect('ep.teamAssignments', 'teamAssignments')
       .leftJoinAndSelect('teamAssignments.team', 'team')
       .where('edition.status IN (:...statuses)', {
         statuses: [
+          EditionStatus.PLANNED,
           EditionStatus.OPEN,
           EditionStatus.ACTIVE,
           EditionStatus.CLOSING,
