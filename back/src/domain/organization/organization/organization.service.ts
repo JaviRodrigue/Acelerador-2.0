@@ -7,11 +7,16 @@ import { UpdateOrganizationDto } from './dto/update-organization.dto';
 import { Organization } from './entities/organization.entity';
 import { User } from '../../../domain/user/user/entities/user.entity';
 import { OrganizationMember } from '../organization_member/entities/organization_member.entity';
-import { EditionStatus, OrganizationMemberRole } from '../../../database/enums';
+import {
+  EditionStatus,
+  OrganizationMemberRole,
+  OrganizationStatus,
+} from '../../../database/enums';
 import { EditionParticipant } from '../../edition/edition_participant/entities/edition_participant.entity';
 import { EditionMentor } from '../../edition/edition_mentor/entities/edition_mentor.entity';
 import { Edition } from '../../edition/edition/entities/edition.entity';
 import { ActiveOrganizationResponseDto } from './dto/active-organizations-response.dto';
+import { UpdateOrganizationStatusDto } from './dto/update-organization-status.dto';
 
 @Injectable()
 export class OrganizationService {
@@ -167,5 +172,20 @@ export class OrganizationService {
         mentorMap.get(org.id) ?? 0,
       ),
     );
+  }
+
+  async updateStatus(
+    id: string,
+    dto: UpdateOrganizationStatusDto,
+  ): Promise<{ id: string; name: string; active: boolean }> {
+    const org = await this.organizationRepository.findOne({ where: { id } });
+    if (!org) {
+      throw new NotFoundException('Organización no encontrada');
+    }
+
+    const isActive = dto.status === OrganizationStatus.ACTIVE;
+
+    await this.organizationRepository.update(id, { active: isActive });
+    return { id: org.id, name: org.name, active: isActive };
   }
 }
