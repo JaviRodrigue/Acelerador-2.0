@@ -24,6 +24,7 @@ import type { UserProfile } from '../types/user';
 import { getOrganizations } from '../api/organizations.service';
 import type { Organization } from '../types/organization';
 import { getApiError } from '../api/auth.service';
+import { useAuth } from '../hooks/useAuth';
 
 const EDITION_STATUS_CFG: Record<EditionStatus, { label: string; bg: string; color: string }> = {
   PLANNED:  { label: 'Planificación', bg: '#FEF3C7', color: '#D97706' },
@@ -79,6 +80,8 @@ function formatDate(iso: string) {
 export default function EditionManagePage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const isMentor = user?.roles?.includes('MENTOR');
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -103,7 +106,7 @@ export default function EditionManagePage() {
         getEdition(id),
         getTeams(id),
         getProjects(id),
-        getParticipants(id),
+        getParticipants(id, isMentor ? user?.organizationId ?? undefined : undefined),
         getMentors(id),
         getMilestones(id),
         getUsers().catch(() => [] as UserProfile[]),
@@ -122,7 +125,7 @@ export default function EditionManagePage() {
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [id, isMentor, user?.organizationId]);
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 

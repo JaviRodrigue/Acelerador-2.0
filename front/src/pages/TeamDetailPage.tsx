@@ -73,7 +73,7 @@ export default function TeamDetailPage() {
         const editionId = data.editionId;
         if (editionId) {
           const [parts, ments, projs] = await Promise.all([
-            getParticipants(editionId).catch(() => []),
+            getParticipants(editionId, isMentor ? user?.organizationId ?? undefined : undefined).catch(() => []),
             getMentors(editionId).catch(() => []),
             getProjects(editionId).catch(() => []),
           ]);

@@ -6,6 +6,7 @@ export interface User {
   avatarUrl?: string;
   active: boolean;
   roles: string[];
+  organizationId?: string | null;
   createdAt: string;
 }
 
