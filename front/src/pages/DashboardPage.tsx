@@ -1,4 +1,4 @@
-import { useState, useEffect} from 'react';
+import { useState, useEffect, useRef} from 'react';
 import {
   Box, Typography, Paper, CircularProgress, Select, MenuItem, FormControl, InputLabel,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip,
@@ -58,6 +58,7 @@ export default function DashboardPage() {
   const [teamProgress, setTeamProgress] = useState<TeamProgress[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const initialLoadDone = useRef(false);
 
   useEffect(() => {
     setLoading(true);
@@ -80,11 +81,15 @@ export default function DashboardPage() {
         setTeamProgress(teams);
       })
       .catch((e) => setError(getApiError(e)))
-      .finally(() => setLoading(false));
+      .finally(() => {
+        setLoading(false);
+        initialLoadDone.current = true;
+      });
   }, []);
 
   useEffect(() => {
-    if (!selectedEditionId) return;
+    // Solo ejecutar si ya pasó la carga inicial (evita fetching duplicado)
+    if (!initialLoadDone.current || !selectedEditionId) return;
     setError('');
     Promise.all([
       getEdition(selectedEditionId),

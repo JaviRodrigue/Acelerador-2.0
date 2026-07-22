@@ -9,7 +9,7 @@ import { Add, ChevronLeft, ChevronRight, Visibility, Edit, Delete } from '@mui/i
 import type { UserFilterResponse, UserRole } from '../types/user';
 import type { Edition, EditionInfo } from '../types/edition';
 import type { Organization } from '../types/organization';
-import { getAdminUsers, createUser, updateUser } from '../api/users.service';
+import { getFilteredUsers, createUser, updateUser } from '../api/users.service';
 import { getEditions, getCurrentEdition } from '../api/editions.service';
 import { getOrganizations, associateUserOrganization } from '../api/organizations.service';
 import { createParticipant } from '../api/participants.service';
@@ -135,7 +135,7 @@ export default function UsersPage() {
     setLoading(true);
     setError('');
     try {
-      const result = await getAdminUsers({
+      const result = await getFilteredUsers({
         search: search || undefined,
         role: (filterRole || undefined) as UserRole | undefined,
         editionId: editionIdOverride !== undefined ? editionIdOverride : (filterEditionId || undefined),
