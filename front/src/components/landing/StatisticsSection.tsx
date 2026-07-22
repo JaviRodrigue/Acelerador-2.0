@@ -16,7 +16,7 @@ const StatisticsSection: React.FC = () => {
       </Typography>
       {statistics ? (
         <Grid container spacing={4} justifyContent="center">
-          <Grid item xs={12} sm={6} md={3}>
+          <Grid xs={12} sm={6} md={3}>
             <Paper elevation={3} sx={{ p: 3, textAlign: 'center', display: 'flex', flexDirection: 'column', height: '100%' }}>
               <Typography variant="h3" component="p" sx={{ fontWeight: 'bold', flexGrow: 1 }}>
                 {statistics.editions}
@@ -24,7 +24,7 @@ const StatisticsSection: React.FC = () => {
               <Typography variant="subtitle1">Ediciones</Typography>
             </Paper>
           </Grid>
-          <Grid item xs={12} sm={6} md={3}>
+          <Grid xs={12} sm={6} md={3}>
             <Paper elevation={3} sx={{ p: 3, textAlign: 'center', display: 'flex', flexDirection: 'column', height: '100%' }}>
               <Typography variant="h3" component="p" sx={{ fontWeight: 'bold', flexGrow: 1 }}>
                 {statistics.organizations}
@@ -32,7 +32,7 @@ const StatisticsSection: React.FC = () => {
               <Typography variant="subtitle1">Organizaciones</Typography>
             </Paper>
           </Grid>
-          <Grid item xs={12} sm={6} md={3}>
+          <Grid xs={12} sm={6} md={3}>
             <Paper elevation={3} sx={{ p: 3, textAlign: 'center', display: 'flex', flexDirection: 'column', height: '100%' }}>
               <Typography variant="h3" component="p" sx={{ fontWeight: 'bold', flexGrow: 1 }}>
                 {statistics.teams}
@@ -40,7 +40,7 @@ const StatisticsSection: React.FC = () => {
               <Typography variant="subtitle1">Equipos</Typography>
             </Paper>
           </Grid>
-          <Grid item xs={12} sm={6} md={3}>
+          <Grid xs={12} sm={6} md={3}>
             <Paper elevation={3} sx={{ p: 3, textAlign: 'center', display: 'flex', flexDirection: 'column', height: '100%' }}>
               <Typography variant="h3" component="p" sx={{ fontWeight: 'bold', flexGrow: 1 }}>
                 {statistics.participants}

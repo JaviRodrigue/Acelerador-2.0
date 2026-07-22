@@ -14,12 +14,27 @@ export interface EditionParticipant {
 export interface CreateParticipantDto {
   editionId: string;
   userId: string;
-  organizationId?: string;
+  organizationId: string;
 }
 
 export interface UpdateParticipantDto {
   status?: ParticipantStatus;
   organizationId?: string;
+}
+
+export interface ActiveParticipantResponse {
+  participationId: string;
+  userId: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  avatarUrl: string | null;
+  status: ParticipantStatus;
+  statusLabel: string;
+  organizationId: string | null;
+  organizationName: string | null;
+  teamName: string | null;
+  editionName?: string;
 }
 
 export const PARTICIPANT_STATUS_LABELS: Record<ParticipantStatus, string> = {
@@ -30,4 +45,14 @@ export const PARTICIPANT_STATUS_LABELS: Record<ParticipantStatus, string> = {
   ASSIGNED: 'Asignado',
   ACTIVE: 'Activo',
   FINISHED: 'Finalizado',
+};
+
+export const PARTICIPANT_STATUS_COLORS: Record<ParticipantStatus, { bg: string; color: string }> = {
+  REGISTERED:         { bg: '#DBEAFE', color: '#1D4ED8' },
+  PENDING_VALIDATION: { bg: '#FEF3C7', color: '#D97706' },
+  APPROVED:           { bg: '#DCFCE7', color: '#16A34A' },
+  REJECTED:           { bg: '#FEE2E2', color: '#DC2626' },
+  ASSIGNED:           { bg: '#EDE9FE', color: '#6D28D9' },
+  ACTIVE:             { bg: '#DCFCE7', color: '#16A34A' },
+  FINISHED:           { bg: '#F1F5F9', color: '#475569' },
 };

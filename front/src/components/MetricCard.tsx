@@ -12,8 +12,8 @@ export default function MetricCard({ label, value, footer, footerColor }: Metric
     <Paper
       variant="outlined"
       sx={{
-        flex: '1 1 160px',
-        minWidth: 140,
+        flex: '1 1 150px',
+        minWidth: 120,
         p: 2.5,
         borderRadius: 2,
         borderColor: '#e0e0e0',

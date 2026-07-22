@@ -32,6 +32,8 @@ CREATE TABLE users (
   password varchar NOT NULL,
   phone varchar,
   avatar_url varchar,
+  refresh_token varchar,
+  refresh_token_expires_at timestamptz,
   active boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now()
 );

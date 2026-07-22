@@ -19,6 +19,7 @@ export interface RegisterDto {
   lastName: string;
   email: string;
   password: string;
+  organizationId: string;
 }
 
 export interface AuthResponse {

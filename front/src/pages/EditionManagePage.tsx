@@ -11,6 +11,7 @@ import type { EditionDetail, EditionStatus, MilestoneSummary, UpdateEditionDto }
 import type { Team, TeamStatus, CreateTeamDto, UpdateTeamDto as UpdateTeamDtoType } from '../types/team';
 import type { Project, ProjectStatus, CreateProjectDto, UpdateProjectDto as UpdateProjectDtoType } from '../types/project';
 import type { EditionParticipant, ParticipantStatus, CreateParticipantDto } from '../types/participant';
+import { PARTICIPANT_STATUS_LABELS } from '../types/participant';
 import type { EditionMentor, MentorStatus } from '../types/mentor';
 import { getEdition, updateEdition } from '../api/editions.service';
 import { getTeams, getTeam, createTeam, updateTeam, deleteTeam, assignParticipant, removeParticipant, assignMentor, removeMentor } from '../api/teams.service';
@@ -286,7 +287,7 @@ export default function EditionManagePage() {
 
   const unassignedParticipants = useMemo(() => {
     const assignedIds = new Set(teamDetail?.participants?.map((p: any) => p.participant.id) ?? []);
-    return participants.filter(p => !assignedIds.has(p.id));
+    return participants.filter(p => !assignedIds.has(p.id) && p.status === 'APPROVED');
   }, [teamDetail, participants]);
 
   const unassignedMentors = useMemo(() => {
@@ -377,7 +378,7 @@ export default function EditionManagePage() {
     if (!id || !partUserId) return;
     setPartSubmitting(true);
     try {
-      const dto: CreateParticipantDto = { editionId: id, userId: partUserId };
+      const dto: CreateParticipantDto = { editionId: id, userId: partUserId, organizationId: '' };
       if (partOrgId) dto.organizationId = partOrgId;
       await createParticipant(dto);
       setPartDialogOpen(false);
@@ -546,8 +547,8 @@ export default function EditionManagePage() {
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, maxWidth: 600 }}>
             <TextField label="Nombre" fullWidth value={editForm.name} onChange={e => setEditForm(f => ({ ...f, name: e.target.value }))} />
             <TextField label="Descripción" fullWidth multiline rows={3} value={editForm.description} onChange={e => setEditForm(f => ({ ...f, description: e.target.value }))} />
-            <TextField label="Fecha inicio" type="date" fullWidth InputLabelProps={{ shrink: true }} value={editForm.startDate} onChange={e => setEditForm(f => ({ ...f, startDate: e.target.value }))} />
-            <TextField label="Fecha fin" type="date" fullWidth InputLabelProps={{ shrink: true }} value={editForm.endDate} onChange={e => setEditForm(f => ({ ...f, endDate: e.target.value }))} />
+            <TextField label="Fecha inicio" type="date" fullWidth value={editForm.startDate} onChange={e => setEditForm(f => ({ ...f, startDate: e.target.value }))} />
+            <TextField label="Fecha fin" type="date" fullWidth value={editForm.endDate} onChange={e => setEditForm(f => ({ ...f, endDate: e.target.value }))} />
             <FormControl fullWidth>
               <InputLabel>Estado</InputLabel>
               <Select value={editStatus} label="Estado" onChange={e => setEditStatus(e.target.value as EditionStatus)}>
@@ -926,7 +927,7 @@ export default function EditionManagePage() {
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, pt: 1 }}>
               {unassignedParticipants.map(p => (
                 <Button key={p.id} variant="outlined" sx={{ justifyContent: 'flex-start', textTransform: 'none' }} onClick={() => handleAddParticipantToTeam(p.id)}>
-                  {p.user ? `${p.user.firstName} ${p.user.lastName} (${p.user.email})` : p.id}
+                  {p.user ? `${p.user.firstName} ${p.user.lastName} (${p.user.email}) — ${PARTICIPANT_STATUS_LABELS[p.status]}` : p.id}
                 </Button>
               ))}
             </Box>
@@ -1120,7 +1121,7 @@ export default function EditionManagePage() {
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
             <TextField label="Nombre" fullWidth value={milForm.name} onChange={e => setMilForm(f => ({ ...f, name: e.target.value }))} />
             <TextField label="Descripción" fullWidth multiline rows={2} value={milForm.description} onChange={e => setMilForm(f => ({ ...f, description: e.target.value }))} />
-            <TextField label="Fecha" type="date" fullWidth InputLabelProps={{ shrink: true }} value={milForm.date} onChange={e => setMilForm(f => ({ ...f, date: e.target.value }))} />
+            <TextField label="Fecha" type="date" fullWidth value={milForm.date} onChange={e => setMilForm(f => ({ ...f, date: e.target.value }))} />
             <FormControl fullWidth>
               <InputLabel>Tipo</InputLabel>
               <Select value={milForm.type} label="Tipo" onChange={e => setMilForm(f => ({ ...f, type: e.target.value }))}>

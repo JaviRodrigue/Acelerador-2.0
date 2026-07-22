@@ -80,6 +80,31 @@ export interface RemoveMentorDto {
   mentorId: string;
 }
 
+export interface TeamMessageAuthor {
+  userId: string;
+  firstName: string;
+  lastName: string;
+  avatarUrl: string | null;
+  role: string;
+}
+
+export interface TeamMessage {
+  id: string;
+  teamId: string;
+  content: string;
+  createdAt: string;
+  author: TeamMessageAuthor;
+}
+
+export const ROLE_LABELS: Record<string, string> = {
+  ADMIN: 'Admin',
+  PARTICIPANT: 'Participante',
+  MENTOR: 'Mentor',
+  JUDGE: 'Juez',
+  NGO_MANAGER: 'ONG',
+  COMPANY_MANAGER: 'Empresa',
+};
+
 export const TEAM_STATUS_LABELS: Record<TeamStatus, string> = {
   FORMING: 'Formándose',
   ACTIVE: 'Activo',

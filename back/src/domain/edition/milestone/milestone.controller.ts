@@ -14,6 +14,9 @@ import {
   ApiBearerAuth,
   ApiOperation,
   ApiParam,
+  ApiQuery,
+  ApiResponse,
+  ApiBody,
 } from '@nestjs/swagger';
 import { UserRole } from '../../../database/enums';
 import { Roles } from '../../auth/decorators/roles.decorator';
@@ -35,16 +38,30 @@ export class MilestoneController {
   @Post()
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'Create a new milestone' })
+  @ApiBody({ type: CreateMilestoneDto })
+  @ApiResponse({ status: 201, description: 'Milestone created successfully' })
+  @ApiResponse({ status: 400, description: 'Bad Request' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   create(@Body() createDto: CreateMilestoneDto) {
     return this.milestoneService.create(createDto);
   }
 
   @Get()
+  @ApiOperation({ summary: 'Find all milestones' })
+  @ApiQuery({ name: 'editionId', required: false, type: String })
+  @ApiResponse({ status: 200, description: 'Milestones returned successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   findAll(@Query('editionId') editionId?: string) {
     return this.milestoneService.findAll(editionId);
   }
 
   @Get(':id')
+  @ApiOperation({ summary: 'Find a milestone by ID' })
+  @ApiParam({ name: 'id', type: String, description: 'Milestone ID' })
+  @ApiResponse({ status: 200, description: 'Milestone returned successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 404, description: 'Milestone not found' })
   findOne(@Param('id') id: string) {
     return this.milestoneService.findOne(id);
   }
@@ -64,6 +81,12 @@ export class MilestoneController {
   @Patch(':id')
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'Update a milestone' })
+  @ApiParam({ name: 'id', type: String, description: 'Milestone ID' })
+  @ApiBody({ type: UpdateMilestoneDto })
+  @ApiResponse({ status: 200, description: 'Milestone updated successfully' })
+  @ApiResponse({ status: 400, description: 'Bad Request' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   update(@Param('id') id: string, @Body() updateDto: UpdateMilestoneDto) {
     return this.milestoneService.update(id, updateDto);
   }
@@ -71,6 +94,10 @@ export class MilestoneController {
   @Delete(':id')
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'Delete a milestone' })
+  @ApiParam({ name: 'id', type: String, description: 'Milestone ID' })
+  @ApiResponse({ status: 200, description: 'Milestone deleted successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   remove(@Param('id') id: string) {
     return this.milestoneService.remove(id);
   }

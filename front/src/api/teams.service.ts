@@ -1,5 +1,5 @@
 import api from './auth.service';
-import { Team, TeamDetail, TeamMine, CreateTeamDto, UpdateTeamDto, AssignParticipantDto, RemoveParticipantDto, AssignMentorDto, RemoveMentorDto } from '../types/team';
+import { Team, TeamDetail, TeamMine, TeamMessage, CreateTeamDto, UpdateTeamDto, AssignParticipantDto, RemoveParticipantDto, AssignMentorDto, RemoveMentorDto } from '../types/team';
 
 export async function getTeams(editionId?: string): Promise<Team[]> {
   const params = editionId ? { editionId } : {};
@@ -48,5 +48,15 @@ export async function assignMentor(dto: AssignMentorDto): Promise<{ message: str
 
 export async function removeMentor(dto: RemoveMentorDto): Promise<{ message: string }> {
   const { data } = await api.post<{ message: string }>('/team/remove-mentor', dto);
+  return data;
+}
+
+export async function getTeamMessages(teamId: string): Promise<TeamMessage[]> {
+  const { data } = await api.get<TeamMessage[]>(`/team/${teamId}/messages`);
+  return data;
+}
+
+export async function postTeamMessage(teamId: string, content: string): Promise<TeamMessage> {
+  const { data } = await api.post<TeamMessage>(`/team/${teamId}/messages`, { content });
   return data;
 }

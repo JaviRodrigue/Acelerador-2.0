@@ -25,6 +25,10 @@ export class FilterUsersQueryDto {
   active?: boolean;
 
   @IsOptional()
+  @IsString()
+  editionId?: string;
+
+  @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)

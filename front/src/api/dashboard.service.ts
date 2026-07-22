@@ -1,5 +1,5 @@
 import api from './auth.service';
-import { getEdition } from './editions.service';
+import { getEdition, getCurrentEdition } from './editions.service';
 import type { Edition, EditionDetail } from '../types/edition';
 
 export interface DashboardData {
@@ -62,10 +62,12 @@ export async function getDashboardData(): Promise<DashboardData> {
   let currentEdition: Edition | null = null;
   let currentEditionDetail: EditionDetail | null = null;
 
-  const activeEdition = editionsList.find((e) => e.status === 'ACTIVE');
-  if (activeEdition) {
+  try {
+    const activeEdition = await getCurrentEdition();
     currentEdition = activeEdition;
     currentEditionDetail = await getEdition(activeEdition.id);
+  } catch {
+    // No hay edición activa — queda null
   }
 
   return {

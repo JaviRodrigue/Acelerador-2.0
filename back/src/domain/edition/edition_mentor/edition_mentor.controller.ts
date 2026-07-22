@@ -18,9 +18,18 @@ import { CreateEditionMentorDto } from './dto/create-edition_mentor.dto';
 import { UpdateEditionMentorDto } from './dto/update-edition_mentor.dto';
 import { UpdateMentorStatusDto } from './dto/update-mentor-status.dto';
 import { EditionMentorService } from './edition_mentor.service';
-import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { ActiveMentorResponseDto } from './dto/active-mentors-response.dto';
 
+@ApiTags('Edition Mentor')
 @Controller('edition-mentor')
 @UseGuards(JwtAuthGuard)
 export class EditionMentorController {
@@ -29,11 +38,28 @@ export class EditionMentorController {
   @Post()
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Create a new edition mentor' })
+  @ApiBody({ type: CreateEditionMentorDto })
+  @ApiResponse({
+    status: 201,
+    description: 'Edition mentor created successfully',
+  })
+  @ApiResponse({ status: 400, description: 'Bad Request' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   create(@Body() createDto: CreateEditionMentorDto) {
     return this.editionMentorService.create(createDto);
   }
 
   @Get()
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Find all edition mentors' })
+  @ApiQuery({ name: 'editionId', required: false, type: String })
+  @ApiResponse({
+    status: 200,
+    description: 'Edition mentors returned successfully',
+  })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   findAll(@Query('editionId') editionId?: string) {
     return this.editionMentorService.findAll(editionId);
   }
@@ -48,6 +74,15 @@ export class EditionMentorController {
   }
 
   @Get(':id')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Find an edition mentor by ID' })
+  @ApiParam({ name: 'id', type: String, description: 'Edition mentor ID' })
+  @ApiResponse({
+    status: 200,
+    description: 'Edition mentor returned successfully',
+  })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 404, description: 'Edition mentor not found' })
   findOne(@Param('id') id: string) {
     return this.editionMentorService.findOne(id);
   }
@@ -72,6 +107,16 @@ export class EditionMentorController {
   @Patch(':id')
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Update an edition mentor' })
+  @ApiParam({ name: 'id', type: String, description: 'Edition mentor ID' })
+  @ApiBody({ type: UpdateEditionMentorDto })
+  @ApiResponse({
+    status: 200,
+    description: 'Edition mentor updated successfully',
+  })
+  @ApiResponse({ status: 400, description: 'Bad Request' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   update(@Param('id') id: string, @Body() updateDto: UpdateEditionMentorDto) {
     return this.editionMentorService.update(id, updateDto);
   }
@@ -79,6 +124,14 @@ export class EditionMentorController {
   @Delete(':id')
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Delete an edition mentor' })
+  @ApiParam({ name: 'id', type: String, description: 'Edition mentor ID' })
+  @ApiResponse({
+    status: 200,
+    description: 'Edition mentor deleted successfully',
+  })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   remove(@Param('id') id: string) {
     return this.editionMentorService.remove(id);
   }

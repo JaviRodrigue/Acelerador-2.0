@@ -36,7 +36,7 @@ const RolesSection: React.FC = () => {
       <SectionTitle title="Roles dentro del sistema" />
       <Grid container spacing={4}>
         {roles.map((role, index) => (
-          <Grid item xs={12} sm={6} md={3} key={index}>
+          <Grid xs={12} sm={6} md={3} key={index}>
             <RoleCard
               icon={role.icon}
               title={role.title}
