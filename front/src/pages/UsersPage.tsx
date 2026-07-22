@@ -6,7 +6,7 @@ import {
   Dialog, DialogTitle, DialogContent, DialogActions,
 } from '@mui/material';
 import { Add, ChevronLeft, ChevronRight, Visibility, Edit, Delete } from '@mui/icons-material';
-import type { UserFilterResponse, UserRole, UserProfile } from '../types/user';
+import type { UserFilterResponse, UserRole } from '../types/user';
 import type { Edition, EditionInfo } from '../types/edition';
 import type { Organization } from '../types/organization';
 import { getAdminUsers, createUser, updateUser } from '../api/users.service';
@@ -80,7 +80,7 @@ const EMPTY_CREATE_FORM = {
 };
 
 export default function UsersPage() {
-  const [users, setUsers] = useState<UserProfile[]>([]);
+  const [users, setUsers] = useState<UserFilterResponse[]>([]);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [page, setPage] = useState(1);
@@ -382,8 +382,7 @@ export default function UsersPage() {
                         {u.roles.length === 0 ? (
                           <Typography variant="caption" color="text.secondary">—</Typography>
                         ) : (
-                          u.roles.map((roleObj: { role: { name: string } }) => {
-                            const roleName = roleObj.role.name;
+                          u.roles.map((roleName: string) => {
                             const cfg = ROLE_COLORS[roleName] ?? { bg: '#F1F5F9', color: '#475569' };
                             return (
                               <Chip

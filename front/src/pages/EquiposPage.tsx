@@ -3,8 +3,7 @@ import {
   Box, Typography, Grid, CircularProgress, Alert, Button,
   FormControl, InputLabel, Select, MenuItem,
   Dialog, DialogTitle, DialogContent, DialogActions,
-  TextField, Chip, Table, TableBody, TableCell, TableContainer,
-  TableHead, TableRow, Paper, Stack,
+  TextField,
 } from '@mui/material';
 import { Add } from '@mui/icons-material';
 import { useAuth } from '../hooks/useAuth';
@@ -207,13 +206,14 @@ const EquiposPage: React.FC = () => {
       ) : (
         <Grid container spacing={3}>
           {teams.map(team => (
-<Grid item xs={12} sm={6} md={4} key={team.id}>
-  <TeamCard
-    team={team}
-    onEdit={isAdmin ? () => openEditTeam(team) : undefined}
-    onDelete={isAdmin ? () => setDeleteTeamTarget(team) : undefined}
-  />
-</Grid>
+            <Grid item xs={12} sm={6} md={4} key={team.id}>
+              <TeamCard
+                team={team}
+                onEdit={isAdmin ? () => openEditTeam(team) : undefined}
+                onDelete={isAdmin ? () => setDeleteTeamTarget(team) : undefined}
+              />
+            </Grid>
+          ))}
         </Grid>
       )}
 
@@ -244,7 +244,7 @@ const EquiposPage: React.FC = () => {
                   label="Estado"
                   onChange={e => setTeamStatus(e.target.value as TeamStatus)}
                 >
-                  {Object.entries(TEAM_STATUS_CFG).map(([key, cfg]) => (
+                  {Object.entries(TEAM_STATUS_CFG).map(([key]) => (
                     <MenuItem key={key} value={key}>{TEAM_STATUS_LABELS[key as TeamStatus]}</MenuItem>
                   ))}
                 </Select>

@@ -7,6 +7,7 @@ import type { TeamMine, TeamStatus } from '../../types/team';
 import type { ProjectStatus } from '../../types/project';
 import { TEAM_STATUS_LABELS } from '../../types/team';
 import { PROJECT_STATUS_LABELS } from '../../types/project';
+import TeamForum from './TeamForum';
 
 interface TeamDetailViewProps {
   team: TeamMine;
@@ -137,6 +138,15 @@ const TeamDetailView: React.FC<TeamDetailViewProps> = ({ team, currentUserId, is
               </Box>
             ))}
           </Stack>
+        </Box>
+
+        <Divider />
+
+        <Box>
+          <Typography variant="subtitle2" sx={{ color: 'text.secondary', mb: 1.5, textTransform: 'uppercase', fontWeight: 600, letterSpacing: 0.5 }}>
+            Foro del Equipo
+          </Typography>
+          <TeamForum teamId={team.id} />
         </Box>
       </Stack>
     </Paper>

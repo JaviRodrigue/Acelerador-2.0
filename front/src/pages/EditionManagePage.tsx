@@ -378,7 +378,7 @@ export default function EditionManagePage() {
     if (!id || !partUserId) return;
     setPartSubmitting(true);
     try {
-      const dto: CreateParticipantDto = { editionId: id, userId: partUserId };
+      const dto: CreateParticipantDto = { editionId: id, userId: partUserId, organizationId: '' };
       if (partOrgId) dto.organizationId = partOrgId;
       await createParticipant(dto);
       setPartDialogOpen(false);
