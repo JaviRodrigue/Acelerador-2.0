@@ -8,7 +8,7 @@ import {
   ForbiddenException,
   Req,
 } from '@nestjs/common';
-import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+import { ApiTags, ApiBearerAuth, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
@@ -19,6 +19,10 @@ import { MentorAlertResponseDto } from './dto/mentor-alerts-response.dto';
 import { UserParticipationResponseDto } from './dto/user-participation-response.dto';
 import { EnrollMentorDto } from './dto/enroll-mentor.dto';
 import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
+import {
+  OngReportResponseDto,
+  CompanyReportResponseDto,
+} from './dto/organization-report-response.dto';
 
 @ApiTags('admin')
 @ApiBearerAuth()
@@ -75,5 +79,29 @@ export class AdminController {
     }
 
     return this.adminService.enrollMentor(dto);
+  }
+
+  @Get('ong-report')
+  @ApiOperation({
+    summary:
+      'Reporte de ONGs participantes con cantidad de alumnos por estado',
+  })
+  @ApiQuery({ name: 'editionId', required: true, type: String })
+  async getOngReport(
+    @Query('editionId') editionId: string,
+  ): Promise<OngReportResponseDto[]> {
+    return this.adminService.getOngReport(editionId);
+  }
+
+  @Get('company-report')
+  @ApiOperation({
+    summary:
+      'Reporte de empresas participantes con cantidad de mentores por estado',
+  })
+  @ApiQuery({ name: 'editionId', required: true, type: String })
+  async getCompanyReport(
+    @Query('editionId') editionId: string,
+  ): Promise<CompanyReportResponseDto[]> {
+    return this.adminService.getCompanyReport(editionId);
   }
 }
