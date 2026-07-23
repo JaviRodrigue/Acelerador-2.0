@@ -1,80 +1,158 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Not } from 'typeorm';
+import { Repository } from 'typeorm';
 import { Followup } from './entities/followup.entity';
-import { EditionMentor } from '../edition/edition_mentor/entities/edition_mentor.entity';
-import { MentorStatus } from '../../database/enums';
+import { TeamMentor } from '../team/team_mentor/entities/team_mentor.entity';
+import { TeamParticipant } from '../team/team_participant/entities/team_participant.entity';
 import { CreateFollowupDto } from './dto/create-followup.dto';
-import { UpdateFollowupDto } from './dto/update-followup.dto';
 import { FollowupResponseDto } from './dto/followup-response.dto';
+import { UserRole } from '../../database/enums';
 
 @Injectable()
 export class FollowupService {
   constructor(
     @InjectRepository(Followup)
     private readonly followupRepository: Repository<Followup>,
-    @InjectRepository(EditionMentor)
-    private readonly editionMentorRepository: Repository<EditionMentor>,
+    @InjectRepository(TeamMentor)
+    private readonly teamMentorRepository: Repository<TeamMentor>,
+    @InjectRepository(TeamParticipant)
+    private readonly teamParticipantRepository: Repository<TeamParticipant>,
   ) {}
 
-  create(createFollowupDto: CreateFollowupDto): any {
-    return 'This action adds a new followup';
+  async registerObservation(
+    userId: string,
+    dto: CreateFollowupDto,
+    userRoles: string[],
+  ): Promise<Followup> {
+    const isAdmin = userRoles.includes(UserRole.ADMIN);
+
+    if (!isAdmin) {
+      const isMentorOnTeam = await this.teamMentorRepository.findOne({
+        where: {
+          teamId: dto.teamId,
+          mentor: { user: { id: userId } },
+        },
+        relations: { mentor: { user: true } },
+      });
+
+      if (!isMentorOnTeam) {
+        throw new BadRequestException(
+          'No estás asignado como mentor a este equipo',
+        );
+      }
+    }
+
+    if (dto.participantId) {
+      const participantOnTeam = await this.teamParticipantRepository.findOne({
+        where: {
+          teamId: dto.teamId,
+          participant: { user: { id: dto.participantId } },
+        },
+        relations: { participant: { user: true } },
+      });
+
+      if (!participantOnTeam) {
+        throw new BadRequestException(
+          'El participante no pertenece a este equipo',
+        );
+      }
+    }
+
+    const followup = this.followupRepository.create({
+      teamId: dto.teamId,
+      authorId: userId,
+      participantId: dto.participantId ?? null,
+      content: dto.content,
+      category: dto.category,
+      isAlert: dto.isAlert ?? false,
+    });
+
+    return this.followupRepository.save(followup);
   }
 
-  async findAll(teamId?: string): Promise<FollowupResponseDto[]> {
+  async findAll(
+    userId: string,
+    userRoles: string[],
+    teamId?: string,
+    organizationId?: string,
+  ): Promise<FollowupResponseDto[]> {
+    const isAdmin = userRoles.includes(UserRole.ADMIN);
+    const isMentor = userRoles.includes(UserRole.MENTOR);
+    const isNgoManager = userRoles.includes(UserRole.NGO_MANAGER);
+    const isParticipant = userRoles.includes(UserRole.PARTICIPANT);
+
     const qb = this.followupRepository
       .createQueryBuilder('f')
       .leftJoinAndSelect('f.team', 'team')
-      .leftJoinAndSelect('f.mentor', 'editionMentor')
-      .leftJoinAndSelect('editionMentor.user', 'user')
+      .leftJoinAndSelect('f.author', 'author')
+      .leftJoinAndSelect('f.participant', 'participant')
       .orderBy('f.created_at', 'DESC');
 
     if (teamId) {
-      qb.where('f.team_id = :teamId', { teamId });
+      qb.andWhere('f.team_id = :teamId', { teamId });
+    }
+
+    if (isParticipant) {
+      const participantTeamIds = await this.getParticipantTeamIds(userId);
+      if (participantTeamIds.length === 0) {
+        return [];
+      }
+      qb.andWhere(
+        '(f.participant_id IS NULL AND f.team_id IN (:...teamIds)) OR f.participant_id = :userId',
+        { teamIds: participantTeamIds, userId },
+      );
+    } else if (isMentor) {
+      const mentorTeamIds = await this.getMentorTeamIds(userId);
+      if (mentorTeamIds.length === 0) {
+        return [];
+      }
+      qb.andWhere('f.team_id IN (:...teamIds)', {
+        teamIds: mentorTeamIds,
+      });
+    } else if (isNgoManager && organizationId) {
+      qb.innerJoin(
+        'team_participants',
+        'tp',
+        'tp.team_id = f.team_id',
+      );
+      qb.innerJoin(
+        'edition_participants',
+        'ep',
+        'ep.id = tp.participant_id',
+      );
+      qb.andWhere('ep.organization_id = :organizationId', { organizationId });
     }
 
     const followups = await qb.getMany();
     return followups.map(FollowupResponseDto.from);
   }
 
-  findOne(id: number): any {
-    return `This action returns a #${id} followup`;
-  }
-
-  update(id: number, updateFollowupDto: UpdateFollowupDto): any {
-    return `This action updates a #${id} followup`;
-  }
-
-  remove(id: number): any {
-    return `This action removes a #${id} followup`;
-  }
-
-  async registerObservation(
-    userId: string,
-    dto: CreateFollowupDto,
-  ): Promise<Followup> {
-    const editionMentor = await this.editionMentorRepository.findOne({
-      where: { userId, status: Not(MentorStatus.FINISHED) },
+  async findByTeam(teamId: string): Promise<FollowupResponseDto[]> {
+    const followups = await this.followupRepository.find({
+      where: { teamId },
+      relations: { team: true, author: true, participant: true },
       order: { createdAt: 'DESC' },
     });
-
-    if (!editionMentor) {
-      throw new NotFoundException('No sos mentor activo en ninguna edición');
-    }
-
-    const followup = this.followupRepository.create({
-      teamId: dto.teamId,
-      mentorId: editionMentor.id,
-      observations: dto.observations,
-      alerts: dto.alerts,
-      participationLevel: dto.participationLevel,
-      attendance: dto.attendance,
-    });
-
-    return this.followupRepository.save(followup);
+    return followups.map(FollowupResponseDto.from);
   }
 
-  async findByTeam(teamId: string): Promise<FollowupResponseDto[]> {
-    return this.findAll(teamId);
+  private async getMentorTeamIds(userId: string): Promise<string[]> {
+    const assignments = await this.teamMentorRepository.find({
+      where: { mentor: { user: { id: userId } } },
+      relations: { mentor: { user: true } },
+    });
+    return assignments.map((a) => a.teamId);
+  }
+
+  private async getParticipantTeamIds(userId: string): Promise<string[]> {
+    const assignments = await this.teamParticipantRepository.find({
+      where: { participant: { user: { id: userId } } },
+      relations: { participant: { user: true } },
+    });
+    return assignments.map((a) => a.teamId);
   }
 }

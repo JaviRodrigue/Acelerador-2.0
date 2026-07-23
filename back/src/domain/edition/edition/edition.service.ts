@@ -122,13 +122,21 @@ export class EditionService {
   ): Promise<Edition> {
     const edition = await this.findOne(id);
 
-    const startDate = updateEditionDto.startDate ?? edition.startDate;
-    const endDate = updateEditionDto.endDate ?? edition.endDate;
+    if (updateEditionDto.status && updateEditionDto.status !== edition.status) {
+      throw new BadRequestException(
+        'Para cambiar el estado de una edición use el endpoint PATCH /edition/:id/status',
+      );
+    }
+
+    const { status: _, ...fieldsOnly } = updateEditionDto;
+
+    const startDate = fieldsOnly.startDate ?? edition.startDate;
+    const endDate = fieldsOnly.endDate ?? edition.endDate;
     this.validateDates(startDate, endDate);
 
     const updated = this.editionRepository.create({
       ...edition,
-      ...updateEditionDto,
+      ...fieldsOnly,
     });
 
     await this.editionRepository.save(updated);

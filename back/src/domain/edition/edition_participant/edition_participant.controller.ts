@@ -81,13 +81,17 @@ export class EditionParticipantController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Find all edition participants' })
   @ApiQuery({ name: 'editionId', required: false, type: String })
+  @ApiQuery({ name: 'organizationId', required: false, type: String })
   @ApiResponse({
     status: 200,
     description: 'Edition participants returned successfully',
   })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  findAll(@Query('editionId') editionId?: string) {
-    return this.editionParticipantService.findAll(editionId);
+  findAll(
+    @Query('editionId') editionId?: string,
+    @Query('organizationId') organizationId?: string,
+  ) {
+    return this.editionParticipantService.findAll(editionId, organizationId);
   }
 
   @Get('active')

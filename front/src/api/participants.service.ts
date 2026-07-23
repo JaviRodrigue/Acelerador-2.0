@@ -5,8 +5,10 @@ import type { EditionParticipant, CreateParticipantDto, UpdateParticipantDto, Pa
 import type { EditionParticipant, CreateParticipantDto, UpdateParticipantDto, ActiveParticipantResponse, ParticipantStatus } from '../types/participant';
 >>>>>>> 406f242aa878c31b825e3c5164a385ab7c074106
 
-export async function getParticipants(editionId?: string): Promise<EditionParticipant[]> {
-  const params = editionId ? { editionId } : {};
+export async function getParticipants(editionId?: string, organizationId?: string): Promise<EditionParticipant[]> {
+  const params: Record<string, string> = {};
+  if (editionId) params.editionId = editionId;
+  if (organizationId) params.organizationId = organizationId;
   const { data } = await api.get<EditionParticipant[]>('/edition-participant', { params });
   return data;
 }

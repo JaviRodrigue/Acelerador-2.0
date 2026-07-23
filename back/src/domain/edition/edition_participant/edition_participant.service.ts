@@ -56,9 +56,10 @@ export class EditionParticipantService {
     return this.participantRepository.save(participant);
   }
 
-  findAll(editionId?: string): Promise<EditionParticipant[]> {
+  findAll(editionId?: string, organizationId?: string): Promise<EditionParticipant[]> {
     const where: any = {};
     if (editionId) where.editionId = editionId;
+    if (organizationId) where.organizationId = organizationId;
     return this.participantRepository.find({
       where,
       relations: {

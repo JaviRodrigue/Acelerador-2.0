@@ -16,8 +16,13 @@ export async function updateEdition(id: string, dto: UpdateEditionDto): Promise<
   return data;
 }
 
+<<<<<<< HEAD
 export async function updateEditionStatus(id: string, status: EditionStatus): Promise<Edition> {
   const { data } = await api.patch<Edition>(`/edition/${id}/status`, { status });
+=======
+export async function updateEditionStatus(id: string, status: EditionStatus): Promise<{ id: string; name: string; status: EditionStatus }> {
+  const { data } = await api.patch<{ id: string; name: string; status: EditionStatus }>(`/edition/${id}/status`, { status });
+>>>>>>> frontend
   return data;
 }
 

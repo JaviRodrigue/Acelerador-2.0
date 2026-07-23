@@ -1,52 +1,46 @@
 import React from 'react';
 import { Card, CardContent, Typography, Box, Stack } from '@mui/material';
 import { Followup } from '../../types/followup';
-import { Team } from '../../types/team';
+import { TeamMine } from '../../types/team';
 import { isThisWeek } from 'date-fns';
 
 interface SummaryCardProps {
   followups: Followup[];
-  teams: Team[];
+  teams: TeamMine[];
 }
 
 const SummaryCard: React.FC<SummaryCardProps> = ({ followups, teams }) => {
-  const allObservations = [];
   const safeFollowups = followups || [];
 
-  for (let i = 0; i < safeFollowups.length; i++) {
-    const f = safeFollowups[i];
-    if (f && f.observations) {
-      for (let j = 0; j < f.observations.length; j++) {
-        allObservations.push(f.observations[j]);
-      }
-    }
-  }
+  const observationsThisWeek = safeFollowups.filter((f) =>
+    isThisWeek(new Date(f.createdAt), { weekStartsOn: 1 }),
+  ).length;
 
-  const observationsThisWeek = allObservations
-    .filter(o => isThisWeek(new Date(o.createdAt), { weekStartsOn: 1 })).length;
-
-  const teamsWithAlerts = teams.filter(t => t.status === 'WITH_ALERTS').length;
+  const teamsWithAlerts = teams.filter((t) => t.status === 'WITH_ALERTS').length;
 
   return (
     <Card>
-      <CardContent>
-        <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold' }}>
-          Resumen
-        </Typography>
-        <Stack spacing={3}>
-          <Box>
-            <Typography variant="body2" color="text.secondary">
+      <CardContent sx={{ py: 2, '&:last-child': { pb: 2 } }}>
+        <Stack direction="row" spacing={4} alignItems="center" justifyContent="center">
+          <Box sx={{ textAlign: 'center' }}>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
               Observaciones esta semana
             </Typography>
-            <Typography variant="h4" sx={{ fontWeight: 'bold' }}>
+            <Typography variant="h5" sx={{ fontWeight: 700 }}>
               {observationsThisWeek}
             </Typography>
           </Box>
-          <Box>
-            <Typography variant="body2" color="text.secondary">
+          <Box sx={{ textAlign: 'center' }}>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
               Equipos con alertas
             </Typography>
-            <Typography variant="h4" sx={{ fontWeight: 'bold', color: teamsWithAlerts > 0 ? 'warning.main' : 'text.primary' }}>
+            <Typography
+              variant="h5"
+              sx={{
+                fontWeight: 700,
+                color: teamsWithAlerts > 0 ? 'warning.main' : 'text.primary',
+              }}
+            >
               {teamsWithAlerts}
             </Typography>
           </Box>

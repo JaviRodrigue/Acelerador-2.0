@@ -6,8 +6,9 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { EditionMentor } from '../../edition/edition_mentor/entities/edition_mentor.entity';
+import { FollowupCategory } from '../../../database/enums';
 import { Team } from '../../team/team/entities/team.entity';
+import { User } from '../../user/user/entities/user.entity';
 
 @Entity('followups')
 export class Followup {
@@ -17,20 +18,25 @@ export class Followup {
   @Column({ name: 'team_id', type: 'uuid' })
   teamId: string;
 
-  @Column({ name: 'mentor_id', type: 'uuid' })
-  mentorId: string;
+  @Column({ name: 'author_id', type: 'uuid' })
+  authorId: string;
 
-  @Column({ type: 'text', nullable: true })
-  observations?: string;
+  @Column({ name: 'participant_id', type: 'uuid', nullable: true })
+  participantId?: string | null;
 
-  @Column({ type: 'text', nullable: true })
-  alerts?: string;
+  @Column({ type: 'text' })
+  content: string;
 
-  @Column({ name: 'participation_level' })
-  participationLevel: string;
+  @Column({
+    type: 'enum',
+    enum: FollowupCategory,
+    enumName: 'followup_category',
+    default: FollowupCategory.OBSERVACION_GENERAL,
+  })
+  category: FollowupCategory;
 
-  @Column()
-  attendance: boolean;
+  @Column({ name: 'is_alert', type: 'boolean', default: false })
+  isAlert: boolean;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
@@ -42,10 +48,17 @@ export class Followup {
   })
   team: Team;
 
-  @ManyToOne(() => EditionMentor, (mentor) => mentor.followups)
+  @ManyToOne(() => User, { nullable: false })
   @JoinColumn({
-    name: 'mentor_id',
-    foreignKeyConstraintName: 'followups_mentor_id_fkey',
+    name: 'author_id',
+    foreignKeyConstraintName: 'followups_author_id_fkey',
   })
-  mentor: EditionMentor;
+  author: User;
+
+  @ManyToOne(() => User, { nullable: true })
+  @JoinColumn({
+    name: 'participant_id',
+    foreignKeyConstraintName: 'followups_participant_id_fkey',
+  })
+  participant?: User | null;
 }

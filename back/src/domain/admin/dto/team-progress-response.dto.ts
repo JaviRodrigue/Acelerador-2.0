@@ -7,7 +7,6 @@ export class TeamProgressResponseDto {
   totalFollowups: number;
   lastObservation: string | null;
   hasAlerts: boolean;
-  lastAttendance: boolean | null;
 
   static from(team: any): TeamProgressResponseDto {
     const dto = new TeamProgressResponseDto();
@@ -19,9 +18,8 @@ export class TeamProgressResponseDto {
     dto.projectTitle = team.project?.title ?? null;
     dto.totalParticipants = (team.participants ?? []).length;
     dto.totalFollowups = (team.followups ?? []).length;
-    dto.lastObservation = followup?.observations ?? null;
-    dto.hasAlerts = !!(followup?.alerts && followup.alerts.trim().length > 0);
-    dto.lastAttendance = followup?.attendance ?? null;
+    dto.lastObservation = followup?.content ?? null;
+    dto.hasAlerts = followup?.isAlert ?? false;
 
     return dto;
   }

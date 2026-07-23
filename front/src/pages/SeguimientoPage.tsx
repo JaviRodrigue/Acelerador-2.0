@@ -1,36 +1,35 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Box, Typography, Grid, CircularProgress, Alert } from '@mui/material';
+import { Box, Typography, CircularProgress, Alert, Stack } from '@mui/material';
 import { getFollowups } from '../api/followups.service';
-import { getTeams } from '../api/teams.service';
+import { getMyTeams } from '../api/teams.service';
 import { Followup } from '../types/followup';
-import { Team } from '../types/team';
-import ObservationCard from '../components/Seguimiento/ObservationCard';
-import ObservationForm from '../components/Seguimiento/ObservationForm';
+import { TeamMine } from '../types/team';
+import FollowupTimeline from '../components/Seguimiento/FollowupTimeline';
 import SummaryCard from '../components/Seguimiento/SummaryCard';
 import { useAuth } from '../hooks/useAuth';
 
 const SeguimientoPage: React.FC = () => {
-  const { user: authUser } = useAuth(); // Ponytail: Get authenticated user
+  const { user: authUser } = useAuth();
   const [followups, setFollowups] = useState<Followup[]>([]);
-  const [teams, setTeams] = useState<Team[]>([]);
+  const [teams, setTeams] = useState<TeamMine[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Ponytail: Check if user has 'participante' role
-  const isParticipant = authUser?.roles?.some(
-    (role) => role === 'participante'
-  );
-
+  const isParticipant = authUser?.roles?.some((r) => r === 'PARTICIPANT');
+  const canCreate = !isParticipant;
 
   const fetchData = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
-      const [followupsData, teamsData] = await Promise.all([getFollowups(), getTeams()]);
+      const [followupsData, teamsData] = await Promise.all([
+        getFollowups(),
+        getMyTeams(),
+      ]);
       setFollowups(followupsData);
-      setTeams(teamsData);
-    } catch (err) {
-      setError('Error al cargar los datos de seguimiento. Por favor, intente de nuevo más tarde.');
-      console.error(err);
+      setTeams(teamsData as TeamMine[]);
+    } catch {
+      setError('Error al cargar los datos de seguimiento.');
     } finally {
       setLoading(false);
     }
@@ -42,7 +41,7 @@ const SeguimientoPage: React.FC = () => {
 
   if (loading) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '80vh' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
         <CircularProgress />
       </Box>
     );
@@ -54,27 +53,18 @@ const SeguimientoPage: React.FC = () => {
 
   return (
     <Box sx={{ flexGrow: 1, p: { xs: 2, md: 3 } }}>
-      <Typography variant="h4" component="h1" sx={{ mb: 4, fontWeight: 'bold' }}>
+      <Typography variant="h4" sx={{ mb: 4, fontWeight: 'bold' }}>
         Seguimiento
       </Typography>
-      
-      <Grid container spacing={3}>
-        <Grid xs={12} md={8}>
-          <ObservationCard followups={followups} />
-        </Grid>
-        <Grid xs={12} md={4}>
-          <Grid container spacing={3}>
-            <Grid xs={12}>
-              {!isParticipant && ( // Ponytail: Conditionally render form
-                <ObservationForm teams={teams} onNewObservation={fetchData} />
-              )}
-            </Grid>
-            <Grid xs={12}>
-              <SummaryCard followups={followups} teams={teams} />
-            </Grid>
-          </Grid>
-        </Grid>
-      </Grid>
+      <Stack spacing={3}>
+        {!isParticipant && <SummaryCard followups={followups} teams={teams} />}
+        <FollowupTimeline
+          followups={followups}
+          teams={teams}
+          onSuccess={fetchData}
+          showAddButton={canCreate}
+        />
+      </Stack>
     </Box>
   );
 };

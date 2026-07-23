@@ -217,6 +217,7 @@ export class AuthService {
       avatarUrl: user.avatarUrl,
       active: user.active,
       roles: user.userRoles?.map((userRole) => userRole.role.name) ?? [],
+      organizationId: user.organizationMembers?.[0]?.organizationId ?? null,
       createdAt: user.createdAt,
     };
   }

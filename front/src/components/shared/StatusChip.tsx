@@ -8,15 +8,29 @@ interface StatusChipProps {
   active?: boolean;
 }
 
+/**
+ * Determina el estado final basado en las props.
+ * Prioridad: `active` (booleano) > `status` (string) > default 'Inactivo'
+ */
+function resolveStatus(status?: Status, active?: boolean): Status {
+  // Si se provee `active`, tiene prioridad (es más explícito)
+  if (typeof active !== 'undefined') {
+    return active ? 'Activo' : 'Inactivo';
+  }
+  // Si se provee `status`, usarlo directamente
+  if (status) {
+    return status;
+  }
+  // Default
+  return 'Inactivo';
+}
+
 const StatusChip: React.FC<StatusChipProps> = ({ status, active }) => {
   const theme = useTheme();
   
-  let finalStatus: Status = status || 'Inactivo';
-  if (typeof active !== 'undefined') {
-    finalStatus = active ? 'Activo' : 'Inactivo';
-  }
+  const finalStatus = resolveStatus(status, active);
   
-  // 🐴 ponytail: Simple mapping from prop to theme colors. No complex logic needed.
+  // Mapeo directo del estado a los colores del tema
   const statusKey = finalStatus.toLowerCase() as keyof typeof theme.palette.status;
   const statusStyle = theme.palette.status[statusKey] || theme.palette.status.planificación;
 
@@ -27,7 +41,7 @@ const StatusChip: React.FC<StatusChipProps> = ({ status, active }) => {
         backgroundColor: statusStyle.background,
         color: statusStyle.text,
         fontWeight: 'bold',
-        borderRadius: '16px', // Pill shape
+        borderRadius: '16px',
       }}
     />
   );

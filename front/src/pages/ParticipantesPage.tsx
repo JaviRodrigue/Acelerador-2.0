@@ -6,14 +6,14 @@ import {
 import { MoreVert, ChevronLeft, ChevronRight } from '@mui/icons-material';
 import { getFilteredUsers } from '../api/users.service';
 import { getApiError } from '../api/auth.service';
-import { UserProfile, UserRole } from '../types/user';
+import { UserFilterResponse, UserRole } from '../types/user';
 import { getEditionHistory, getCurrentEdition } from '../api/editions.service';
 import { EditionHistoryItem } from '../types/edition';
 import { getTeams } from '../api/teams.service';
 import { Team } from '../types/team';
 
 export default function ParticipantesPage() {
-  const [users, setUsers] = useState<UserProfile[]>([]);
+  const [users, setUsers] = useState<UserFilterResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 

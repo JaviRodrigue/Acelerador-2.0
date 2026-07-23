@@ -33,7 +33,7 @@ export interface FilterUsersQueryDto {
 }
 
 export interface PaginatedUsersResponseDto {
-  data: UserProfile[];
+  data: UserFilterResponse[];
   page: number;
   limit: number;
   total: number;
@@ -52,15 +52,14 @@ export interface UserFilterResponse {
   createdAt: string;
   editionStatus?: string;
   editionRole?: string;
+  team?: {
+    id: string;
+    name: string;
+  } | null;
 }
 
-export interface PaginatedUserFilterResponse {
-  data: UserFilterResponse[];
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-}
+// Re-export for backwards compatibility
+export type PaginatedUserFilterResponse = PaginatedUsersResponseDto;
 
 export interface CreateUserDto {
   firstName: string;

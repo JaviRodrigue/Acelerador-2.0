@@ -1,20 +1,36 @@
 # Audit Report
 
-## `src/api/users.service.ts` (2)
+## ✅ RESUELTOS
 
-- `getFilteredUsers` and `getAdminUsers` call the same endpoint but use different response types, which are almost identical. Unify `PaginatedUsersResponseDto` and `PaginatedUserFilterResponse`, and `UserProfile` and `UserFilterResponse`.
-- `createUser` is a redundant wrapper around `register` from `auth.service.ts`. The `register` function should be used directly.
+### `src/api/dashboard.service.ts` — Errores silenciados (Score 9) ✅
 
-## `src/api/dashboard.service.ts` (1)
+- `getMentorAlerts`, `getUserParticipation` y `getTeamProgress` tragaban errores devolviendo arrays vacíos.
+- **Fix:** Se eliminaron los bloques try/catch. Los errores ahora se propagan al componente que los maneja con `setError(getApiError(e))`.
 
-- `getMentorAlerts`, `getUserParticipation`, and `getTeamProgress` swallow errors by returning an empty array in a `catch` block. This makes debugging difficult. Errors should be propagated.
+### `src/api/users.service.ts` — Tipos duplicados (Score 7) ✅
 
-## `src/pages/DashboardPage.tsx` (3)
+- `getFilteredUsers` y `getAdminUsers` llamaban al mismo endpoint `/user/filter` con tipos diferentes.
+- **Fix:** Se eliminó `getAdminUsers` (redundante). Se unificaron `PaginatedUsersResponseDto` y `PaginatedUserFilterResponse` usando `UserFilterResponse` como tipo base. Se agregó campo `team` a `UserFilterResponse` para compatibilidad con `ParticipantesPage`.
 
-- Duplicated data fetching logic in `useEffect` hooks. `getUserParticipation` and `getTeamProgress` are called in both hooks. This can be simplified by using a single data fetching logic.
-- Helper functions (`getStepIndex`, `getProgress`, `upcomingMilestones`) can be extracted to a separate utility file.
-- Sub-components (`EditionProgress`, `MilestonesSection`, `MilestoneBar`) can be extracted to their own files.
+### `src/components/shared/StatusChip.tsx` — Lógica confusa (Score 5) ✅
 
-## `src/components/shared/StatusChip.tsx` (1)
+- La lógica de `finalStatus` era implícita y confusa (`active` sobreescribía `status` sin documentación clara).
+- **Fix:** Se extrajo la lógica a una función `resolveStatus()` con prioridad explícita: `active` > `status` > default `'Inactivo'`.
 
-- The logic to determine `finalStatus` is convoluted. It should be simplified by passing a single, unambiguous status from the parent component.
+### `src/pages/DashboardPage.tsx` — Fetching duplicado (Score 6) ✅
+
+- El primer `useEffect` establecía `selectedEditionId`, disparando inmediatamente el segundo `useEffect` y causandollamadas HTTP duplicadas.
+- **Fix:** Se agregó `useRef` `initialLoadDone` para que el segundo `useEffect` solo se ejecute en cambios manuales del usuario, no en la carga inicial.
+
+---
+
+## PENDIENTES (Low Priority)
+
+### `src/api/users.service.ts` (1)
+
+- `createUser` es un wrapper redundante around `register` from `auth.service.ts`. The `register` function should be used directly. **(Score 3)**
+
+### `src/pages/DashboardPage.tsx` (2)
+
+- Helper functions (`getStepIndex`, `getProgress`, `upcomingMilestones`) can be extracted to a separate utility file. **(Score 2)**
+- Sub-components (`EditionProgress`, `MilestonesSection`, `MilestoneBar`) can be extracted to their own files. **(Score 2)**

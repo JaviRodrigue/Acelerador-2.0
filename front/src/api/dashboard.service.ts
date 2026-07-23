@@ -21,10 +21,10 @@ export interface MentorAlert {
   followupId: string;
   teamId: string;
   teamName: string;
-  mentorName: string;
-  alerts: string;
-  participationLevel: string;
-  attendance: boolean;
+  authorName: string;
+  content: string;
+  category: string;
+  isAlert: boolean;
   createdAt: string;
 }
 
@@ -49,7 +49,6 @@ export interface TeamProgress {
   totalFollowups: number;
   lastObservation: string | null;
   hasAlerts: boolean;
-  lastAttendance: boolean | null;
 }
 
 export async function getDashboardData(): Promise<DashboardData> {
@@ -80,30 +79,18 @@ export async function getDashboardData(): Promise<DashboardData> {
 }
 
 export async function getMentorAlerts(): Promise<MentorAlert[]> {
-  try {
-    const { data } = await api.get<MentorAlert[]>('/admin/mentor-alerts');
-    return data;
-  } catch {
-    return [];
-  }
+  const { data } = await api.get<MentorAlert[]>('/admin/mentor-alerts');
+  return data;
 }
 
 export async function getUserParticipation(editionId?: string): Promise<UserParticipation[]> {
-  try {
-    const params = editionId ? { editionId } : undefined;
-    const { data } = await api.get<UserParticipation[]>('/admin/user-participation', { params });
-    return data;
-  } catch {
-    return [];
-  }
+  const params = editionId ? { editionId } : undefined;
+  const { data } = await api.get<UserParticipation[]>('/admin/user-participation', { params });
+  return data;
 }
 
 export async function getTeamProgress(editionId?: string): Promise<TeamProgress[]> {
-  try {
-    const params = editionId ? { editionId } : undefined;
-    const { data } = await api.get<TeamProgress[]>('/admin/team-progress', { params });
-    return data;
-  } catch {
-    return [];
-  }
+  const params = editionId ? { editionId } : undefined;
+  const { data } = await api.get<TeamProgress[]>('/admin/team-progress', { params });
+  return data;
 }

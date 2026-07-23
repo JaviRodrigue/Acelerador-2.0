@@ -47,7 +47,12 @@ export default function TeamForum({ teamId }: TeamForumProps) {
   useEffect(() => {
     setLoading(true);
     getTeamMessages(teamId)
-      .then(setMessages)
+      .then((data) => {
+        const sorted = [...data].sort(
+          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+        );
+        setMessages(sorted);
+      })
       .catch(() => {})
       .finally(() => setLoading(false));
   }, [teamId]);
@@ -58,11 +63,11 @@ export default function TeamForum({ teamId }: TeamForumProps) {
     setSending(true);
     try {
       const msg = await postTeamMessage(teamId, trimmed);
-      setMessages((prev) => [...prev, msg]);
+      setMessages((prev) => [msg, ...prev]);
       setText('');
-      // scroll al último mensaje
+      // scroll al mensaje más reciente (ahora al principio)
       setTimeout(() => {
-        listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
+        listRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
       }, 50);
     } catch {
       // silent

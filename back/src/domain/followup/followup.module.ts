@@ -3,10 +3,13 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { FollowupController } from './followup.controller';
 import { FollowupService } from './followup.service';
 import { Followup } from './entities/followup.entity';
-import { EditionMentor } from '../edition/edition_mentor/entities/edition_mentor.entity';
+import { TeamMentor } from '../team/team_mentor/entities/team_mentor.entity';
+import { TeamParticipant } from '../team/team_participant/entities/team_participant.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Followup, EditionMentor])],
+  imports: [
+    TypeOrmModule.forFeature([Followup, TeamMentor, TeamParticipant]),
+  ],
   controllers: [FollowupController],
   providers: [FollowupService],
   exports: [FollowupService],
