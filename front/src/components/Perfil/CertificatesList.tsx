@@ -55,7 +55,7 @@ const CertificatesList: React.FC = () => {
 			{certificates.length > 0 ? (
 				<Grid container spacing={3}>
 					{certificates.map((cert) => (
-						<Grid key={cert.id} item xs={12} sm={6} md={4}>
+						<Grid key={cert.id} xs={12} sm={6} md={4}>
 							<CertificateCard certificate={cert} />
 						</Grid>
 					))}

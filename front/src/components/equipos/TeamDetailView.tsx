@@ -1,15 +1,18 @@
 import React from 'react';
 import {
-  Box, Paper, Typography, Avatar, Chip, Divider, Stack,
+  Box, Paper, Typography, Avatar, Chip, Divider, Stack, Button,
 } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
 import type { TeamMine, TeamStatus } from '../../types/team';
 import type { ProjectStatus } from '../../types/project';
 import { TEAM_STATUS_LABELS } from '../../types/team';
 import { PROJECT_STATUS_LABELS } from '../../types/project';
+import TeamForum from './TeamForum';
 
 interface TeamDetailViewProps {
   team: TeamMine;
   currentUserId: string;
+  isMentor?: boolean;
 }
 
 const TEAM_STATUS_CFG: Record<TeamStatus, { bg: string; color: string }> = {
@@ -30,7 +33,8 @@ function projectStatusCfg(status: string) {
   return cfg[status] || { bg: '#F1F5F9', color: '#475569' };
 }
 
-const TeamDetailView: React.FC<TeamDetailViewProps> = ({ team, currentUserId }) => {
+const TeamDetailView: React.FC<TeamDetailViewProps> = ({ team, currentUserId, isMentor }) => {
+  const navigate = useNavigate();
   const tc = TEAM_STATUS_CFG[team.status];
   const members = team.participants;
   const mentors = team.mentors;
@@ -47,6 +51,11 @@ const TeamDetailView: React.FC<TeamDetailViewProps> = ({ team, currentUserId }) 
           size="small"
           sx={{ bgcolor: tc.bg, color: tc.color, fontWeight: 700 }}
         />
+        {isMentor && (
+          <Button size="small" variant="outlined" onClick={() => navigate(`/equipos/${team.id}`)}>
+            Gestionar equipo
+          </Button>
+        )}
       </Box>
 
       <Stack spacing={3}>
@@ -129,6 +138,15 @@ const TeamDetailView: React.FC<TeamDetailViewProps> = ({ team, currentUserId }) 
               </Box>
             ))}
           </Stack>
+        </Box>
+
+        <Divider />
+
+        <Box>
+          <Typography variant="subtitle2" sx={{ color: 'text.secondary', mb: 1.5, textTransform: 'uppercase', fontWeight: 600, letterSpacing: 0.5 }}>
+            Foro del Equipo
+          </Typography>
+          <TeamForum teamId={team.id} />
         </Box>
       </Stack>
     </Paper>

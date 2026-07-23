@@ -13,10 +13,12 @@ import {
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiBody,
   ApiOperation,
   ApiParam,
   ApiQuery,
   ApiResponse,
+  ApiTags,
 } from '@nestjs/swagger';
 import { TeamService } from './team.service';
 import { CreateTeamDto } from './dto/create-team.dto';
@@ -38,6 +40,7 @@ import { AssignMentorDto } from '../team_mentor/dto/assign-mentor.dto';
 import { RemoveParticipantDto } from '../team_participant/dto/remove-participant.dto';
 import { RemoveMentorDto } from '../team_mentor/dto/remove-mentor.dto';
 
+@ApiTags('Team')
 @Controller('team')
 export class TeamController {
   constructor(private readonly teamService: TeamService) {}
@@ -47,6 +50,10 @@ export class TeamController {
   @Roles(UserRole.ADMIN)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'El admin crea un nuevo equipo en una edición' })
+  @ApiBody({ type: CreateTeamAdminDto })
+  @ApiResponse({ status: 201, description: 'Team created successfully' })
+  @ApiResponse({ status: 400, description: 'Bad Request' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   async createTeam(
     @Body() dto: CreateTeamAdminDto,
   ): Promise<CreateTeamResponseDto> {
@@ -60,6 +67,8 @@ export class TeamController {
     summary: 'Listar equipos, opcionalmente filtrar por edición',
   })
   @ApiQuery({ name: 'editionId', required: false, type: String })
+  @ApiResponse({ status: 200, description: 'Teams returned successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   findAll(@Query('editionId') editionId?: string) {
     return this.teamService.findAll(editionId);
   }
@@ -76,6 +85,9 @@ export class TeamController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @Get('mine')
+  @ApiOperation({ summary: 'Find my teams' })
+  @ApiResponse({ status: 200, description: 'Teams returned successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   findMine(
     @Req() req: { user: AuthenticatedUser },
   ): Promise<TeamDetailResponseDto[]> {
@@ -88,6 +100,10 @@ export class TeamController {
   @Roles(UserRole.ADMIN)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'El admin asigna un participante a un equipo' })
+  @ApiBody({ type: AssignParticipantDto })
+  @ApiResponse({ status: 200, description: 'Participant assigned successfully' })
+  @ApiResponse({ status: 400, description: 'Bad Request' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   async assignParticipant(
     @Body() dto: AssignParticipantDto,
   ): Promise<{ message: string }> {
@@ -99,6 +115,10 @@ export class TeamController {
   @Roles(UserRole.ADMIN)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'El admin asigna un mentor a un equipo' })
+  @ApiBody({ type: AssignMentorDto })
+  @ApiResponse({ status: 200, description: 'Mentor assigned successfully' })
+  @ApiResponse({ status: 400, description: 'Bad Request' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   async assignMentor(
     @Body() dto: AssignMentorDto,
   ): Promise<{ message: string }> {
@@ -110,6 +130,11 @@ export class TeamController {
   @Roles(UserRole.MENTOR)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'El mentor actualiza el estado de su equipo' })
+  @ApiParam({ name: 'id', type: String, description: 'Team ID' })
+  @ApiBody({ type: UpdateTeamStatusDto })
+  @ApiResponse({ status: 200, description: 'Team status updated successfully' })
+  @ApiResponse({ status: 400, description: 'Bad Request' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   async updateStatus(
     @Param('id') teamId: string,
     @Request() req,
@@ -122,6 +147,10 @@ export class TeamController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Obtener detalle de un equipo' })
+  @ApiParam({ name: 'id', type: String, description: 'Team ID' })
+  @ApiResponse({ status: 200, description: 'Team returned successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 404, description: 'Team not found' })
   findOne(@Param('id') id: string) {
     return this.teamService.findOne(id);
   }
@@ -131,6 +160,11 @@ export class TeamController {
   @Roles(UserRole.ADMIN)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Actualizar equipo (nombre, estado)' })
+  @ApiParam({ name: 'id', type: String, description: 'Team ID' })
+  @ApiBody({ type: UpdateTeamDto })
+  @ApiResponse({ status: 200, description: 'Team updated successfully' })
+  @ApiResponse({ status: 400, description: 'Bad Request' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   update(@Param('id') id: string, @Body() updateTeamDto: UpdateTeamDto) {
     return this.teamService.update(id, updateTeamDto);
   }
@@ -140,6 +174,9 @@ export class TeamController {
   @Roles(UserRole.ADMIN)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Eliminar equipo' })
+  @ApiParam({ name: 'id', type: String, description: 'Team ID' })
+  @ApiResponse({ status: 200, description: 'Team deleted successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   remove(@Param('id') id: string) {
     return this.teamService.remove(id);
   }
@@ -149,6 +186,10 @@ export class TeamController {
   @Roles(UserRole.ADMIN)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Remover un participante de un equipo' })
+  @ApiBody({ type: RemoveParticipantDto })
+  @ApiResponse({ status: 200, description: 'Participant removed successfully' })
+  @ApiResponse({ status: 400, description: 'Bad Request' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   async removeParticipant(
     @Body() dto: RemoveParticipantDto,
   ): Promise<{ message: string }> {
@@ -160,6 +201,10 @@ export class TeamController {
   @Roles(UserRole.ADMIN)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Remover un mentor de un equipo' })
+  @ApiBody({ type: RemoveMentorDto })
+  @ApiResponse({ status: 200, description: 'Mentor removed successfully' })
+  @ApiResponse({ status: 400, description: 'Bad Request' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   async removeMentor(
     @Body() dto: RemoveMentorDto,
   ): Promise<{ message: string }> {

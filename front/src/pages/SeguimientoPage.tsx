@@ -59,17 +59,17 @@ const SeguimientoPage: React.FC = () => {
       </Typography>
       
       <Grid container spacing={3}>
-        <Grid item xs={12} md={8}>
+        <Grid xs={12} md={8}>
           <ObservationCard followups={followups} />
         </Grid>
-        <Grid item xs={12} md={4}>
+        <Grid xs={12} md={4}>
           <Grid container spacing={3}>
-            <Grid item xs={12}>
+            <Grid xs={12}>
               {!isParticipant && ( // Ponytail: Conditionally render form
                 <ObservationForm teams={teams} onNewObservation={fetchData} />
               )}
             </Grid>
-            <Grid item xs={12}>
+            <Grid xs={12}>
               <SummaryCard followups={followups} teams={teams} />
             </Grid>
           </Grid>

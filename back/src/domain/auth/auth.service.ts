@@ -6,8 +6,15 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
-import { Repository } from 'typeorm';
-import { UserRole as UserRoleEnum } from '../../database/enums';
+import { In, Repository } from 'typeorm';
+import {
+  EditionStatus,
+  ParticipantStatus,
+  UserRole as UserRoleEnum,
+} from '../../database/enums';
+import { Edition } from '../edition/edition/entities/edition.entity';
+import { EditionParticipant } from '../edition/edition_participant/entities/edition_participant.entity';
+import { OrganizationMember } from '../organization/organization_member/entities/organization_member.entity';
 import { Role } from '../user/role/entities/role.entity';
 import { User } from '../user/user/entities/user.entity';
 import { UserService } from '../user/user/user.service';
@@ -26,6 +33,12 @@ export class AuthService {
     private readonly roleRepository: Repository<Role>,
     @InjectRepository(UserRoleEntity)
     private readonly userRoleRepository: Repository<UserRoleEntity>,
+    @InjectRepository(EditionParticipant)
+    private readonly participantRepository: Repository<EditionParticipant>,
+    @InjectRepository(OrganizationMember)
+    private readonly orgMemberRepository: Repository<OrganizationMember>,
+    @InjectRepository(Edition)
+    private readonly editionRepository: Repository<Edition>,
   ) {}
 
   async register(registerDto: RegisterDto) {
@@ -38,6 +51,39 @@ export class AuthService {
     const user = await this.userService.create(registerDto);
     const roleName = registerDto.role ?? UserRoleEnum.PARTICIPANT;
     await this.assignRole(user, roleName);
+
+    if (registerDto.organizationId) {
+      const currentEdition = await this.editionRepository.findOne({
+        where: {
+          status: In([
+            EditionStatus.PLANNED,
+            EditionStatus.OPEN,
+            EditionStatus.ACTIVE,
+            EditionStatus.CLOSING,
+          ]),
+        },
+        order: { createdAt: 'DESC' },
+      });
+
+      if (currentEdition) {
+        await this.participantRepository.save(
+          this.participantRepository.create({
+            editionId: currentEdition.id,
+            userId: user.id,
+            organizationId: registerDto.organizationId,
+            status: ParticipantStatus.REGISTERED,
+          }),
+        );
+      } else {
+        await this.orgMemberRepository.save(
+          this.orgMemberRepository.create({
+            organizationId: registerDto.organizationId,
+            userId: user.id,
+            role: 'COLLABORATOR',
+          }),
+        );
+      }
+    }
 
     const userWithRoles = await this.userService.findOne(user.id);
 

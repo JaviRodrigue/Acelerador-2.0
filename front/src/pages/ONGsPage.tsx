@@ -7,8 +7,15 @@ import {
 } from '@mui/material';
 import { Add, Edit, Delete } from '@mui/icons-material';
 import type { Organization, OrganizationType, CreateOrganizationDto, CreateOrganizationReferentDto } from '../types/organization';
+<<<<<<< HEAD
 import { ORG_TYPE_LABELS, ORG_TYPE_COLORS } from '../types/organization';
 import { getOrganizations, createOrganization, updateOrganization, deleteOrganization } from '../api/organizations.service';
+=======
+import { ORG_TYPE_LABELS, ORG_TYPE_COLORS, ORG_MEMBER_ROLE_LABELS } from '../types/organization';
+import { getOrganizations, getOrganization, createOrganization, associateUserOrganization, removeOrganizationMember } from '../api/organizations.service';
+import { getUsers } from '../api/users.service';
+import type { UserProfile } from '../types/user';
+>>>>>>> 406f242aa878c31b825e3c5164a385ab7c074106
 import { getApiError } from '../api/auth.service';
 
 function formatDate(iso: string) {
@@ -32,6 +39,7 @@ export default function ONGsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [createError, setCreateError] = useState('');
 
+<<<<<<< HEAD
   const [editTarget, setEditTarget] = useState<Organization | null>(null);
   const [editOpen, setEditOpen] = useState(false);
   const [editForm, setEditForm] = useState({ name: '', type: 'NGO' as OrganizationType, description: '', active: true });
@@ -40,6 +48,14 @@ export default function ONGsPage() {
 
   const [deleteTarget, setDeleteTarget] = useState<Organization | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
+=======
+  const [addMemberOpen, setAddMemberOpen] = useState(false);
+  const [availableUsers, setAvailableUsers] = useState<UserProfile[]>([]);
+  const [selectedUserId, setSelectedUserId] = useState('');
+  const [selectedRole, setSelectedRole] = useState('COLLABORATOR');
+  const [addMemberError, setAddMemberError] = useState('');
+  const [addingMember, setAddingMember] = useState(false);
+>>>>>>> 406f242aa878c31b825e3c5164a385ab7c074106
 
   const fetchOrgs = () => {
     setLoading(true);
@@ -57,9 +73,62 @@ export default function ONGsPage() {
     setDetailOpen(true);
   };
 
+  const refreshDetail = async () => {
+    if (!detailOrg) return;
+    try {
+      const fresh = await getOrganization(detailOrg.id);
+      setDetailOrg(fresh);
+    } catch { /* ignore */ }
+  };
+
   const handleCloseDetail = () => {
     setDetailOpen(false);
     setDetailOrg(null);
+  };
+
+  const handleRemoveMember = async (memberId: string) => {
+    try {
+      await removeOrganizationMember(memberId);
+      await refreshDetail();
+      fetchOrgs();
+    } catch (e) {
+      alert(getApiError(e));
+    }
+  };
+
+  const handleOpenAddMember = async () => {
+    setAddMemberError('');
+    setSelectedUserId('');
+    setSelectedRole('COLLABORATOR');
+    setAddMemberOpen(true);
+    try {
+      const users = await getUsers();
+      setAvailableUsers(users);
+    } catch {
+      setAvailableUsers([]);
+    }
+  };
+
+  const handleCloseAddMember = () => {
+    setAddMemberOpen(false);
+    setSelectedUserId('');
+    setAddMemberError('');
+  };
+
+  const handleAddMember = async () => {
+    if (!selectedUserId || !detailOrg) return;
+    setAddingMember(true);
+    setAddMemberError('');
+    try {
+      await associateUserOrganization({ userId: selectedUserId, organizationId: detailOrg.id, role: selectedRole });
+      handleCloseAddMember();
+      await refreshDetail();
+      fetchOrgs();
+    } catch (e) {
+      setAddMemberError(getApiError(e));
+    } finally {
+      setAddingMember(false);
+    }
   };
 
   const handleOpenCreate = () => {
@@ -289,9 +358,12 @@ export default function ONGsPage() {
                 </Box>
               </Box>
               <Box>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                  Miembros ({detailOrg.members.length})
-                </Typography>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                  <Typography variant="body2" color="text.secondary">
+                    Miembros ({detailOrg.members.length})
+                  </Typography>
+                  <Button size="small" variant="outlined" onClick={handleOpenAddMember}>+ Agregar</Button>
+                </Box>
                 {detailOrg.members.length === 0 ? (
                   <Typography variant="body2" color="text.secondary">Sin miembros</Typography>
                 ) : (
@@ -302,6 +374,7 @@ export default function ONGsPage() {
                           <TableCell sx={{ fontWeight: 600, fontSize: 12 }}>Nombre</TableCell>
                           <TableCell sx={{ fontWeight: 600, fontSize: 12 }}>Email</TableCell>
                           <TableCell sx={{ fontWeight: 600, fontSize: 12 }}>Cargo</TableCell>
+                          <TableCell sx={{ fontWeight: 600, fontSize: 12, width: 40 }} />
                         </TableRow>
                       </TableHead>
                       <TableBody>
@@ -309,7 +382,12 @@ export default function ONGsPage() {
                           <TableRow key={m.id}>
                             <TableCell>{m.user.firstName} {m.user.lastName}</TableCell>
                             <TableCell>{m.user.email}</TableCell>
-                            <TableCell>{m.jobTitle ?? m.role}</TableCell>
+                            <TableCell>{ORG_MEMBER_ROLE_LABELS[m.role] ?? m.role}</TableCell>
+                            <TableCell>
+                              <IconButton size="small" onClick={() => handleRemoveMember(m.id)}>
+                                <Delete fontSize="small" sx={{ color: '#EF4444' }} />
+                              </IconButton>
+                            </TableCell>
                           </TableRow>
                         ))}
                       </TableBody>
@@ -384,6 +462,7 @@ export default function ONGsPage() {
         </DialogActions>
       </Dialog>
 
+<<<<<<< HEAD
       {/* Edit Dialog */}
       <Dialog open={editOpen} onClose={handleCloseEdit} maxWidth="sm" fullWidth>
         <DialogTitle>Editar ONG</DialogTitle>
@@ -448,6 +527,49 @@ export default function ONGsPage() {
           <Button variant="contained" color="error" onClick={handleDelete}>Eliminar</Button>
         </DialogActions>
       </Dialog>
+=======
+      {/* Add Member Dialog */}
+      <Dialog open={addMemberOpen} onClose={handleCloseAddMember} maxWidth="sm" fullWidth>
+        <DialogTitle>Agregar miembro a {detailOrg?.name}</DialogTitle>
+        <DialogContent>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+            {addMemberError && <Typography color="error" variant="body2">{addMemberError}</Typography>}
+            <FormControl fullWidth>
+              <InputLabel>Usuario</InputLabel>
+              <Select
+                value={selectedUserId}
+                label="Usuario"
+                onChange={e => setSelectedUserId(e.target.value)}
+              >
+                {availableUsers.map(u => (
+                  <MenuItem key={u.id} value={u.id}>
+                    {u.firstName} {u.lastName} — {u.email}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <FormControl fullWidth>
+              <InputLabel>Rol en la ONG</InputLabel>
+              <Select
+                value={selectedRole}
+                label="Rol en la ONG"
+                onChange={e => setSelectedRole(e.target.value)}
+              >
+                <MenuItem value="REPRESENTATIVE">Representante</MenuItem>
+                <MenuItem value="COORDINATOR">Coordinador</MenuItem>
+                <MenuItem value="COLLABORATOR">Colaborador</MenuItem>
+              </Select>
+            </FormControl>
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCloseAddMember}>Cancelar</Button>
+          <Button variant="contained" onClick={handleAddMember} disabled={addingMember || !selectedUserId}>
+            {addingMember ? 'Agregando...' : 'Agregar'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+>>>>>>> 406f242aa878c31b825e3c5164a385ab7c074106
     </Box>
   );
 }

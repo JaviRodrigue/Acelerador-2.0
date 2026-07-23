@@ -10,8 +10,17 @@ import {
   UseGuards,
   Request,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { UserRole } from '../../../database/enums';
+import { Public } from '../../auth/decorators/public.decorator';
 import { Roles } from '../../auth/decorators/roles.decorator';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../../auth/guards/roles.guard';
@@ -21,7 +30,9 @@ import { UpdateParticipantStatusDto } from './dto/update-participant-status.dto'
 import { EditionParticipantService } from './edition_participant.service';
 import { MyParticipationStatusResponseDto } from './dto/my-participation-status-response.dto';
 import { ActiveParticipantResponseDto } from './dto/active-participants-response.dto';
+import { RegisterParticipantDto } from './dto/register-participant.dto';
 
+@ApiTags('Edition Participant')
 @Controller('edition-participant')
 @UseGuards(JwtAuthGuard)
 export class EditionParticipantController {
@@ -29,14 +40,52 @@ export class EditionParticipantController {
     private readonly editionParticipantService: EditionParticipantService,
   ) {}
 
+  @Public()
+  @Post('register')
+  @ApiOperation({
+    summary: 'Inscripción pública de alumnos — no requiere autenticación',
+  })
+  @ApiBody({ type: RegisterParticipantDto })
+  @ApiResponse({
+    status: 201,
+    description: 'Registro exitoso, pendiente de validación por ONG',
+  })
+  @ApiResponse({ status: 400, description: 'La convocatoria no está abierta' })
+  @ApiResponse({
+    status: 409,
+    description: 'Ya estás registrado en esta edición',
+  })
+  async registerPublic(
+    @Body() dto: RegisterParticipantDto,
+  ): Promise<{ message: string; participationId: string }> {
+    return this.editionParticipantService.registerPublic(dto);
+  }
+
   @Post()
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Create a new edition participant' })
+  @ApiBody({ type: CreateEditionParticipantDto })
+  @ApiResponse({
+    status: 201,
+    description: 'Edition participant created successfully',
+  })
+  @ApiResponse({ status: 400, description: 'Bad Request' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   create(@Body() createDto: CreateEditionParticipantDto) {
     return this.editionParticipantService.create(createDto);
   }
 
   @Get()
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Find all edition participants' })
+  @ApiQuery({ name: 'editionId', required: false, type: String })
+  @ApiResponse({
+    status: 200,
+    description: 'Edition participants returned successfully',
+  })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   findAll(@Query('editionId') editionId?: string) {
     return this.editionParticipantService.findAll(editionId);
   }
@@ -68,6 +117,15 @@ export class EditionParticipantController {
   }
 
   @Get(':id')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Find an edition participant by ID' })
+  @ApiParam({ name: 'id', type: String, description: 'Edition participant ID' })
+  @ApiResponse({
+    status: 200,
+    description: 'Edition participant returned successfully',
+  })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 404, description: 'Edition participant not found' })
   findOne(@Param('id') id: string) {
     return this.editionParticipantService.findOne(id);
   }
@@ -94,6 +152,16 @@ export class EditionParticipantController {
   @Patch(':id')
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Update an edition participant' })
+  @ApiParam({ name: 'id', type: String, description: 'Edition participant ID' })
+  @ApiBody({ type: UpdateEditionParticipantDto })
+  @ApiResponse({
+    status: 200,
+    description: 'Edition participant updated successfully',
+  })
+  @ApiResponse({ status: 400, description: 'Bad Request' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   update(
     @Param('id') id: string,
     @Body() updateDto: UpdateEditionParticipantDto,
@@ -104,6 +172,14 @@ export class EditionParticipantController {
   @Delete(':id')
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Delete an edition participant' })
+  @ApiParam({ name: 'id', type: String, description: 'Edition participant ID' })
+  @ApiResponse({
+    status: 200,
+    description: 'Edition participant deleted successfully',
+  })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   remove(@Param('id') id: string) {
     return this.editionParticipantService.remove(id);
   }

@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { TeamMessage } from './entities/team_message.entity';
 import { Team } from '../team/entities/team.entity';
+import { UserRole } from '../../user/user_role/entities/user_role.entity';
 import { TeamMessageResponseDto } from './dto/team-message-response.dto';
 import { CreateTeamMessageDto } from './dto/create-team-message.dto';
 
@@ -13,7 +14,30 @@ export class TeamMessageService {
     private readonly messageRepository: Repository<TeamMessage>,
     @InjectRepository(Team)
     private readonly teamRepository: Repository<Team>,
+    @InjectRepository(UserRole)
+    private readonly userRoleRepository: Repository<UserRole>,
   ) {}
+
+  /**
+   * Obtiene el primer rol de cada usuario en un batch.
+   */
+  private async getUserRoleMap(userIds: string[]): Promise<Map<string, string>> {
+    if (userIds.length === 0) return new Map();
+
+    const userRoles = await this.userRoleRepository
+      .createQueryBuilder('ur')
+      .leftJoinAndSelect('ur.role', 'role')
+      .where('ur.user_id IN (:...userIds)', { userIds })
+      .getMany();
+
+    const map = new Map<string, string>();
+    for (const ur of userRoles) {
+      if (!map.has(ur.userId)) {
+        map.set(ur.userId, ur.role.name);
+      }
+    }
+    return map;
+  }
 
   async findByTeam(teamId: string): Promise<TeamMessageResponseDto[]> {
     const team = await this.teamRepository.findOne({ where: { id: teamId } });
@@ -28,7 +52,10 @@ export class TeamMessageService {
       .orderBy('msg.created_at', 'ASC')
       .getMany();
 
-    return messages.map(TeamMessageResponseDto.from);
+    const userIds = [...new Set(messages.map((m) => m.userId))];
+    const roleMap = await this.getUserRoleMap(userIds);
+
+    return messages.map((m) => TeamMessageResponseDto.from(m, roleMap.get(m.userId)));
   }
 
   async create(
@@ -54,6 +81,8 @@ export class TeamMessageService {
       .where('msg.id = :id', { id: saved.id })
       .getOne();
 
-    return TeamMessageResponseDto.from(full);
+    const roleMap = await this.getUserRoleMap([userId]);
+
+    return TeamMessageResponseDto.from(full, roleMap.get(userId));
   }
 }

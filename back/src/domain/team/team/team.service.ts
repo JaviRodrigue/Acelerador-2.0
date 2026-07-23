@@ -3,10 +3,11 @@ import {
   NotFoundException,
   ForbiddenException,
   ConflictException,
+  BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, In } from 'typeorm';
-import { TeamStatus, UserRole } from '../../../database/enums';
+import { TeamStatus, UserRole, ParticipantStatus } from '../../../database/enums';
 import { Team } from './entities/team.entity';
 import { CreateTeamDto } from './dto/create-team.dto';
 import { UpdateTeamDto } from './dto/update-team.dto';
@@ -244,11 +245,22 @@ export class TeamService {
       );
     }
 
+    if (participant.status !== ParticipantStatus.APPROVED) {
+      throw new BadRequestException(
+        'El participante debe tener estado "Aprobado" para ser asignado a un equipo',
+      );
+    }
+
     const assignment = this.teamParticipantRepository.create({
       teamId: dto.teamId,
       participantId: dto.participantId,
     });
     await this.teamParticipantRepository.save(assignment);
+
+    await this.editionParticipantRepository.update(dto.participantId, {
+      status: ParticipantStatus.ASSIGNED,
+    });
+
     return { message: 'Participante asignado correctamente' };
   }
 
@@ -295,6 +307,11 @@ export class TeamService {
         'El participante no está asignado a este equipo',
       );
     }
+
+    await this.editionParticipantRepository.update(dto.participantId, {
+      status: ParticipantStatus.APPROVED,
+    });
+
     return { message: 'Participante removido del equipo' };
   }
 

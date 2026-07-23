@@ -1,13 +1,23 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   Box, Typography, Button, Paper, Chip, Avatar, Stack, Divider, CircularProgress,
+  Dialog, DialogTitle, DialogContent, DialogActions,
+  FormControl, InputLabel, Select, MenuItem, IconButton,
 } from '@mui/material';
-import { ArrowBack } from '@mui/icons-material';
-import { getTeam } from '../api/teams.service';
+import { ArrowBack, PersonAdd, Close } from '@mui/icons-material';
+import { useAuth } from '../hooks/useAuth';
+import { getTeam, assignParticipant, removeParticipant, assignMentor, removeMentor } from '../api/teams.service';
+import { getParticipants } from '../api/participants.service';
+import { getMentors } from '../api/mentors.service';
+import { getProjects, assignProjectToTeam } from '../api/projects.service';
+import TeamForum from '../components/equipos/TeamForum';
 import { getApiError } from '../api/auth.service';
 import type { TeamDetail, TeamStatus } from '../types/team';
-import type { ProjectStatus } from '../types/project';
+import type { ProjectStatus, Project } from '../types/project';
+import type { EditionParticipant } from '../types/participant';
+import { PARTICIPANT_STATUS_LABELS } from '../types/participant';
+import type { EditionMentor } from '../types/mentor';
 import { TEAM_STATUS_LABELS } from '../types/team';
 import { PROJECT_STATUS_LABELS } from '../types/project';
 
@@ -32,18 +42,131 @@ function projectStatusCfg(status: string) {
 export default function TeamDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const isAdmin = user?.roles?.includes('ADMIN');
+  const isMentor = user?.roles?.includes('MENTOR');
+  const canManage = isAdmin || isMentor;
+
   const [team, setTeam] = useState<TeamDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  // Data for management
+  const [allParticipants, setAllParticipants] = useState<EditionParticipant[]>([]);
+  const [allMentors, setAllMentors] = useState<EditionMentor[]>([]);
+  const [allProjects, setAllProjects] = useState<Project[]>([]);
+
+  // Project assignment
+  const [assignOpen, setAssignOpen] = useState(false);
+  const [assignProjectId, setAssignProjectId] = useState('');
+
+  // Members management
+  const [addPartOpen, setAddPartOpen] = useState(false);
+  const [addMentorOpen, setAddMentorOpen] = useState(false);
 
   useEffect(() => {
     if (!id) return;
     setLoading(true);
     getTeam(id)
-      .then(data => setTeam(data))
+      .then(async data => {
+        setTeam(data);
+        const editionId = data.editionId;
+        if (editionId) {
+          const [parts, ments, projs] = await Promise.all([
+            getParticipants(editionId).catch(() => []),
+            getMentors(editionId).catch(() => []),
+            getProjects(editionId).catch(() => []),
+          ]);
+          setAllParticipants(parts);
+          setAllMentors(ments);
+          setAllProjects(projs);
+        }
+      })
       .catch(e => setError(getApiError(e)))
       .finally(() => setLoading(false));
   }, [id]);
+
+  const refreshTeam = async () => {
+    if (!id) return;
+    const data = await getTeam(id);
+    setTeam(data);
+    return data;
+  };
+
+  // ─── Handlers ───
+
+  const handleAssignProject = async () => {
+    if (!assignProjectId || !id) return;
+    try {
+      await assignProjectToTeam(assignProjectId, id);
+      setAssignOpen(false);
+      setAssignProjectId('');
+      const [data, projs] = await Promise.all([
+        refreshTeam(),
+        getProjects(team?.editionId).catch(() => []),
+      ]);
+      if (data) setTeam(data);
+      setAllProjects(projs);
+    } catch (e) {
+      setError(getApiError(e));
+    }
+  };
+
+  const handleAddParticipant = async (participantId: string) => {
+    if (!id) return;
+    try {
+      await assignParticipant({ teamId: id, participantId });
+      await refreshTeam();
+      setAddPartOpen(false);
+    } catch (e) {
+      setError(getApiError(e));
+    }
+  };
+
+  const handleAddMentor = async (mentorId: string) => {
+    if (!id) return;
+    try {
+      await assignMentor({ teamId: id, mentorId });
+      await refreshTeam();
+      setAddMentorOpen(false);
+    } catch (e) {
+      setError(getApiError(e));
+    }
+  };
+
+  const handleRemoveParticipant = async (participantId: string) => {
+    if (!id) return;
+    try {
+      await removeParticipant({ teamId: id, participantId });
+      await refreshTeam();
+    } catch (e) {
+      setError(getApiError(e));
+    }
+  };
+
+  const handleRemoveMentor = async (mentorId: string) => {
+    if (!id) return;
+    try {
+      await removeMentor({ teamId: id, mentorId });
+      await refreshTeam();
+    } catch (e) {
+      setError(getApiError(e));
+    }
+  };
+
+  const unassignedParticipants = useMemo(() => {
+    const assignedIds = new Set(team?.participants?.map((p: any) => p.participant.id) ?? []);
+    return allParticipants.filter(p => !assignedIds.has(p.id) && p.status === 'APPROVED');
+  }, [team, allParticipants]);
+
+  const unassignedMentors = useMemo(() => {
+    const assignedIds = new Set(team?.mentors?.map((m: any) => m.mentor.id) ?? []);
+    return allMentors.filter(m => !assignedIds.has(m.id));
+  }, [team, allMentors]);
+
+  const availableProjects = useMemo(() => {
+    return allProjects.filter(p => !p.team || p.team.id === id);
+  }, [allProjects, id]);
 
   if (loading) {
     return (
@@ -68,7 +191,7 @@ export default function TeamDetailPage() {
 
   const tc = TEAM_STATUS_CFG[team.status];
   const members = team.participants ?? [];
-  const mentors = team.mentors ?? [];
+  const mentores = team.mentors ?? [];
 
   return (
     <Box sx={{ bgcolor: '#F8FAFC', minHeight: '100vh', p: 3 }}>
@@ -95,16 +218,30 @@ export default function TeamDetailPage() {
               Proyecto
             </Typography>
             {team.project ? (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <Typography variant="body1">{team.project.title}</Typography>
-                <Chip
-                  label={PROJECT_STATUS_LABELS[team.project.status as ProjectStatus] || team.project.status}
-                  size="small"
-                  sx={{ bgcolor: projectStatusCfg(team.project.status).bg, color: projectStatusCfg(team.project.status).color, fontWeight: 600 }}
-                />
+              <Box>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
+                  <Typography variant="body1">{team.project.title}</Typography>
+                  <Chip
+                    label={PROJECT_STATUS_LABELS[team.project.status as ProjectStatus] || team.project.status}
+                    size="small"
+                    sx={{ bgcolor: projectStatusCfg(team.project.status).bg, color: projectStatusCfg(team.project.status).color, fontWeight: 600 }}
+                  />
+                </Box>
+                {canManage && (
+                  <Button size="small" variant="outlined" onClick={() => { setAssignOpen(true); setAssignProjectId(''); }}>
+                    Cambiar proyecto
+                  </Button>
+                )}
               </Box>
             ) : (
-              <Typography variant="body1" color="text.secondary">Sin proyecto asignado</Typography>
+              <Box>
+                <Typography variant="body1" color="text.secondary" sx={{ mb: 1 }}>Sin proyecto asignado</Typography>
+                {canManage && (
+                  <Button size="small" variant="outlined" onClick={() => { setAssignOpen(true); setAssignProjectId(''); }}>
+                    Asignar proyecto
+                  </Button>
+                )}
+              </Box>
             )}
           </Box>
 
@@ -113,20 +250,20 @@ export default function TeamDetailPage() {
           {/* Mentors */}
           <Box>
             <Typography variant="subtitle2" sx={{ color: 'text.secondary', mb: 1.5, textTransform: 'uppercase', fontWeight: 600, letterSpacing: 0.5 }}>
-              {mentors.length === 1 ? 'Mentor' : 'Mentores'} ({mentors.length})
+              {mentores.length === 1 ? 'Mentor' : 'Mentores'} ({mentores.length})
             </Typography>
-            {mentors.length === 0 ? (
-              <Typography variant="body2" color="text.secondary">Sin mentores asignados</Typography>
+            {mentores.length === 0 ? (
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Sin mentores asignados</Typography>
             ) : (
-              <Stack spacing={1}>
-                {mentors.map(tm => {
+              <Stack spacing={1} sx={{ mb: 1 }}>
+                {mentores.map(tm => {
                   const m = tm.mentor;
                   return (
                     <Box key={tm.id} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                       <Avatar sx={{ width: 32, height: 32, fontSize: '0.8rem', bgcolor: 'primary.main' }}>
                         {m.user.firstName.charAt(0)}{m.user.lastName.charAt(0)}
                       </Avatar>
-                      <Box>
+                      <Box sx={{ flex: 1 }}>
                         <Typography variant="body2" sx={{ fontWeight: 600 }}>
                           {m.user.firstName} {m.user.lastName}
                         </Typography>
@@ -134,10 +271,20 @@ export default function TeamDetailPage() {
                           {m.user.email}{m.organization ? ` · ${m.organization.name}` : ''}
                         </Typography>
                       </Box>
+                      {isAdmin && (
+                        <IconButton size="small" color="error" onClick={() => handleRemoveMentor(m.id)} title="Quitar mentor">
+                          <Close fontSize="small" />
+                        </IconButton>
+                      )}
                     </Box>
                   );
                 })}
               </Stack>
+            )}
+            {isAdmin && (
+              <Button size="small" startIcon={<PersonAdd />} onClick={() => setAddMentorOpen(true)}>
+                + Mentor
+              </Button>
             )}
           </Box>
 
@@ -149,9 +296,9 @@ export default function TeamDetailPage() {
               Participantes ({members.length})
             </Typography>
             {members.length === 0 ? (
-              <Typography variant="body2" color="text.secondary">Sin participantes</Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Sin participantes</Typography>
             ) : (
-              <Stack spacing={1}>
+              <Stack spacing={1} sx={{ mb: 1 }}>
                 {members.map(tp => {
                   const p = tp.participant;
                   return (
@@ -159,7 +306,7 @@ export default function TeamDetailPage() {
                       <Avatar sx={{ width: 32, height: 32, fontSize: '0.8rem', bgcolor: 'grey.400' }}>
                         {p.user.firstName.charAt(0)}{p.user.lastName.charAt(0)}
                       </Avatar>
-                      <Box>
+                      <Box sx={{ flex: 1 }}>
                         <Typography variant="body2" sx={{ fontWeight: 600 }}>
                           {p.user.firstName} {p.user.lastName}
                         </Typography>
@@ -167,14 +314,98 @@ export default function TeamDetailPage() {
                           {p.user.email}{p.organization ? ` · ${p.organization.name}` : ''}
                         </Typography>
                       </Box>
+                      {isAdmin && (
+                        <IconButton size="small" color="error" onClick={() => handleRemoveParticipant(p.id)} title="Quitar participante">
+                          <Close fontSize="small" />
+                        </IconButton>
+                      )}
                     </Box>
                   );
                 })}
               </Stack>
             )}
+            {isAdmin && (
+              <Button size="small" startIcon={<PersonAdd />} onClick={() => setAddPartOpen(true)}>
+                + Participante
+              </Button>
+            )}
           </Box>
         </Stack>
       </Paper>
+
+      {/* ─── Assign Project Dialog ─── */}
+      <Dialog open={assignOpen} onClose={() => setAssignOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>Asignar proyecto</DialogTitle>
+        <DialogContent>
+          <FormControl fullWidth sx={{ mt: 1 }}>
+            <InputLabel>Proyecto</InputLabel>
+            <Select value={assignProjectId} label="Proyecto" onChange={e => setAssignProjectId(e.target.value)}>
+              {availableProjects.map(p => (
+                <MenuItem key={p.id} value={p.id}>{p.title} {p.team ? `(asignado a ${p.team.name})` : ''}</MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setAssignOpen(false)}>Cancelar</Button>
+          <Button variant="contained" onClick={handleAssignProject} disabled={!assignProjectId}>Asignar</Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* ─── Add Participant Dialog ─── */}
+      <Dialog open={addPartOpen} onClose={() => setAddPartOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>Agregar participante</DialogTitle>
+        <DialogContent>
+          {unassignedParticipants.length === 0 ? (
+            <Typography color="text.secondary" sx={{ py: 2 }}>No hay participantes disponibles</Typography>
+          ) : (
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, pt: 1 }}>
+              {unassignedParticipants.map(p => (
+                <Button
+                  key={p.id}
+                  variant="outlined"
+                  fullWidth
+                  onClick={() => handleAddParticipant(p.id)}
+                  sx={{ justifyContent: 'flex-start', textTransform: 'none' }}
+                >
+                  {p.user?.firstName} {p.user?.lastName} — {p.user?.email} ({PARTICIPANT_STATUS_LABELS[p.status]})
+                </Button>
+              ))}
+            </Box>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setAddPartOpen(false)}>Cancelar</Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* ─── Add Mentor Dialog ─── */}
+      <Dialog open={addMentorOpen} onClose={() => setAddMentorOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>Agregar mentor</DialogTitle>
+        <DialogContent>
+          {unassignedMentors.length === 0 ? (
+            <Typography color="text.secondary" sx={{ py: 2 }}>No hay mentores disponibles</Typography>
+          ) : (
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, pt: 1 }}>
+              {unassignedMentors.map(m => (
+                <Button
+                  key={m.id}
+                  variant="outlined"
+                  fullWidth
+                  onClick={() => handleAddMentor(m.id)}
+                  sx={{ justifyContent: 'flex-start', textTransform: 'none' }}
+                >
+                  {m.user?.firstName} {m.user?.lastName} — {m.user?.email}
+                </Button>
+              ))}
+            </Box>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setAddMentorOpen(false)}>Cancelar</Button>
+        </DialogActions>
+      </Dialog>
+      <TeamForum teamId={id!} />
     </Box>
   );
 }

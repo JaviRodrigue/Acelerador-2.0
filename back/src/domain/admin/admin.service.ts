@@ -23,6 +23,10 @@ import { OrganizationMember } from '../organization/organization_member/entities
 import { Role } from '../user/role/entities/role.entity';
 import { UserRole as UserRoleEntity } from '../user/user_role/entities/user_role.entity';
 import { EnrollMentorDto } from './dto/enroll-mentor.dto';
+import {
+  OngReportResponseDto,
+  CompanyReportResponseDto,
+} from './dto/organization-report-response.dto';
 import * as bcrypt from 'bcrypt';
 
 @Injectable()
@@ -163,5 +167,55 @@ export class AdminService {
 
       return savedUser;
     });
+  }
+
+  async getOngReport(editionId: string): Promise<OngReportResponseDto[]> {
+    const participants = await this.editionParticipantRepository
+      .createQueryBuilder('ep')
+      .leftJoinAndSelect('ep.organization', 'organization')
+      .where('ep.edition_id = :editionId', { editionId })
+      .getMany();
+
+    const byOrg = new Map<string, { org: any; participants: any[] }>();
+    for (const ep of participants) {
+      if (!ep.organization) continue;
+      if (!byOrg.has(ep.organizationId)) {
+        byOrg.set(ep.organizationId, {
+          org: ep.organization,
+          participants: [],
+        });
+      }
+      byOrg.get(ep.organizationId)!.participants.push(ep);
+    }
+
+    return Array.from(byOrg.values()).map(({ org, participants }) =>
+      OngReportResponseDto.from(org, participants),
+    );
+  }
+
+  async getCompanyReport(
+    editionId: string,
+  ): Promise<CompanyReportResponseDto[]> {
+    const mentors = await this.editionMentorRepository
+      .createQueryBuilder('em')
+      .leftJoinAndSelect('em.organization', 'organization')
+      .where('em.edition_id = :editionId', { editionId })
+      .getMany();
+
+    const byOrg = new Map<string, { org: any; mentors: any[] }>();
+    for (const em of mentors) {
+      if (!em.organization) continue;
+      if (!byOrg.has(em.organizationId)) {
+        byOrg.set(em.organizationId, {
+          org: em.organization,
+          mentors: [],
+        });
+      }
+      byOrg.get(em.organizationId)!.mentors.push(em);
+    }
+
+    return Array.from(byOrg.values()).map(({ org, mentors }) =>
+      CompanyReportResponseDto.from(org, mentors),
+    );
   }
 }

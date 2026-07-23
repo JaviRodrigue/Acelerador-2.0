@@ -1,4 +1,3 @@
-// src/components/layout/Sidebar.tsx
 import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { Drawer, List, ListItem, ListItemButton, ListItemText, Toolbar } from '@mui/material';
@@ -8,10 +7,11 @@ const drawerWidth = 240;
 
 const ROLE_ACCESS: Record<string, string[]> = {
   Dashboard:    ['ADMIN', 'PARTICIPANT', 'MENTOR', 'NGO_MANAGER', 'COMPANY_MANAGER', 'JUDGE'],
-  Participantes: ['ADMIN', 'MENTOR'],
+  Participantes: ['MENTOR'],
   Ediciones:    ['ADMIN'],
-  Mentores:     ['ADMIN'],
-  ONGs:         ['ADMIN', 'NGO_MANAGER'],
+  ONGs:         ['ADMIN'],
+  usuariosAdmin: ['ADMIN'],
+  usuariosNGO:  ['NGO_MANAGER'],
   Equipos:      ['ADMIN', 'PARTICIPANT', 'MENTOR'],
   Seguimiento:  ['ADMIN', 'PARTICIPANT', 'MENTOR'],
   Perfil:       ['ADMIN', 'PARTICIPANT', 'MENTOR', 'NGO_MANAGER', 'COMPANY_MANAGER', 'JUDGE'],
@@ -23,16 +23,17 @@ const Sidebar: React.FC = () => {
   const userRoles = user?.roles ?? [];
 
   const navItems = [
-    { name: 'Dashboard', path: '/dashboard' },
-    { name: 'Participantes', path: '/participantes' },
-    { name: 'Ediciones', path: '/ediciones' },
-    { name: 'Mentores', path: '/mentores' },
-    { name: 'ONGs', path: '/ongs' },
-    { name: 'Equipos', path: '/equipos' },
-    { name: 'Seguimiento', path: '/seguimiento' },
-    { name: 'Perfil', path: '/perfil' },
+    { name: 'Dashboard', key: 'Dashboard', path: '/dashboard' },
+    { name: 'Participantes', key: 'Participantes', path: '/participantes' },
+    { name: 'Ediciones', key: 'Ediciones', path: '/ediciones' },
+    { name: 'Usuarios', key: 'usuariosAdmin', path: '/usuarios' },
+    { name: 'ONGs', key: 'ONGs', path: '/ongs' },
+    { name: 'Usuarios', key: 'usuariosNGO', path: '/validar-participantes' },
+    { name: 'Equipos', key: 'Equipos', path: '/equipos' },
+    { name: 'Seguimiento', key: 'Seguimiento', path: '/seguimiento' },
+    { name: 'Perfil', key: 'Perfil', path: '/perfil' },
   ].filter(item => {
-    const allowed = ROLE_ACCESS[item.name];
+    const allowed = ROLE_ACCESS[item.key];
     return allowed ? userRoles.some(r => allowed.includes(r)) : true;
   });
 
@@ -48,7 +49,7 @@ const Sidebar: React.FC = () => {
       <Toolbar /> 
       <List>
         {navItems.map((item) => (
-          <ListItem key={item.name} disablePadding>
+          <ListItem key={item.key} disablePadding>
             <ListItemButton
               component={NavLink}
               to={item.path}

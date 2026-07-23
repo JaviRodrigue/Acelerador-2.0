@@ -40,3 +40,33 @@ export interface PaginatedUsersResponseDto {
   totalPages: number;
 }
 
+export interface UserFilterResponse {
+  id: string;
+  firstName: string;
+  lastName: string;
+  fullName: string;
+  email: string;
+  avatarUrl: string | null;
+  active: boolean;
+  roles: string[];
+  createdAt: string;
+  editionStatus?: string;
+  editionRole?: string;
+}
+
+export interface PaginatedUserFilterResponse {
+  data: UserFilterResponse[];
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface CreateUserDto {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  role?: UserRole;
+}
+

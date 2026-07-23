@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, CardContent, Typography, Box, Stack, TextField, Button, CircularProgress } from '@mui/material';
+import { Card, CardContent, Typography, Box, Stack, TextField, Button, CircularProgress, MenuItem } from '@mui/material';
 import { addObservation } from '../../api/followups.service';
 import { Team } from '../../types/team';
 import { AxiosError } from 'axios';
@@ -55,13 +55,14 @@ const ObservationForm: React.FC<ObservationFormProps> = ({ teams, onNewObservati
               label="Seleccionar equipo"
               value={teamId}
               onChange={(e) => setTeamId(e.target.value)}
-              SelectProps={{ native: true }}
             >
-              <option value=""></option>
+              <MenuItem value="">
+                <em>Ninguno</em>
+              </MenuItem>
               {teams.map(team => (
-                <option key={team.id} value={team.id}>
+                <MenuItem key={team.id} value={team.id}>
                   {team.name}
-                </option>
+                </MenuItem>
               ))}
             </TextField>
             <TextField
