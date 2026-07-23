@@ -9,7 +9,6 @@ import {
   Unique,
 } from 'typeorm';
 import { MentorStatus } from '../../../../database/enums';
-import { Followup } from '../../../followup/entities/followup.entity';
 import { Organization } from '../../../organization/organization/entities/organization.entity';
 import { TeamMentor } from '../../../team/team_mentor/entities/team_mentor.entity';
 import { User } from '../../../user/user/entities/user.entity';
@@ -66,7 +65,4 @@ export class EditionMentor {
 
   @OneToMany(() => TeamMentor, (mentor) => mentor.mentor)
   teamAssignments: TeamMentor[];
-
-  @OneToMany(() => Followup, (followup) => followup.mentor)
-  followups: Followup[];
 }

@@ -1,4 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { FollowupCategory } from '../../../database/enums';
 
 export class FollowupResponseDto {
   @ApiProperty({ description: 'ID del seguimiento', example: 'uuid' })
@@ -15,43 +16,49 @@ export class FollowupResponseDto {
   teamName: string | null;
 
   @ApiProperty({
-    description: 'Nombre completo del mentor',
+    description: 'ID del autor',
+    example: 'uuid',
+  })
+  authorId: string;
+
+  @ApiProperty({
+    description: 'Nombre completo del autor',
     example: 'Juan Pérez',
     nullable: true,
   })
-  mentorName: string | null;
+  authorName: string | null;
+
+  @ApiPropertyOptional({
+    description: 'ID del participante (si es observación individual)',
+    example: 'uuid',
+  })
+  participantId?: string | null;
+
+  @ApiPropertyOptional({
+    description: 'Nombre del participante',
+    example: 'María López',
+    nullable: true,
+  })
+  participantName?: string | null;
 
   @ApiProperty({
-    description: 'Observaciones generales',
+    description: 'Contenido de la observación',
     example: 'El equipo avanzó bien.',
-    nullable: true,
   })
-  observations: string | null;
+  content: string;
 
   @ApiProperty({
-    description: 'Alertas o puntos de atención',
-    example: 'Falta coordinación.',
-    nullable: true,
+    description: 'Categoría de la observación',
+    enum: FollowupCategory,
+    example: FollowupCategory.AVANCE,
   })
-  alerts: string | null;
+  category: FollowupCategory;
 
   @ApiProperty({
-    description: 'Indica si tiene alertas cargadas',
+    description: 'Indica si es una alerta crítica',
     example: false,
   })
-  hasAlerts: boolean;
-
-  @ApiProperty({
-    description: 'Nivel de participación del equipo',
-    example: 'HIGH',
-  })
-  participationLevel: string;
-
-  @ApiProperty({
-    description: 'Si el equipo asistió a la reunión',
-    example: true,
-  })
-  attendance: boolean;
+  isAlert: boolean;
 
   @ApiProperty({
     description: 'Fecha de creación',
@@ -65,16 +72,27 @@ export class FollowupResponseDto {
     dto.teamId = f.teamId;
     dto.teamName = f.team?.name ?? null;
 
-    const firstName = f.mentor?.user?.firstName ?? '';
-    const lastName = f.mentor?.user?.lastName ?? '';
-    dto.mentorName =
-      firstName === '' && lastName === '' ? null : firstName + ' ' + lastName;
+    dto.authorId = f.authorId ?? f.author?.id ?? '';
+    const authorFirst = f.author?.firstName ?? '';
+    const authorLast = f.author?.lastName ?? '';
+    dto.authorName =
+      authorFirst === '' && authorLast === ''
+        ? null
+        : authorFirst + ' ' + authorLast;
 
-    dto.observations = f.observations ?? null;
-    dto.alerts = f.alerts ?? null;
-    dto.hasAlerts = !!(f.alerts && f.alerts.trim().length > 0);
-    dto.participationLevel = f.participationLevel;
-    dto.attendance = f.attendance;
+    dto.participantId = f.participantId ?? null;
+    if (f.participant) {
+      const pFirst = f.participant.firstName ?? '';
+      const pLast = f.participant.lastName ?? '';
+      dto.participantName =
+        pFirst === '' && pLast === '' ? null : pFirst + ' ' + pLast;
+    } else {
+      dto.participantName = null;
+    }
+
+    dto.content = f.content ?? '';
+    dto.category = f.category ?? FollowupCategory.OBSERVACION_GENERAL;
+    dto.isAlert = f.isAlert ?? false;
     dto.createdAt = f.createdAt;
 
     return dto;

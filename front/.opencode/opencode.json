@@ -7,5 +7,12 @@
     "paths": [
       "C:\\Users\\Juanchi\\.config\\opencode\\skills"
     ]
+  },
+  "mcp": {
+    "chrome-devtools": {
+      "type": "local",
+      "command": ["npx", "-y", "chrome-devtools-mcp@latest", "--autoConnect", "--channel=stable"],
+      "enabled": true
+    }
   }
 }

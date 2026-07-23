@@ -2,10 +2,10 @@ export class MentorAlertResponseDto {
   followupId: string;
   teamId: string;
   teamName: string;
-  mentorName: string;
-  alerts: string;
-  participationLevel: string;
-  attendance: boolean;
+  authorName: string;
+  content: string;
+  category: string;
+  isAlert: boolean;
   createdAt: Date;
 
   static from(followup: any): MentorAlertResponseDto {
@@ -14,13 +14,13 @@ export class MentorAlertResponseDto {
     dto.followupId = followup.id;
     dto.teamId = followup.team?.id ?? '';
     dto.teamName = followup.team?.name ?? '';
-    dto.mentorName =
-      (followup.mentor?.user?.firstName ?? '') +
+    dto.authorName =
+      (followup.author?.firstName ?? '') +
       ' ' +
-      (followup.mentor?.user?.lastName ?? '');
-    dto.alerts = followup.alerts;
-    dto.participationLevel = followup.participationLevel;
-    dto.attendance = followup.attendance;
+      (followup.author?.lastName ?? '');
+    dto.content = followup.content ?? '';
+    dto.category = followup.category ?? 'OBSERVACION_GENERAL';
+    dto.isAlert = followup.isAlert ?? false;
     dto.createdAt = followup.createdAt;
 
     return dto;

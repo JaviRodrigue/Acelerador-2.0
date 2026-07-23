@@ -114,3 +114,9 @@ export enum MilestoneStatus {
   PENDING = 'PENDING',
   COMPLETED = 'COMPLETED',
 }
+
+export enum FollowupCategory {
+  AVANCE = 'AVANCE',
+  ALERTA = 'ALERTA',
+  OBSERVACION_GENERAL = 'OBSERVACION_GENERAL',
+}

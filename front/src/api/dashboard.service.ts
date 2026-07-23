@@ -21,10 +21,10 @@ export interface MentorAlert {
   followupId: string;
   teamId: string;
   teamName: string;
-  mentorName: string;
-  alerts: string;
-  participationLevel: string;
-  attendance: boolean;
+  authorName: string;
+  content: string;
+  category: string;
+  isAlert: boolean;
   createdAt: string;
 }
 
@@ -49,7 +49,6 @@ export interface TeamProgress {
   totalFollowups: number;
   lastObservation: string | null;
   hasAlerts: boolean;
-  lastAttendance: boolean | null;
 }
 
 export async function getDashboardData(): Promise<DashboardData> {

@@ -6,7 +6,7 @@ import {
   IsBoolean,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { ParticipationLevel } from '../../../database/enums';
+import { FollowupCategory } from '../../../database/enums';
 
 export class CreateFollowupDto {
   @ApiProperty({
@@ -16,34 +16,34 @@ export class CreateFollowupDto {
   @IsUUID()
   teamId: string;
 
-  @ApiPropertyOptional({
-    description: 'Observaciones generales sobre el equipo',
-    example: 'El equipo avanzó bien esta semana',
+  @ApiProperty({
+    description: 'Contenido de la observación',
+    example: 'El equipo avanzó bien en la sprint actual',
   })
-  @IsOptional()
   @IsString()
-  observations?: string;
-
-  @ApiPropertyOptional({
-    description: 'Alertas o puntos de atención',
-    example: 'Falta coordinación interna',
-  })
-  @IsOptional()
-  @IsString()
-  alerts?: string;
+  content: string;
 
   @ApiProperty({
-    description: 'Nivel de participación del equipo',
-    enum: ParticipationLevel,
-    example: ParticipationLevel.HIGH,
+    description: 'Categoría de la observación',
+    enum: FollowupCategory,
+    example: FollowupCategory.AVANCE,
   })
-  @IsEnum(ParticipationLevel)
-  participationLevel: ParticipationLevel;
+  @IsEnum(FollowupCategory)
+  category: FollowupCategory;
 
-  @ApiProperty({
-    description: 'Si el equipo asistió a la reunión',
-    example: true,
+  @ApiPropertyOptional({
+    description: 'Marcar como alerta crítica para el admin',
+    example: false,
   })
+  @IsOptional()
   @IsBoolean()
-  attendance: boolean;
+  isAlert?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'ID del participante (si es observación individual)',
+    example: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeee0002',
+  })
+  @IsOptional()
+  @IsUUID()
+  participantId?: string;
 }

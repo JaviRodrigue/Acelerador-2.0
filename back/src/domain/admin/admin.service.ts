@@ -61,10 +61,8 @@ export class AdminService {
     const followups = await this.followupRepository
       .createQueryBuilder('f')
       .innerJoinAndSelect('f.team', 'team')
-      .innerJoinAndSelect('f.mentor', 'editionMentor')
-      .innerJoinAndSelect('editionMentor.user', 'user')
-      .where('f.alerts IS NOT NULL')
-      .andWhere("f.alerts != ''")
+      .innerJoinAndSelect('f.author', 'author')
+      .where('f.is_alert = :isAlert', { isAlert: true })
       .orderBy('f.created_at', 'DESC')
       .getMany();
 

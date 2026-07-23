@@ -8,7 +8,6 @@ import {
 import { Add } from '@mui/icons-material';
 import { useAuth } from '../hooks/useAuth';
 import TeamCard from '../components/equipos/TeamCard';
-import TeamDetailView from '../components/equipos/TeamDetailView';
 import { getTeams, getMyTeams, createTeam, updateTeam, deleteTeam } from '../api/teams.service';
 import { getCurrentEdition, getEditions } from '../api/editions.service';
 import { getApiError } from '../api/auth.service';
@@ -22,6 +21,15 @@ const TEAM_STATUS_CFG: Record<TeamStatus, { bg: string; color: string }> = {
   WITH_ALERTS: { bg: '#FEE2E2', color: '#DC2626' },
   FINISHED:    { bg: '#F1F5F9', color: '#475569' },
 };
+
+const mapTeamMineToTeam = (tm: TeamMine): Team => ({
+  id: tm.id,
+  name: tm.name,
+  status: tm.status,
+  editionId: '',
+  project: tm.project ? { id: tm.project.id, title: tm.project.title } : null,
+  participantCount: tm.participants.length,
+});
 
 const EquiposPage: React.FC = () => {
   const { user } = useAuth();
@@ -198,11 +206,13 @@ const EquiposPage: React.FC = () => {
       )}
 
       {(isParticipant || isMentor) ? (
-        <Box>
+        <Grid container spacing={3}>
           {myTeams.map(team => (
-            <TeamDetailView key={team.id} team={team} currentUserId={user?.id ?? ''} isMentor={isMentor} />
+            <Grid item xs={12} sm={6} md={4} key={team.id}>
+              <TeamCard team={mapTeamMineToTeam(team)} />
+            </Grid>
           ))}
-        </Box>
+        </Grid>
       ) : (
         <Grid container spacing={3}>
           {teams.map(team => (
