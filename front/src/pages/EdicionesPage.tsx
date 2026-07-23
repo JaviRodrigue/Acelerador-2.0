@@ -7,7 +7,7 @@ import {
 import { Add, MoreVert, ChevronLeft, ChevronRight } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import type { EditionInfo, EditionHistoryItem, EditionDetail, EditionStatus, UpdateEditionDto } from '../types/edition';
-import { createEdition, getEdition, updateEdition, deleteEdition, getCurrentEdition, getEditionHistory } from '../api/editions.service';
+import { createEdition, getEdition, updateEdition, deleteEdition, getCurrentEdition, getEditionHistory, updateEditionStatus } from '../api/editions.service';
 import { getApiError } from '../api/auth.service';
 
 const STATUS_CFG: Record<EditionStatus, { label: string; bg: string; color: string }> = {
@@ -169,8 +169,10 @@ export default function EdicionesPage() {
         startDate: editForm.startDate,
         endDate: editForm.endDate,
       };
-      if (editStatus) dto.status = editStatus as EditionStatus;
       await updateEdition(editingEdition.id, dto);
+      if (editStatus && editStatus !== editingEdition.status) {
+        await updateEditionStatus(editingEdition.id, editStatus as EditionStatus);
+      }
       setEditDialogOpen(false);
       setEditingEdition(null);
       const [result, current] = await Promise.all([
@@ -197,7 +199,7 @@ export default function EdicionesPage() {
     if (!menuEdition) return;
     setMenuAnchor(null);
     try {
-      await updateEdition(menuEdition.id, { status: 'ARCHIVED' });
+      await updateEditionStatus(menuEdition.id, 'ARCHIVED');
       const [result, current] = await Promise.all([
         getEditionHistory(page, limit),
         getCurrentEdition().catch(() => null),

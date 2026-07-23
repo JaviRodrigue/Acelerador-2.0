@@ -200,11 +200,3 @@
 | `POST /admin/enroll-mentor` | ✅ | ❌ |
 
 ---
-
-## Summary
-
-| Metric | Count |
-|--------|-------|
-| Total backend endpoints | ~80 |
-| Consumed in frontend | ~20 |
-| Missing frontend | ~60 |

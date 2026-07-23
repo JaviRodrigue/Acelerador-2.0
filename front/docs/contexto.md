@@ -538,8 +538,6 @@ Los principales procesos actualmente manuales son:
 
 ## 18. Formato de registro
 
-### MVP
-
 Registro simple mediante:
 
 - email
@@ -578,8 +576,6 @@ No habrá automatizaciones entre estados.
 
 ## 21. Dependencias entre hitos
 
-### MVP
-
 No.
 
 Los hitos funcionarán inicialmente como:
@@ -592,7 +588,7 @@ No bloquearán funcionalidades ni flujos.
 
 ## 22. Asistencia y participación
 
-### MVP simplificado
+ simplificado
 
 La información será:
 
@@ -610,8 +606,6 @@ Los Mentores podrán registrar:
 - alertas
 
 ## 23. Validaciones críticas de datos
-
-### MVP
 
 #### Participantes
 
@@ -632,8 +626,6 @@ Los Mentores podrán registrar:
 - inicialmente pueden repetirse entre equipos
 
 ## 24. Estado general de equipo y proyecto
-
-### MVP
 
 El estado será:
 
@@ -664,8 +656,6 @@ Prioridad MVP:
 
 ## 26. Cómo se arman los equipos
 
-### MVP
-
 El armado será manual por parte de Admin. El Admin:
 
 - crea equipos
@@ -677,8 +667,6 @@ No habrá matching automático.
 
 ## 27. Qué hace el Jurado
 
-### MVP
-
 El Jurado tendrá un rol de visualización/evaluación simple. Podrá:
 
 - visualizar proyectos
@@ -689,8 +677,6 @@ No habrá scoring complejo inicialmente.
 
 ## 28. Diplomas
 
-### MVP
-
 Los diplomas:
 
 - se habilitan manualmente
@@ -699,8 +685,6 @@ Los diplomas:
 No habrá generación automática avanzada inicialmente.
 
 ## 29. Acceso de empresas a participantes
-
-### MVP
 
 Luego de finalizada la edición, las empresas participantes podrán visualizar:
 
@@ -713,8 +697,6 @@ No habrá funcionalidades avanzadas de recruiting ni exportaciones inicialmente.
 
 ## 30. Notificaciones
 
-### MVP
-
 Inicialmente:
 
 - solo emails básicos/manuales
@@ -722,8 +704,6 @@ Inicialmente:
 No habrá motor complejo de automatizaciones.
 
 ## 31. Reporting
-
-### MVP
 
 El reporting será simple:
 
