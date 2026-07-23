@@ -1,80 +1,43 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
-  Box, Typography, Button, TextField, Select, MenuItem, FormControl, InputLabel,
-  Tabs, Tab, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  Paper, Chip, IconButton, Dialog, DialogTitle, DialogContent, DialogActions,
-  CircularProgress, Alert,
+  Box, Typography, Tabs, Tab, IconButton, CircularProgress, Alert,
 } from '@mui/material';
-import { ArrowBack, Add, Edit, Delete, PersonAdd } from '@mui/icons-material';
-import type { EditionDetail, EditionStatus, MilestoneSummary, UpdateEditionDto } from '../types/edition';
-import type { Team, TeamStatus, CreateTeamDto, UpdateTeamDto as UpdateTeamDtoType } from '../types/team';
+import { ArrowBack } from '@mui/icons-material';
+import type { EditionDetail, EditionStatus, UpdateEditionDto, MilestoneSummary } from '../types/edition';
+import type { Team, TeamDetail, CreateTeamDto, UpdateTeamDto as UpdateTeamDtoType } from '../types/team';
 import type { Project, ProjectStatus, CreateProjectDto, UpdateProjectDto as UpdateProjectDtoType } from '../types/project';
-import type { EditionParticipant, ParticipantStatus, CreateParticipantDto } from '../types/participant';
-import { PARTICIPANT_STATUS_LABELS } from '../types/participant';
-import type { EditionMentor, MentorStatus } from '../types/mentor';
-import { getEdition, updateEdition } from '../api/editions.service';
-import { getTeams, getTeam, createTeam, updateTeam, deleteTeam, assignParticipant, removeParticipant, assignMentor, removeMentor } from '../api/teams.service';
-import { getProjects, createProject, updateProject, deleteProject, assignProjectToTeam } from '../api/projects.service';
-import { getParticipants, createParticipant, updateParticipant, deleteParticipant } from '../api/participants.service';
-import { getMentors, updateMentor, deleteMentor } from '../api/mentors.service';
-import { getMilestones, createMilestone, updateMilestone, deleteMilestone } from '../api/milestones.service';
-import { getUsers } from '../api/users.service';
+import type { EditionParticipant, ParticipantStatus, CreateParticipantDto, UpdateParticipantDto } from '../types/participant';
+import type { EditionMentor, MentorStatus, UpdateMentorDto } from '../types/mentor';
 import type { UserProfile } from '../types/user';
-import { getOrganizations } from '../api/organizations.service';
 import type { Organization } from '../types/organization';
+
+import { getEdition, updateEdition } from '../api/editions.service';
+import {
+  getTeams, getTeam, createTeam, updateTeam, deleteTeam,
+  assignParticipant, removeParticipant, assignMentor, removeMentor,
+} from '../api/teams.service';
+import {
+  getProjects, createProject, updateProject, deleteProject, assignProjectToTeam,
+} from '../api/projects.service';
+import {
+  getParticipants, createParticipant, updateParticipant, deleteParticipant,
+} from '../api/participants.service';
+import { getMentors, createMentor, updateMentor, deleteMentor } from '../api/mentors.service';
+import { getMilestones } from '../api/milestones.service';
+import { getUsers } from '../api/users.service';
+import { getOrganizations } from '../api/organizations.service';
 import { getApiError } from '../api/auth.service';
 
-const EDITION_STATUS_CFG: Record<EditionStatus, { label: string; bg: string; color: string }> = {
-  PLANNED:  { label: 'Planificación', bg: '#FEF3C7', color: '#D97706' },
-  OPEN:     { label: 'Convocatoria',  bg: '#DBEAFE', color: '#1D4ED8' },
-  ACTIVE:   { label: 'Ejecución',     bg: '#EDE9FE', color: '#6D28D9' },
-  CLOSING:  { label: 'Cerrando',      bg: '#FEF3C7', color: '#D97706' },
-  FINISHED: { label: 'Finalizada',    bg: '#F1F5F9', color: '#475569' },
-  ARCHIVED: { label: 'Archivada',     bg: '#F8FAFC', color: '#64748B' },
-};
-
-const TEAM_STATUS_CFG: Record<TeamStatus, { label: string; bg: string; color: string }> = {
-  FORMING:     { label: 'Formándose',   bg: '#DBEAFE', color: '#1D4ED8' },
-  ACTIVE:      { label: 'Activo',       bg: '#DCFCE7', color: '#16A34A' },
-  WITH_ALERTS: { label: 'Con alertas',  bg: '#FEE2E2', color: '#DC2626' },
-  FINISHED:    { label: 'Finalizado',   bg: '#F1F5F9', color: '#475569' },
-};
-
-const PROJECT_STATUS_CFG: Record<ProjectStatus, { label: string; bg: string; color: string }> = {
-  AVAILABLE:      { label: 'Disponible',    bg: '#DBEAFE', color: '#1D4ED8' },
-  ASSIGNED:       { label: 'Asignado',      bg: '#EDE9FE', color: '#6D28D9' },
-  IN_DEVELOPMENT: { label: 'En desarrollo', bg: '#FEF3C7', color: '#D97706' },
-  PRESENTED:      { label: 'Presentado',    bg: '#DCFCE7', color: '#16A34A' },
-  FINISHED:       { label: 'Finalizado',    bg: '#F1F5F9', color: '#475569' },
-};
-
-const PART_STATUS_CFG: Record<string, { label: string; bg: string; color: string }> = {
-  REGISTERED:          { label: 'Registrado',             bg: '#DBEAFE', color: '#1D4ED8' },
-  PENDING_VALIDATION:  { label: 'Pend. validación',      bg: '#FEF3C7', color: '#D97706' },
-  APPROVED:            { label: 'Aprobado',               bg: '#DCFCE7', color: '#16A34A' },
-  REJECTED:            { label: 'Rechazado',              bg: '#FEE2E2', color: '#DC2626' },
-  ASSIGNED:            { label: 'Asignado',               bg: '#EDE9FE', color: '#6D28D9' },
-  ACTIVE:              { label: 'Activo',                 bg: '#DCFCE7', color: '#16A34A' },
-  FINISHED:            { label: 'Finalizado',             bg: '#F1F5F9', color: '#475569' },
-};
-
-const MENTOR_STATUS_CFG = PART_STATUS_CFG;
-
-const MILESTONE_TYPE_CFG: Record<string, { label: string; bg: string; color: string }> = {
-  REFERENCE:   { label: 'Hito',      bg: '#EDE9FE', color: '#6D28D9' },
-  DELIVERABLE: { label: 'Entrega',   bg: '#DCFCE7', color: '#16A34A' },
-};
-
-const MILESTONE_STATUS_CFG: Record<string, { label: string; bg: string; color: string }> = {
-  PENDING:   { label: 'Pendiente', bg: '#FEF3C7', color: '#D97706' },
-  COMPLETED: { label: 'Completado', bg: '#DCFCE7', color: '#16A34A' },
-};
-
-function formatDate(iso: string) {
-  const [y, m, d] = iso.slice(0, 10).split('-');
-  return `${d}/${m}/${y}`;
-}
+import PhaseStepperHeader from '../components/edicion/PhaseStepperHeader';
+import PhaseTransitionDialog from '../components/edicion/PhaseTransitionDialog';
+import GeneralTab from '../components/edicion/tabs/GeneralTab';
+import ProjectsTab from '../components/edicion/tabs/ProjectsTab';
+import MilestonesTab from '../components/edicion/tabs/MilestonesTab';
+import ParticipantsTab from '../components/edicion/tabs/ParticipantsTab';
+import MentorsTab from '../components/edicion/tabs/MentorsTab';
+import TeamsTab from '../components/edicion/tabs/TeamsTab';
+import EvaluationTab from '../components/edicion/tabs/EvaluationTab';
 
 export default function EditionManagePage() {
   const { id } = useParams<{ id: string }>();
@@ -84,7 +47,7 @@ export default function EditionManagePage() {
   const [error, setError] = useState('');
   const [tab, setTab] = useState(0);
 
-  // Data
+  // ─── Data ───
   const [edition, setEdition] = useState<EditionDetail | null>(null);
   const [teams, setTeams] = useState<Team[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
@@ -94,6 +57,11 @@ export default function EditionManagePage() {
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [orgs, setOrgs] = useState<Organization[]>([]);
 
+  // ─── Phase Transition ───
+  const [transitionDialogOpen, setTransitionDialogOpen] = useState(false);
+  const [transitionSubmitting, setTransitionSubmitting] = useState(false);
+
+  // ─── Fetch all data ───
   const fetchAll = useCallback(async () => {
     if (!id) return;
     setLoading(true);
@@ -110,8 +78,8 @@ export default function EditionManagePage() {
         getOrganizations().catch(() => [] as Organization[]),
       ]);
       setEdition(ed);
-      setTeams(ts.filter(t => t.editionId === id));
-      setProjects(ps.filter(p => p.editionId === id));
+      setTeams(ts.filter((t: Team) => t.editionId === id));
+      setProjects(ps.filter((p: Project) => p.editionId === id));
       setParticipants(parts);
       setMentorsList(ments);
       setMilestones(mils);
@@ -126,377 +94,219 @@ export default function EditionManagePage() {
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
-  // ─── General tab ───
-  const [editForm, setEditForm] = useState({ name: '', description: '', startDate: '', endDate: '' });
-  const [editStatus, setEditStatus] = useState<EditionStatus | ''>('');
-  const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    if (edition) {
-      setEditForm({
-        name: edition.name,
-        description: edition.description ?? '',
-        startDate: edition.startDate.slice(0, 10),
-        endDate: edition.endDate.slice(0, 10),
-      });
-      setEditStatus(edition.status);
-    }
-  }, [edition]);
-
-  const handleSaveEdition = async () => {
-    if (!id || !editForm.name || !editForm.startDate || !editForm.endDate) return;
-    setSaving(true);
+  // ─── Save Edition (General) ───
+  const handleSaveEdition = async (dto: UpdateEditionDto) => {
+    if (!id) return;
     try {
-      const dto: UpdateEditionDto = {
-        name: editForm.name,
-        description: editForm.description || undefined,
-        startDate: editForm.startDate,
-        endDate: editForm.endDate,
-      };
-      if (editStatus) dto.status = editStatus as EditionStatus;
       await updateEdition(id, dto);
       const ed = await getEdition(id);
       setEdition(ed);
       setError('');
     } catch (e) {
       setError(getApiError(e));
-    } finally {
-      setSaving(false);
+      throw e;
     }
   };
 
-  // ─── Equipos tab ───
-  const [teamDialogOpen, setTeamDialogOpen] = useState<'create' | 'edit' | null>(null);
-  const [editingTeam, setEditingTeam] = useState<Team | null>(null);
-  const [teamForm, setTeamForm] = useState({ name: '' });
-  const [teamStatus, setTeamStatus] = useState<TeamStatus>('FORMING');
-  const [teamSubmitting, setTeamSubmitting] = useState(false);
-  const [deleteTeamTarget, setDeleteTeamTarget] = useState<Team | null>(null);
+  // ─── Phase Transition ───
+  const handleOpenTransitionDialog = () => setTransitionDialogOpen(true);
 
-  // Team members dialog
-  const [membersDialogTeam, setMembersDialogTeam] = useState<Team | null>(null);
-  const [teamDetail, setTeamDetail] = useState<any>(null);
-  const [teamDetailLoading, setTeamDetailLoading] = useState(false);
-  const [addPartOpen, setAddPartOpen] = useState(false);
-  const [addMentorOpen, setAddMentorOpen] = useState(false);
-
-  const openCreateTeam = () => {
-    setTeamForm({ name: '' });
-    setTeamDialogOpen('create');
-  };
-
-  const openEditTeam = (t: Team) => {
-    setEditingTeam(t);
-    setTeamForm({ name: t.name });
-    setTeamStatus(t.status);
-    setTeamDialogOpen('edit');
-  };
-
-  const handleSubmitTeam = async () => {
-    if (!teamForm.name) return;
-    setTeamSubmitting(true);
+  const handleConfirmTransition = async () => {
+    if (!id || !edition) return;
+    setTransitionSubmitting(true);
     try {
-      if (teamDialogOpen === 'create' && id) {
-        const dto: CreateTeamDto = { name: teamForm.name, editionId: id };
-        await createTeam(dto);
-      } else if (teamDialogOpen === 'edit' && editingTeam) {
-        const dto: UpdateTeamDtoType = { name: teamForm.name, status: teamStatus };
-        await updateTeam(editingTeam.id, dto);
-      }
-      setTeamDialogOpen(null);
-      setEditingTeam(null);
-      const data = await getTeams(id);
-      setTeams(data.filter(t => t.editionId === id));
+      const currentPhase = edition.status;
+      const nextStatusMap: Record<EditionStatus, EditionStatus> = {
+        PLANNED: 'OPEN',
+        OPEN: 'ACTIVE',
+        ACTIVE: 'CLOSING',
+        CLOSING: 'FINISHED',
+        FINISHED: 'ARCHIVED',
+        ARCHIVED: 'ARCHIVED',
+      };
+      const nextStatus = nextStatusMap[currentPhase];
+      if (!nextStatus || nextStatus === currentPhase) return;
+
+      await updateEdition(id, { status: nextStatus } as UpdateEditionDto);
+      setTransitionDialogOpen(false);
+      // Refresh all data
+      const ed = await getEdition(id);
+      setEdition(ed);
+      setError('');
     } catch (e) {
       setError(getApiError(e));
     } finally {
-      setTeamSubmitting(false);
+      setTransitionSubmitting(false);
     }
   };
 
-  const handleDeleteTeam = async () => {
-    if (!deleteTeamTarget) return;
+  // ─── Projects ───
+  const handleCreateProject = async (dto: CreateProjectDto) => {
     try {
-      await deleteTeam(deleteTeamTarget.id);
-      setDeleteTeamTarget(null);
-      const data = await getTeams(id);
-      setTeams(data.filter(t => t.editionId === id));
-    } catch (e) {
-      setError(getApiError(e));
-    }
+      await createProject(dto);
+      const data = await getProjects(id!);
+      setProjects(data.filter((p: Project) => p.editionId === id));
+    } catch (e) { setError(getApiError(e)); }
   };
 
-  const openMembersDialog = async (t: Team) => {
-    setMembersDialogTeam(t);
-    setTeamDetailLoading(true);
+  const handleUpdateProject = async (projId: string, dto: UpdateProjectDtoType) => {
     try {
-      const detail = await getTeam(t.id);
-      setTeamDetail(detail);
-    } catch (e) {
-      setError(getApiError(e));
-    } finally {
-      setTeamDetailLoading(false);
-    }
+      await updateProject(projId, dto);
+      const data = await getProjects(id!);
+      setProjects(data.filter((p: Project) => p.editionId === id));
+    } catch (e) { setError(getApiError(e)); }
   };
 
-  const handleAddParticipantToTeam = async (participantId: string) => {
-    if (!membersDialogTeam) return;
+  const handleDeleteProject = async (projId: string) => {
     try {
-      await assignParticipant({ teamId: membersDialogTeam.id, participantId });
-      const detail = await getTeam(membersDialogTeam.id);
-      setTeamDetail(detail);
-      setAddPartOpen(false);
-    } catch (e) {
-      setError(getApiError(e));
-    }
+      await deleteProject(projId);
+      const data = await getProjects(id!);
+      setProjects(data.filter((p: Project) => p.editionId === id));
+    } catch (e) { setError(getApiError(e)); }
   };
 
-  const handleRemoveParticipantFromTeam = async (participantId: string) => {
-    if (!membersDialogTeam) return;
+  const handleAssignToTeam = async (projectId: string, teamId: string) => {
     try {
-      await removeParticipant({ teamId: membersDialogTeam.id, participantId });
-      const detail = await getTeam(membersDialogTeam.id);
-      setTeamDetail(detail);
-    } catch (e) {
-      setError(getApiError(e));
-    }
+      await assignProjectToTeam(projectId, teamId);
+      const [pr, te] = await Promise.all([getProjects(id!), getTeams(id!)]);
+      setProjects(pr.filter((p: Project) => p.editionId === id));
+      setTeams(te.filter((t: Team) => t.editionId === id));
+    } catch (e) { setError(getApiError(e)); }
   };
 
-  const handleAddMentorToTeam = async (mentorId: string) => {
-    if (!membersDialogTeam) return;
+  // ─── Participants ───
+  const handleCreateParticipant = async (dto: CreateParticipantDto) => {
     try {
-      await assignMentor({ teamId: membersDialogTeam.id, mentorId });
-      const detail = await getTeam(membersDialogTeam.id);
-      setTeamDetail(detail);
-      setAddMentorOpen(false);
-    } catch (e) {
-      setError(getApiError(e));
-    }
-  };
-
-  const handleRemoveMentorFromTeam = async (mentorId: string) => {
-    if (!membersDialogTeam) return;
-    try {
-      await removeMentor({ teamId: membersDialogTeam.id, mentorId });
-      const detail = await getTeam(membersDialogTeam.id);
-      setTeamDetail(detail);
-    } catch (e) {
-      setError(getApiError(e));
-    }
-  };
-
-  const unassignedParticipants = useMemo(() => {
-    const assignedIds = new Set(teamDetail?.participants?.map((p: any) => p.participant.id) ?? []);
-    return participants.filter(p => !assignedIds.has(p.id) && p.status === 'APPROVED');
-  }, [teamDetail, participants]);
-
-  const unassignedMentors = useMemo(() => {
-    const assignedIds = new Set(teamDetail?.mentors?.map((m: any) => m.mentor.id) ?? []);
-    return mentorsList.filter(m => !assignedIds.has(m.id));
-  }, [teamDetail, mentorsList]);
-
-  // ─── Proyectos tab ───
-  const [projDialogOpen, setProjDialogOpen] = useState<'create' | 'edit' | null>(null);
-  const [editingProject, setEditingProject] = useState<Project | null>(null);
-  const [projForm, setProjForm] = useState({ title: '', description: '' });
-  const [projStatus, setProjStatus] = useState<ProjectStatus>('AVAILABLE');
-  const [projSubmitting, setProjSubmitting] = useState(false);
-  const [deleteProjTarget, setDeleteProjTarget] = useState<Project | null>(null);
-  const [assignDialogProj, setAssignDialogProj] = useState<Project | null>(null);
-  const [assignTeamId, setAssignTeamId] = useState('');
-
-  const openCreateProj = () => {
-    setProjForm({ title: '', description: '' });
-    setProjDialogOpen('create');
-  };
-
-  const openEditProj = (p: Project) => {
-    setEditingProject(p);
-    setProjForm({ title: p.title, description: p.description ?? '' });
-    setProjStatus(p.status);
-    setProjDialogOpen('edit');
-  };
-
-  const handleSubmitProj = async () => {
-    if (!projForm.title) return;
-    setProjSubmitting(true);
-    try {
-      if (projDialogOpen === 'create' && id) {
-        const dto: CreateProjectDto = { title: projForm.title, description: projForm.description || undefined, editionId: id };
-        await createProject(dto);
-      } else if (projDialogOpen === 'edit' && editingProject) {
-        const dto: UpdateProjectDtoType = { title: projForm.title, description: projForm.description || undefined, status: projStatus };
-        await updateProject(editingProject.id, dto);
-      }
-      setProjDialogOpen(null);
-      setEditingProject(null);
-      const data = await getProjects(id);
-      setProjects(data.filter(p => p.editionId === id));
-    } catch (e) {
-      setError(getApiError(e));
-    } finally {
-      setProjSubmitting(false);
-    }
-  };
-
-  const handleDeleteProj = async () => {
-    if (!deleteProjTarget) return;
-    try {
-      await deleteProject(deleteProjTarget.id);
-      setDeleteProjTarget(null);
-      const data = await getProjects(id);
-      setProjects(data.filter(p => p.editionId === id));
-    } catch (e) {
-      setError(getApiError(e));
-    }
-  };
-
-  const handleAssignProj = async () => {
-    if (!assignDialogProj || !assignTeamId) return;
-    try {
-      await assignProjectToTeam(assignDialogProj.id, assignTeamId);
-      setAssignDialogProj(null);
-      setAssignTeamId('');
-      const [pr, te] = await Promise.all([getProjects(id), getTeams(id)]);
-      setProjects(pr.filter(p => p.editionId === id));
-      setTeams(te.filter(t => t.editionId === id));
-    } catch (e) {
-      setError(getApiError(e));
-    }
-  };
-
-  // ─── Participantes tab ───
-  const [partDialogOpen, setPartDialogOpen] = useState(false);
-  const [partUserId, setPartUserId] = useState('');
-  const [partOrgId, setPartOrgId] = useState('');
-  const [partSubmitting, setPartSubmitting] = useState(false);
-  const [deletePartTarget, setDeletePartTarget] = useState<EditionParticipant | null>(null);
-  const [editPartTarget, setEditPartTarget] = useState<EditionParticipant | null>(null);
-  const [editPartStatus, setEditPartStatus] = useState<ParticipantStatus>('REGISTERED');
-
-  const handleCreateParticipant = async () => {
-    if (!id || !partUserId) return;
-    setPartSubmitting(true);
-    try {
-      const dto: CreateParticipantDto = { editionId: id, userId: partUserId, organizationId: '' };
-      if (partOrgId) dto.organizationId = partOrgId;
       await createParticipant(dto);
-      setPartDialogOpen(false);
-      setPartUserId('');
-      setPartOrgId('');
-      const data = await getParticipants(id);
+      const data = await getParticipants(id!);
       setParticipants(data);
-    } catch (e) {
-      setError(getApiError(e));
-    } finally {
-      setPartSubmitting(false);
-    }
+    } catch (e) { setError(getApiError(e)); }
   };
 
-  const handleUpdateParticipantStatus = async () => {
-    if (!editPartTarget) return;
+  const handleUpdateParticipant = async (partId: string, dto: UpdateParticipantDto) => {
     try {
-      await updateParticipant(editPartTarget.id, { status: editPartStatus });
-      setEditPartTarget(null);
-      const data = await getParticipants(id);
+      await updateParticipant(partId, dto);
+      const data = await getParticipants(id!);
       setParticipants(data);
-    } catch (e) {
-      setError(getApiError(e));
-    }
+    } catch (e) { setError(getApiError(e)); }
   };
 
-  const handleDeleteParticipant = async () => {
-    if (!deletePartTarget) return;
+  const handleDeleteParticipant = async (partId: string) => {
     try {
-      await deleteParticipant(deletePartTarget.id);
-      setDeletePartTarget(null);
-      const data = await getParticipants(id);
+      await deleteParticipant(partId);
+      const data = await getParticipants(id!);
       setParticipants(data);
-    } catch (e) {
-      setError(getApiError(e));
-    }
+    } catch (e) { setError(getApiError(e)); }
   };
 
-  // ─── Mentores tab ───
-  const [deleteMentorTarget, setDeleteMentorTarget] = useState<EditionMentor | null>(null);
-  const [editMentorTarget, setEditMentorTarget] = useState<EditionMentor | null>(null);
-  const [editMentorStatus, setEditMentorStatus] = useState<MentorStatus>('REGISTERED');
-
-  const handleUpdateMentorStatus = async () => {
-    if (!editMentorTarget) return;
+  // ─── Mentors ───
+  const handleAddMentor = async (userId: string, organizationId: string) => {
     try {
-      await updateMentor(editMentorTarget.id, { status: editMentorStatus });
-      setEditMentorTarget(null);
-      const data = await getMentors(id);
+      await createMentor({ editionId: id!, userId, organizationId: organizationId || undefined });
+      const data = await getMentors(id!);
       setMentorsList(data);
-    } catch (e) {
-      setError(getApiError(e));
-    }
+    } catch (e) { setError(getApiError(e)); }
   };
 
-  const handleDeleteMentor = async () => {
-    if (!deleteMentorTarget) return;
+  const handleUpdateMentor = async (mentorId: string, dto: UpdateMentorDto) => {
     try {
-      await deleteMentor(deleteMentorTarget.id);
-      setDeleteMentorTarget(null);
-      const data = await getMentors(id);
+      await updateMentor(mentorId, dto);
+      const data = await getMentors(id!);
       setMentorsList(data);
-    } catch (e) {
-      setError(getApiError(e));
-    }
+    } catch (e) { setError(getApiError(e)); }
   };
 
-  // ─── Hitos tab ───
-  const [milDialogOpen, setMilDialogOpen] = useState<'create' | 'edit' | null>(null);
-  const [editingMil, setEditingMil] = useState<MilestoneSummary | null>(null);
-  const [milForm, setMilForm] = useState({ name: '', description: '', date: '', type: 'REFERENCE' });
-  const [milStatus, setMilStatus] = useState<'PENDING' | 'COMPLETED'>('PENDING');
-  const [milSubmitting, setMilSubmitting] = useState(false);
-  const [deleteMilTarget, setDeleteMilTarget] = useState<MilestoneSummary | null>(null);
-
-  const openCreateMil = () => {
-    setMilForm({ name: '', description: '', date: '', type: 'REFERENCE' });
-    setMilDialogOpen('create');
-  };
-
-  const openEditMil = (m: MilestoneSummary) => {
-    setEditingMil(m);
-    setMilForm({ name: m.name, description: m.description ?? '', date: m.date.slice(0, 10), type: m.type });
-    setMilStatus(m.status as 'PENDING' | 'COMPLETED');
-    setMilDialogOpen('edit');
-  };
-
-  const handleSubmitMil = async () => {
-    if (!milForm.name || !milForm.date) return;
-    setMilSubmitting(true);
+  const handleDeleteMentor = async (mentorId: string) => {
     try {
-      if (milDialogOpen === 'create' && id) {
-        await createMilestone({ name: milForm.name, description: milForm.description || undefined, date: milForm.date, type: milForm.type as 'REFERENCE' | 'DELIVERABLE', editionId: id });
-      } else if (milDialogOpen === 'edit' && editingMil) {
-        await updateMilestone(editingMil.id, { name: milForm.name, description: milForm.description || undefined, date: milForm.date, type: milForm.type as 'REFERENCE' | 'DELIVERABLE', status: milStatus });
-      }
-      setMilDialogOpen(null);
-      setEditingMil(null);
-      const data = await getMilestones(id);
-      setMilestones(data);
-    } catch (e) {
-      setError(getApiError(e));
-    } finally {
-      setMilSubmitting(false);
-    }
+      await deleteMentor(mentorId);
+      const data = await getMentors(id!);
+      setMentorsList(data);
+    } catch (e) { setError(getApiError(e)); }
   };
 
-  const handleDeleteMil = async () => {
-    if (!deleteMilTarget) return;
+  // ─── Teams ───
+  const handleCreateTeam = async (dto: CreateTeamDto) => {
     try {
-      await deleteMilestone(deleteMilTarget.id);
-      setDeleteMilTarget(null);
-      const data = await getMilestones(id);
-      setMilestones(data);
-    } catch (e) {
-      setError(getApiError(e));
-    }
+      await createTeam(dto);
+      const data = await getTeams(id!);
+      setTeams(data.filter((t: Team) => t.editionId === id));
+    } catch (e) { setError(getApiError(e)); }
   };
+
+  const handleUpdateTeam = async (teamId: string, dto: UpdateTeamDtoType) => {
+    try {
+      await updateTeam(teamId, dto);
+      const data = await getTeams(id!);
+      setTeams(data.filter((t: Team) => t.editionId === id));
+    } catch (e) { setError(getApiError(e)); }
+  };
+
+  const handleDeleteTeam = async (teamId: string) => {
+    try {
+      await deleteTeam(teamId);
+      const data = await getTeams(id!);
+      setTeams(data.filter((t: Team) => t.editionId === id));
+    } catch (e) { setError(getApiError(e)); }
+  };
+
+  const handleAssignParticipantToTeam = async (teamId: string, participantId: string) => {
+    try {
+      await assignParticipant({ teamId, participantId });
+    } catch (e) { setError(getApiError(e)); }
+  };
+
+  const handleRemoveParticipantFromTeam = async (teamId: string, participantId: string) => {
+    try {
+      await removeParticipant({ teamId, participantId });
+    } catch (e) { setError(getApiError(e)); }
+  };
+
+  const handleAssignMentorToTeam = async (teamId: string, mentorId: string) => {
+    try {
+      await assignMentor({ teamId, mentorId });
+    } catch (e) { setError(getApiError(e)); }
+  };
+
+  const handleRemoveMentorFromTeam = async (teamId: string, mentorId: string) => {
+    try {
+      await removeMentor({ teamId, mentorId });
+    } catch (e) { setError(getApiError(e)); }
+  };
+
+  const handleGetTeamDetail = async (teamId: string): Promise<TeamDetail> => {
+    return getTeam(teamId);
+  };
+
+  // ─── Milestones refresh ───
+  const handleRefreshMilestones = async () => {
+    try {
+      const data = await getMilestones(id!);
+      setMilestones(data);
+    } catch (e) { setError(getApiError(e)); }
+  };
+
+  // ─── Phase-based permissions ───
+  const status = edition?.status ?? 'PLANNED';
+  const isReadOnly = status === 'ARCHIVED';
+  const isPlanned = status === 'PLANNED';
+  const isOpen = status === 'OPEN';
+  const isActive = status === 'ACTIVE';
+  const isClosing = status === 'CLOSING';
+  const isFinished = status === 'FINISHED';
+
+  // ─── Tab configuration ───
+  const tabs = [
+    { label: 'General', show: true },
+    { label: 'Proyectos', show: true },
+    { label: 'Hitos', show: isPlanned || isOpen },
+    { label: 'Participantes', show: isOpen || isActive || isClosing || isFinished || isReadOnly },
+    { label: 'Mentores', show: isOpen || isActive || isClosing || isFinished || isReadOnly },
+    { label: 'Equipos', show: isActive || isClosing || isFinished || isReadOnly },
+    { label: 'Evaluación', show: isClosing || isFinished || isReadOnly },
+  ];
+
+  const filteredTabs = tabs.filter(t => t.show);
+  const visibleTabIndex = filteredTabs[tab] ? tab : 0;
 
   // ─── Render ───
   if (loading) {
@@ -511,654 +321,155 @@ export default function EditionManagePage() {
     return (
       <Box sx={{ p: 3 }}>
         <Typography color="error">Edición no encontrada</Typography>
-        <Button startIcon={<ArrowBack />} onClick={() => navigate('/ediciones')} sx={{ mt: 2 }}>Volver</Button>
+        <IconButton onClick={() => navigate('/ediciones')} sx={{ mt: 2 }}>
+          <ArrowBack /> Volver
+        </IconButton>
       </Box>
     );
   }
 
+  const canAdvancePhase = status !== 'ARCHIVED' && status !== 'FINISHED';
+
   return (
     <Box sx={{ bgcolor: '#F8FAFC', minHeight: '100vh', p: 3 }}>
+      {/* Back + Title */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
         <IconButton onClick={() => navigate('/ediciones')}><ArrowBack /></IconButton>
         <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#0F172A' }}>
-          {edition.name}
+          Gestión: {edition.name}
         </Typography>
-        <Chip
-          label={EDITION_STATUS_CFG[edition.status].label}
-          size="small"
-          sx={{ bgcolor: EDITION_STATUS_CFG[edition.status].bg, color: EDITION_STATUS_CFG[edition.status].color, fontWeight: 600 }}
-        />
       </Box>
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
-      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, bgcolor: '#fff', borderRadius: 1 }}>
-        <Tab label="General" />
-        <Tab label={`Equipos (${teams.length})`} />
-        <Tab label={`Proyectos (${projects.length})`} />
-        <Tab label={`Participantes (${participants.length})`} />
-        <Tab label={`Mentores (${mentorsList.length})`} />
-        <Tab label={`Hitos (${milestones.length})`} />
+      {/* Phase Stepper + Banner + Action Button */}
+      <PhaseStepperHeader
+        status={status}
+        onOpenTransitionDialog={handleOpenTransitionDialog}
+      />
+
+      {/* Tabs with phase-based visibility */}
+      <Tabs
+        value={visibleTabIndex}
+        onChange={(_, v) => setTab(v)}
+        sx={{ mb: 2, bgcolor: '#fff', borderRadius: 1 }}
+      >
+        {filteredTabs.map(t => (
+          <Tab key={t.label} label={t.label} />
+        ))}
       </Tabs>
 
-      {/* ─── TAB 0: General ─── */}
-      {tab === 0 && (
-        <Paper sx={{ p: 3 }}>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, maxWidth: 600 }}>
-            <TextField label="Nombre" fullWidth value={editForm.name} onChange={e => setEditForm(f => ({ ...f, name: e.target.value }))} />
-            <TextField label="Descripción" fullWidth multiline rows={3} value={editForm.description} onChange={e => setEditForm(f => ({ ...f, description: e.target.value }))} />
-            <TextField label="Fecha inicio" type="date" fullWidth value={editForm.startDate} onChange={e => setEditForm(f => ({ ...f, startDate: e.target.value }))} />
-            <TextField label="Fecha fin" type="date" fullWidth value={editForm.endDate} onChange={e => setEditForm(f => ({ ...f, endDate: e.target.value }))} />
-            <FormControl fullWidth>
-              <InputLabel>Estado</InputLabel>
-              <Select value={editStatus} label="Estado" onChange={e => setEditStatus(e.target.value as EditionStatus)}>
-                {(Object.entries(EDITION_STATUS_CFG) as [EditionStatus, typeof EDITION_STATUS_CFG[EditionStatus]][]).map(([key, cfg]) => (
-                  <MenuItem key={key} value={key}>{cfg.label}</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <Button variant="contained" onClick={handleSaveEdition} disabled={saving || !editForm.name} sx={{ bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' }, alignSelf: 'flex-start' }}>
-              {saving ? 'Guardando...' : 'Guardar cambios'}
-            </Button>
-          </Box>
-        </Paper>
-      )}
+      {/* Tab Content — rendered by matching label from filteredTabs */}
+      {(() => {
+        const activeLabel = filteredTabs[visibleTabIndex]?.label;
+        switch (activeLabel) {
+          case 'General':
+            return (
+              <GeneralTab
+                edition={edition}
+                isReadOnly={!isPlanned || isReadOnly}
+                onSaveEdition={handleSaveEdition}
+              />
+            );
+          case 'Proyectos':
+            return (
+              <ProjectsTab
+                editionId={id!}
+                projects={projects}
+                teams={teams}
+                isReadOnly={isReadOnly}
+                canManage={isPlanned}
+                canAssignToTeam={isActive}
+                onCreateProject={handleCreateProject}
+                onUpdateProject={handleUpdateProject}
+                onDeleteProject={handleDeleteProject}
+                onAssignToTeam={handleAssignToTeam}
+              />
+            );
+          case 'Hitos':
+            return (
+              <MilestonesTab
+                editionId={id!}
+                milestones={milestones}
+                canManage={isPlanned}
+                onRefreshMilestones={handleRefreshMilestones}
+              />
+            );
+          case 'Participantes':
+            return (
+              <ParticipantsTab
+                editionId={id!}
+                participants={participants}
+                users={users}
+                orgs={orgs}
+                canManage={isOpen}
+                canValidate={isOpen}
+                onCreateParticipant={handleCreateParticipant}
+                onUpdateParticipant={handleUpdateParticipant}
+                onDeleteParticipant={handleDeleteParticipant}
+              />
+            );
+          case 'Mentores':
+            return (
+              <MentorsTab
+                editionId={id!}
+                mentors={mentorsList}
+                users={users}
+                orgs={orgs}
+                canManage={isOpen}
+                canValidate={isOpen}
+                onAddMentor={handleAddMentor}
+                onUpdateMentor={handleUpdateMentor}
+                onDeleteMentor={handleDeleteMentor}
+              />
+            );
+          case 'Equipos':
+            return (
+              <TeamsTab
+                editionId={id!}
+                teams={teams}
+                participants={participants}
+                mentors={mentorsList}
+                canManage={isActive}
+                canAssignParticipants={isActive}
+                canAssignMentors={isActive}
+                onCreateTeam={handleCreateTeam}
+                onUpdateTeam={handleUpdateTeam}
+                onDeleteTeam={handleDeleteTeam}
+                onAssignParticipant={handleAssignParticipantToTeam}
+                onRemoveParticipant={handleRemoveParticipantFromTeam}
+                onAssignMentor={handleAssignMentorToTeam}
+                onRemoveMentor={handleRemoveMentorFromTeam}
+                onGetTeamDetail={handleGetTeamDetail}
+              />
+            );
+          case 'Evaluación':
+            return (
+              <EvaluationTab
+                edition={edition}
+                teams={teams}
+                projects={projects}
+                participants={participants}
+                mentors={mentorsList}
+                milestones={milestones}
+                isClosing={isClosing}
+                isFinished={isFinished}
+                isReadOnly={isReadOnly}
+              />
+            );
+          default:
+            return null;
+        }
+      })()}
 
-      {/* ─── TAB 1: Equipos ─── */}
-      {tab === 1 && (
-        <Box>
-          <Button variant="contained" startIcon={<Add />} onClick={openCreateTeam} sx={{ mb: 2, bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}>
-            Crear equipo
-          </Button>
-          {teams.length === 0 ? (
-            <Typography color="text.secondary">Sin equipos</Typography>
-          ) : (
-            <TableContainer component={Paper}>
-              <Table size="small">
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Nombre</TableCell>
-                    <TableCell>Estado</TableCell>
-                    <TableCell>Participantes</TableCell>
-                    <TableCell>Mentores</TableCell>
-                    <TableCell>Proyecto</TableCell>
-                    <TableCell>Acciones</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {teams.map(t => (
-                    <TableRow key={t.id}>
-                      <TableCell sx={{ fontWeight: 600 }}>{t.name}</TableCell>
-                      <TableCell>
-                        <Chip
-                          label={TEAM_STATUS_CFG[t.status]?.label ?? t.status}
-                          size="small"
-                          sx={{ bgcolor: TEAM_STATUS_CFG[t.status]?.bg ?? '#F1F5F9', color: TEAM_STATUS_CFG[t.status]?.color ?? '#475569', fontWeight: 600 }}
-                        />
-                      </TableCell>
-                      <TableCell>{t.participantCount ?? '-'}</TableCell>
-                      <TableCell>{t.mentorCount ?? '-'}</TableCell>
-                      <TableCell>{t.project?.title ?? '—'}</TableCell>
-                      <TableCell>
-                        <IconButton size="small" onClick={() => openMembersDialog(t)}><PersonAdd fontSize="small" /></IconButton>
-                        <IconButton size="small" onClick={() => openEditTeam(t)}><Edit fontSize="small" /></IconButton>
-                        <IconButton size="small" onClick={() => setDeleteTeamTarget(t)}><Delete fontSize="small" /></IconButton>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          )}
-        </Box>
-      )}
-
-      {/* ─── TAB 2: Proyectos ─── */}
-      {tab === 2 && (
-        <Box>
-          <Button variant="contained" startIcon={<Add />} onClick={openCreateProj} sx={{ mb: 2, bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}>
-            Crear proyecto
-          </Button>
-          {projects.length === 0 ? (
-            <Typography color="text.secondary">Sin proyectos</Typography>
-          ) : (
-            <TableContainer component={Paper}>
-              <Table size="small">
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Título</TableCell>
-                    <TableCell>Descripción</TableCell>
-                    <TableCell>Estado</TableCell>
-                    <TableCell>Equipo</TableCell>
-                    <TableCell>Acciones</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {projects.map(p => (
-                    <TableRow key={p.id}>
-                      <TableCell sx={{ fontWeight: 600 }}>{p.title}</TableCell>
-                      <TableCell>{p.description ?? '—'}</TableCell>
-                      <TableCell>
-                        <Chip
-                          label={PROJECT_STATUS_CFG[p.status]?.label ?? p.status}
-                          size="small"
-                          sx={{ bgcolor: PROJECT_STATUS_CFG[p.status]?.bg ?? '#F1F5F9', color: PROJECT_STATUS_CFG[p.status]?.color ?? '#475569', fontWeight: 600 }}
-                        />
-                      </TableCell>
-                      <TableCell>{p.team?.name ?? '—'}</TableCell>
-                      <TableCell>
-                        {!p.team && <Button size="small" onClick={() => { setAssignDialogProj(p); setAssignTeamId(''); }}>Asignar</Button>}
-                        <IconButton size="small" onClick={() => openEditProj(p)}><Edit fontSize="small" /></IconButton>
-                        <IconButton size="small" onClick={() => setDeleteProjTarget(p)}><Delete fontSize="small" /></IconButton>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          )}
-        </Box>
-      )}
-
-      {/* ─── TAB 3: Participantes ─── */}
-      {tab === 3 && (
-        <Box>
-          <Button variant="contained" startIcon={<Add />} onClick={() => { setPartUserId(''); setPartOrgId(''); setPartDialogOpen(true); }} sx={{ mb: 2, bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}>
-            Agregar participante
-          </Button>
-          {participants.length === 0 ? (
-            <Typography color="text.secondary">Sin participantes</Typography>
-          ) : (
-            <TableContainer component={Paper}>
-              <Table size="small">
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Nombre</TableCell>
-                    <TableCell>Email</TableCell>
-                    <TableCell>Organización</TableCell>
-                    <TableCell>Estado</TableCell>
-                    <TableCell>Acciones</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {participants.map(p => (
-                    <TableRow key={p.id}>
-                      <TableCell>{p.user ? `${p.user.firstName} ${p.user.lastName}` : '—'}</TableCell>
-                      <TableCell>{p.user?.email ?? '—'}</TableCell>
-                      <TableCell>{p.organization?.name ?? '—'}</TableCell>
-                      <TableCell>
-                        <Chip
-                          label={PART_STATUS_CFG[p.status]?.label ?? p.status}
-                          size="small"
-                          sx={{ bgcolor: PART_STATUS_CFG[p.status]?.bg ?? '#F1F5F9', color: PART_STATUS_CFG[p.status]?.color ?? '#475569', fontWeight: 600 }}
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <IconButton size="small" onClick={() => { setEditPartTarget(p); setEditPartStatus(p.status); }}><Edit fontSize="small" /></IconButton>
-                        <IconButton size="small" onClick={() => setDeletePartTarget(p)}><Delete fontSize="small" /></IconButton>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          )}
-        </Box>
-      )}
-
-      {/* ─── TAB 4: Mentores ─── */}
-      {tab === 4 && (
-        <Box>
-          {mentorsList.length === 0 ? (
-            <Typography color="text.secondary">Sin mentores</Typography>
-          ) : (
-            <TableContainer component={Paper}>
-              <Table size="small">
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Nombre</TableCell>
-                    <TableCell>Email</TableCell>
-                    <TableCell>Organización</TableCell>
-                    <TableCell>Estado</TableCell>
-                    <TableCell>Acciones</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {mentorsList.map(m => (
-                    <TableRow key={m.id}>
-                      <TableCell>{m.user ? `${m.user.firstName} ${m.user.lastName}` : '—'}</TableCell>
-                      <TableCell>{m.user?.email ?? '—'}</TableCell>
-                      <TableCell>{m.organization?.name ?? '—'}</TableCell>
-                      <TableCell>
-                        <Chip
-                          label={MENTOR_STATUS_CFG[m.status]?.label ?? m.status}
-                          size="small"
-                          sx={{ bgcolor: MENTOR_STATUS_CFG[m.status]?.bg ?? '#F1F5F9', color: MENTOR_STATUS_CFG[m.status]?.color ?? '#475569', fontWeight: 600 }}
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <IconButton size="small" onClick={() => { setEditMentorTarget(m); setEditMentorStatus(m.status); }}><Edit fontSize="small" /></IconButton>
-                        <IconButton size="small" onClick={() => setDeleteMentorTarget(m)}><Delete fontSize="small" /></IconButton>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          )}
-        </Box>
-      )}
-
-      {/* ─── TAB 5: Hitos ─── */}
-      {tab === 5 && (
-        <Box>
-          <Button variant="contained" startIcon={<Add />} onClick={openCreateMil} sx={{ mb: 2, bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}>
-            Crear hito
-          </Button>
-          {milestones.length === 0 ? (
-            <Typography color="text.secondary">Sin hitos</Typography>
-          ) : (
-            <TableContainer component={Paper}>
-              <Table size="small">
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Nombre</TableCell>
-                    <TableCell>Fecha</TableCell>
-                    <TableCell>Tipo</TableCell>
-                    <TableCell>Estado</TableCell>
-                    <TableCell>Acciones</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {milestones.map(m => (
-                    <TableRow key={m.id}>
-                      <TableCell sx={{ fontWeight: 600 }}>{m.name}</TableCell>
-                      <TableCell>{formatDate(m.date)}</TableCell>
-                      <TableCell>
-                        <Chip
-                          label={MILESTONE_TYPE_CFG[m.type]?.label ?? m.type}
-                          size="small"
-                          sx={{ bgcolor: MILESTONE_TYPE_CFG[m.type]?.bg ?? '#F1F5F9', color: MILESTONE_TYPE_CFG[m.type]?.color ?? '#475569', fontWeight: 600 }}
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <Chip
-                          label={MILESTONE_STATUS_CFG[m.status]?.label ?? m.status}
-                          size="small"
-                          sx={{ bgcolor: MILESTONE_STATUS_CFG[m.status]?.bg ?? '#F1F5F9', color: MILESTONE_STATUS_CFG[m.status]?.color ?? '#475569', fontWeight: 600 }}
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <IconButton size="small" onClick={() => openEditMil(m)}><Edit fontSize="small" /></IconButton>
-                        <IconButton size="small" onClick={() => setDeleteMilTarget(m)}><Delete fontSize="small" /></IconButton>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          )}
-        </Box>
-      )}
-
-      {/* ─── DIALOGS ─── */}
-
-      {/* Create/Edit Team */}
-      <Dialog open={teamDialogOpen !== null} onClose={() => { setTeamDialogOpen(null); setEditingTeam(null); }} maxWidth="sm" fullWidth>
-        <DialogTitle>{teamDialogOpen === 'create' ? 'Crear equipo' : 'Editar equipo'}</DialogTitle>
-        <DialogContent>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
-            <TextField label="Nombre" fullWidth value={teamForm.name} onChange={e => setTeamForm(f => ({ ...f, name: e.target.value }))} />
-            {teamDialogOpen === 'edit' && (
-              <FormControl fullWidth>
-                <InputLabel>Estado</InputLabel>
-                <Select value={teamStatus} label="Estado" onChange={e => setTeamStatus(e.target.value as TeamStatus)}>
-                  {(Object.entries(TEAM_STATUS_CFG) as [TeamStatus, typeof TEAM_STATUS_CFG[TeamStatus]][]).map(([key, cfg]) => (
-                    <MenuItem key={key} value={key}>{cfg.label}</MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            )}
-          </Box>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => { setTeamDialogOpen(null); setEditingTeam(null); }}>Cancelar</Button>
-          <Button variant="contained" onClick={handleSubmitTeam} disabled={teamSubmitting || !teamForm.name}>
-            {teamSubmitting ? 'Guardando...' : teamDialogOpen === 'create' ? 'Crear' : 'Guardar'}
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Delete Team */}
-      <Dialog open={!!deleteTeamTarget} onClose={() => setDeleteTeamTarget(null)} maxWidth="xs" fullWidth>
-        <DialogTitle>Eliminar equipo</DialogTitle>
-        <DialogContent>
-          <Typography>¿Eliminar <strong>{deleteTeamTarget?.name}</strong>? Esta acción no se puede deshacer.</Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDeleteTeamTarget(null)}>Cancelar</Button>
-          <Button variant="contained" color="error" onClick={handleDeleteTeam}>Eliminar</Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Team Members Dialog */}
-      <Dialog open={!!membersDialogTeam} onClose={() => { setMembersDialogTeam(null); setTeamDetail(null); }} maxWidth="md" fullWidth>
-        <DialogTitle>{membersDialogTeam?.name} — Miembros</DialogTitle>
-        <DialogContent>
-          {teamDetailLoading ? (
-            <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}><CircularProgress /></Box>
-          ) : teamDetail ? (
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-              <Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>Participantes</Typography>
-                  <Button size="small" onClick={() => setAddPartOpen(true)}>Agregar</Button>
-                </Box>
-                {teamDetail.participants?.length === 0 ? (
-                  <Typography variant="body2" color="text.secondary">Sin participantes asignados</Typography>
-                ) : (
-                  <Table size="small">
-                    <TableHead>
-                      <TableRow>
-                        <TableCell>Nombre</TableCell>
-                        <TableCell>Email</TableCell>
-                        <TableCell>Acción</TableCell>
-                      </TableRow>
-                    </TableHead>
-                    <TableBody>
-                      {teamDetail.participants?.map((tp: any) => (
-                        <TableRow key={tp.id}>
-                          <TableCell>{tp.participant.user.firstName} {tp.participant.user.lastName}</TableCell>
-                          <TableCell>{tp.participant.user.email}</TableCell>
-                          <TableCell>
-                            <Button size="small" color="error" onClick={() => handleRemoveParticipantFromTeam(tp.participant.id)}>Quitar</Button>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                )}
-              </Box>
-              <Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>Mentores</Typography>
-                  <Button size="small" onClick={() => setAddMentorOpen(true)}>Agregar</Button>
-                </Box>
-                {teamDetail.mentors?.length === 0 ? (
-                  <Typography variant="body2" color="text.secondary">Sin mentores asignados</Typography>
-                ) : (
-                  <Table size="small">
-                    <TableHead>
-                      <TableRow>
-                        <TableCell>Nombre</TableCell>
-                        <TableCell>Email</TableCell>
-                        <TableCell>Acción</TableCell>
-                      </TableRow>
-                    </TableHead>
-                    <TableBody>
-                      {teamDetail.mentors?.map((tm: any) => (
-                        <TableRow key={tm.id}>
-                          <TableCell>{tm.mentor.user.firstName} {tm.mentor.user.lastName}</TableCell>
-                          <TableCell>{tm.mentor.user.email}</TableCell>
-                          <TableCell>
-                            <Button size="small" color="error" onClick={() => handleRemoveMentorFromTeam(tm.mentor.id)}>Quitar</Button>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                )}
-              </Box>
-            </Box>
-          ) : null}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => { setMembersDialogTeam(null); setTeamDetail(null); }}>Cerrar</Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Add Participant to Team */}
-      <Dialog open={addPartOpen} onClose={() => setAddPartOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Agregar participante al equipo</DialogTitle>
-        <DialogContent>
-          {unassignedParticipants.length === 0 ? (
-            <Typography color="text.secondary">No hay participantes disponibles para asignar</Typography>
-          ) : (
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, pt: 1 }}>
-              {unassignedParticipants.map(p => (
-                <Button key={p.id} variant="outlined" sx={{ justifyContent: 'flex-start', textTransform: 'none' }} onClick={() => handleAddParticipantToTeam(p.id)}>
-                  {p.user ? `${p.user.firstName} ${p.user.lastName} (${p.user.email}) — ${PARTICIPANT_STATUS_LABELS[p.status]}` : p.id}
-                </Button>
-              ))}
-            </Box>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setAddPartOpen(false)}>Cancelar</Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Add Mentor to Team */}
-      <Dialog open={addMentorOpen} onClose={() => setAddMentorOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Agregar mentor al equipo</DialogTitle>
-        <DialogContent>
-          {unassignedMentors.length === 0 ? (
-            <Typography color="text.secondary">No hay mentores disponibles para asignar</Typography>
-          ) : (
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, pt: 1 }}>
-              {unassignedMentors.map(m => (
-                <Button key={m.id} variant="outlined" sx={{ justifyContent: 'flex-start', textTransform: 'none' }} onClick={() => handleAddMentorToTeam(m.id)}>
-                  {m.user ? `${m.user.firstName} ${m.user.lastName} (${m.user.email})` : m.id}
-                </Button>
-              ))}
-            </Box>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setAddMentorOpen(false)}>Cancelar</Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Create/Edit Project */}
-      <Dialog open={projDialogOpen !== null} onClose={() => { setProjDialogOpen(null); setEditingProject(null); }} maxWidth="sm" fullWidth>
-        <DialogTitle>{projDialogOpen === 'create' ? 'Crear proyecto' : 'Editar proyecto'}</DialogTitle>
-        <DialogContent>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
-            <TextField label="Título" fullWidth value={projForm.title} onChange={e => setProjForm(f => ({ ...f, title: e.target.value }))} />
-            <TextField label="Descripción" fullWidth multiline rows={3} value={projForm.description} onChange={e => setProjForm(f => ({ ...f, description: e.target.value }))} />
-            {projDialogOpen === 'edit' && (
-              <FormControl fullWidth>
-                <InputLabel>Estado</InputLabel>
-                <Select value={projStatus} label="Estado" onChange={e => setProjStatus(e.target.value as ProjectStatus)}>
-                  {(Object.entries(PROJECT_STATUS_CFG) as [ProjectStatus, typeof PROJECT_STATUS_CFG[ProjectStatus]][]).map(([key, cfg]) => (
-                    <MenuItem key={key} value={key}>{cfg.label}</MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            )}
-          </Box>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => { setProjDialogOpen(null); setEditingProject(null); }}>Cancelar</Button>
-          <Button variant="contained" onClick={handleSubmitProj} disabled={projSubmitting || !projForm.title}>
-            {projSubmitting ? 'Guardando...' : projDialogOpen === 'create' ? 'Crear' : 'Guardar'}
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Assign Project to Team */}
-      <Dialog open={!!assignDialogProj} onClose={() => setAssignDialogProj(null)} maxWidth="sm" fullWidth>
-        <DialogTitle>Asignar proyecto a equipo</DialogTitle>
-        <DialogContent>
-          <FormControl fullWidth sx={{ mt: 1 }}>
-            <InputLabel>Equipo</InputLabel>
-            <Select value={assignTeamId} label="Equipo" onChange={e => setAssignTeamId(e.target.value)}>
-              {teams.filter(t => !t.projectId).map(t => (
-                <MenuItem key={t.id} value={t.id}>{t.name}</MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setAssignDialogProj(null)}>Cancelar</Button>
-          <Button variant="contained" onClick={handleAssignProj} disabled={!assignTeamId}>Asignar</Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Delete Project */}
-      <Dialog open={!!deleteProjTarget} onClose={() => setDeleteProjTarget(null)} maxWidth="xs" fullWidth>
-        <DialogTitle>Eliminar proyecto</DialogTitle>
-        <DialogContent>
-          <Typography>¿Eliminar <strong>{deleteProjTarget?.title}</strong>?</Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDeleteProjTarget(null)}>Cancelar</Button>
-          <Button variant="contained" color="error" onClick={handleDeleteProj}>Eliminar</Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Add Participant to Edition */}
-      <Dialog open={partDialogOpen} onClose={() => setPartDialogOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Agregar participante a la edición</DialogTitle>
-        <DialogContent>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
-            <FormControl fullWidth>
-              <InputLabel>Usuario (Referente ONG)</InputLabel>
-              <Select value={partUserId} label="Usuario (Referente ONG)" onChange={e => setPartUserId(e.target.value)}>
-                {users
-                  .filter(u => u.roles?.some(r => r.role?.name === 'NGO_MANAGER'))
-                  .filter(u => !participants.some(p => p.userId === u.id))
-                  .map(u => (
-                  <MenuItem key={u.id} value={u.id}>{u.firstName} {u.lastName} ({u.email})</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <FormControl fullWidth>
-              <InputLabel>Organización</InputLabel>
-              <Select value={partOrgId} label="Organización" onChange={e => setPartOrgId(e.target.value)}>
-                <MenuItem value="">Sin organización</MenuItem>
-                {orgs.filter(o => o.type === 'NGO').map(o => (
-                  <MenuItem key={o.id} value={o.id}>{o.name}</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Box>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setPartDialogOpen(false)}>Cancelar</Button>
-          <Button variant="contained" onClick={handleCreateParticipant} disabled={partSubmitting || !partUserId}>
-            {partSubmitting ? 'Agregando...' : 'Agregar'}
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Edit Participant Status */}
-      <Dialog open={!!editPartTarget} onClose={() => setEditPartTarget(null)} maxWidth="sm" fullWidth>
-        <DialogTitle>Cambiar estado del participante</DialogTitle>
-        <DialogContent>
-          <FormControl fullWidth sx={{ mt: 1 }}>
-            <InputLabel>Estado</InputLabel>
-            <Select value={editPartStatus} label="Estado" onChange={e => setEditPartStatus(e.target.value as ParticipantStatus)}>
-              {(Object.entries(PART_STATUS_CFG) as [string, typeof PART_STATUS_CFG[string]][]).map(([key, cfg]) => (
-                <MenuItem key={key} value={key}>{cfg.label}</MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setEditPartTarget(null)}>Cancelar</Button>
-          <Button variant="contained" onClick={handleUpdateParticipantStatus}>Guardar</Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Delete Participant */}
-      <Dialog open={!!deletePartTarget} onClose={() => setDeletePartTarget(null)} maxWidth="xs" fullWidth>
-        <DialogTitle>Eliminar participante</DialogTitle>
-        <DialogContent>
-          <Typography>¿Eliminar a <strong>{deletePartTarget?.user ? `${deletePartTarget.user.firstName} ${deletePartTarget.user.lastName}` : 'este participante'}</strong> de la edición?</Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDeletePartTarget(null)}>Cancelar</Button>
-          <Button variant="contained" color="error" onClick={handleDeleteParticipant}>Eliminar</Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Edit Mentor Status */}
-      <Dialog open={!!editMentorTarget} onClose={() => setEditMentorTarget(null)} maxWidth="sm" fullWidth>
-        <DialogTitle>Cambiar estado del mentor</DialogTitle>
-        <DialogContent>
-          <FormControl fullWidth sx={{ mt: 1 }}>
-            <InputLabel>Estado</InputLabel>
-            <Select value={editMentorStatus} label="Estado" onChange={e => setEditMentorStatus(e.target.value as MentorStatus)}>
-              {(Object.entries(MENTOR_STATUS_CFG) as [string, typeof MENTOR_STATUS_CFG[string]][]).map(([key, cfg]) => (
-                <MenuItem key={key} value={key}>{cfg.label}</MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setEditMentorTarget(null)}>Cancelar</Button>
-          <Button variant="contained" onClick={handleUpdateMentorStatus}>Guardar</Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Delete Mentor */}
-      <Dialog open={!!deleteMentorTarget} onClose={() => setDeleteMentorTarget(null)} maxWidth="xs" fullWidth>
-        <DialogTitle>Eliminar mentor</DialogTitle>
-        <DialogContent>
-          <Typography>¿Eliminar a <strong>{deleteMentorTarget?.user ? `${deleteMentorTarget.user.firstName} ${deleteMentorTarget.user.lastName}` : 'este mentor'}</strong> de la edición?</Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDeleteMentorTarget(null)}>Cancelar</Button>
-          <Button variant="contained" color="error" onClick={handleDeleteMentor}>Eliminar</Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Create/Edit Milestone */}
-      <Dialog open={milDialogOpen !== null} onClose={() => { setMilDialogOpen(null); setEditingMil(null); }} maxWidth="sm" fullWidth>
-        <DialogTitle>{milDialogOpen === 'create' ? 'Crear hito' : 'Editar hito'}</DialogTitle>
-        <DialogContent>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
-            <TextField label="Nombre" fullWidth value={milForm.name} onChange={e => setMilForm(f => ({ ...f, name: e.target.value }))} />
-            <TextField label="Descripción" fullWidth multiline rows={2} value={milForm.description} onChange={e => setMilForm(f => ({ ...f, description: e.target.value }))} />
-            <TextField label="Fecha" type="date" fullWidth value={milForm.date} onChange={e => setMilForm(f => ({ ...f, date: e.target.value }))} />
-            <FormControl fullWidth>
-              <InputLabel>Tipo</InputLabel>
-              <Select value={milForm.type} label="Tipo" onChange={e => setMilForm(f => ({ ...f, type: e.target.value }))}>
-                <MenuItem value="REFERENCE">Hito</MenuItem>
-                <MenuItem value="DELIVERABLE">Entrega</MenuItem>
-              </Select>
-            </FormControl>
-            {milDialogOpen === 'edit' && (
-              <FormControl fullWidth>
-                <InputLabel>Estado</InputLabel>
-                <Select value={milStatus} label="Estado" onChange={e => setMilStatus(e.target.value as 'PENDING' | 'COMPLETED')}>
-                  <MenuItem value="PENDING">Pendiente</MenuItem>
-                  <MenuItem value="COMPLETED">Completado</MenuItem>
-                </Select>
-              </FormControl>
-            )}
-          </Box>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => { setMilDialogOpen(null); setEditingMil(null); }}>Cancelar</Button>
-          <Button variant="contained" onClick={handleSubmitMil} disabled={milSubmitting || !milForm.name || !milForm.date}>
-            {milSubmitting ? 'Guardando...' : milDialogOpen === 'create' ? 'Crear' : 'Guardar'}
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Delete Milestone */}
-      <Dialog open={!!deleteMilTarget} onClose={() => setDeleteMilTarget(null)} maxWidth="xs" fullWidth>
-        <DialogTitle>Eliminar hito</DialogTitle>
-        <DialogContent>
-          <Typography>¿Eliminar <strong>{deleteMilTarget?.name}</strong>?</Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDeleteMilTarget(null)}>Cancelar</Button>
-          <Button variant="contained" color="error" onClick={handleDeleteMil}>Eliminar</Button>
-        </DialogActions>
-      </Dialog>
+      {/* Phase Transition Dialog */}
+      <PhaseTransitionDialog
+        open={transitionDialogOpen}
+        currentStatus={status}
+        onClose={() => setTransitionDialogOpen(false)}
+        onConfirm={handleConfirmTransition}
+        submitting={transitionSubmitting}
+      />
     </Box>
   );
 }
