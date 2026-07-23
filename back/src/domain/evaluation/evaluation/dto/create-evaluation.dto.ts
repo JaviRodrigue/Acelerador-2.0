@@ -1,13 +1,14 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsNumber, IsString, IsUUID } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsEnum, IsOptional, IsString, IsUUID } from 'class-validator';
+import { EvaluationResult } from '../../../../database/enums';
 
 export class CreateEvaluationDto {
   @ApiProperty({
-    description: 'The ID of the judge',
+    description: 'The ID of the edition',
     example: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
   })
   @IsUUID()
-  judgeId: string;
+  editionId: string;
 
   @ApiProperty({
     description: 'The ID of the project',
@@ -16,25 +17,17 @@ export class CreateEvaluationDto {
   @IsUUID()
   projectId: string;
 
-  @ApiProperty({
-    description: 'The ID of the milestone',
-    example: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
-  })
-  @IsUUID()
-  milestoneId: string;
-
-  @ApiProperty({
-    description: 'The score of the evaluation',
-    example: 5,
-  })
-  @IsNumber()
-  score: number;
-
-  @ApiProperty({
-    description: 'A comment for the evaluation',
-    example: 'Great progress!',
+  @ApiPropertyOptional({
+    description: 'Observations or comments about the evaluation',
   })
   @IsString()
-  comment: string;
-}
+  @IsOptional()
+  observations?: string;
 
+  @ApiProperty({
+    description: 'The result of the evaluation',
+    enum: EvaluationResult,
+  })
+  @IsEnum(EvaluationResult)
+  result: EvaluationResult;
+}
