@@ -8,6 +8,7 @@ import { Repository } from 'typeorm';
 import { Project } from './entities/project.entity';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
+import { ProjectResponseDto } from './dto/project-response.dto';
 import { ProjectStatus } from '../../database/enums';
 import { Team } from '../team/team/entities/team.entity';
 
@@ -30,9 +31,10 @@ export class ProjectService {
     return this.projectRepository.save(project);
   }
 
-  async findAll(editionId?: string): Promise<Project[]> {
+  async findAll(editionId?: string): Promise<ProjectResponseDto[]> {
     const qb = this.projectRepository
       .createQueryBuilder('project')
+      .leftJoinAndSelect('project.edition', 'edition')
       .leftJoinAndSelect('project.team', 'team')
       .orderBy('project.createdAt', 'DESC');
 
@@ -40,7 +42,8 @@ export class ProjectService {
       qb.where('project.editionId = :editionId', { editionId });
     }
 
-    return qb.getMany();
+    const projects = await qb.getMany();
+    return projects.map(ProjectResponseDto.from);
   }
 
   async findOne(id: string): Promise<Project | null> {

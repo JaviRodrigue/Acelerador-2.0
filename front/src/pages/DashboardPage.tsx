@@ -12,6 +12,12 @@ import {
   type MentorAlert, type UserParticipation, type TeamProgress, type OrgItem,
 } from '../api/dashboard.service';
 import { getApiError } from '../api/auth.service';
+import Button from '@mui/material/Button';
+import { useNavigate } from 'react-router-dom';
+import { getEvaluations } from '../api/evaluations.service';
+import type { EvaluationResponse } from '../types/evaluation';
+import { getProjects } from '../api/projects.service';
+import type { Project } from '../types/project';
 
 const STEPS = [
   { label: 'Planificación', key: 'PLANNED' },
@@ -59,6 +65,21 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  const navigate = useNavigate();
+  const isJudge = user?.roles?.includes('JUDGE');
+  const [judgeEvaluations, setJudgeEvaluations] = useState<EvaluationResponse[]>([]);
+  const [judgeProjects, setJudgeProjects] = useState<Project[]>([]);
+
+  useEffect(() => {
+    if (!isJudge) return;
+    Promise.all([getEvaluations(), getProjects()])
+      .then(([evals, projs]) => {
+        setJudgeEvaluations(evals);
+        setJudgeProjects(projs);
+      })
+      .catch(() => {});
+  }, [isJudge]);
+
   useEffect(() => {
     setLoading(true);
     getDashboardData()
@@ -103,6 +124,125 @@ export default function DashboardPage() {
 
   if (loading) {
     return <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8 }}><CircularProgress /></Box>;
+  }
+
+  if (isJudge) {
+    return (
+      <Box sx={{ minHeight: '100%', bgcolor: '#f0f4f8', p: 3 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            justify: 'space-between',
+            alignItems: 'center',
+            mb: 3,
+            width: '100%',
+          }}
+        >
+          <Box>
+            <Typography variant="h4" sx={{ fontWeight: 800, color: '#1a237e' }}>
+              Panel del Jurado
+            </Typography>
+            <Typography variant="body1" sx={{ color: '#78909c' }}>
+              Bienvenido. Desde acá podés ver los proyectos a evaluar y tus
+              evaluaciones registradas.
+            </Typography>
+          </Box>
+          <Button
+            variant="contained"
+            sx={{ bgcolor: '#6366F1', borderRadius: 2, ml: 'auto' }}
+            onClick={() => navigate('/evaluaciones')}
+          >
+            Ir a Evaluaciones
+          </Button>
+        </Box>
+
+        <Box sx={{ display: 'flex', gap: 2, flexWrap: 'nowrap', mb: 3 }}>
+          <MetricCard
+            label="Proyectos disponibles"
+            value={judgeProjects.length}
+            footer="Para evaluar"
+          />
+          <MetricCard
+            label="Evaluaciones realizadas"
+            value={judgeEvaluations.length}
+            footer="Por vos"
+          />
+        </Box>
+
+        <Paper
+          variant="outlined"
+          sx={{ p: 2.5, borderRadius: 2, borderColor: '#e0e0e0' }}
+        >
+          <Typography
+            variant="subtitle1"
+            sx={{ fontWeight: 700, color: '#1a237e', mb: 2 }}
+          >
+            Proyectos disponibles
+          </Typography>
+          {judgeProjects.length === 0 ? (
+            <Typography variant="body2" color="text.secondary">
+              No hay proyectos disponibles en este momento.
+            </Typography>
+          ) : (
+            <TableContainer>
+              <Table size="small">
+                <TableHead>
+                  <TableRow>
+                    <TableCell>Proyecto</TableCell>
+                    <TableCell>Estado</TableCell>
+                    <TableCell>Edición</TableCell>
+                    <TableCell align="center">Acción</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {judgeProjects.map((p) => {
+                    const alreadyEvaluated = judgeEvaluations.some(
+                      (e) => e.projectId === p.id,
+                    );
+                    const STATUS_LABELS: Record<string, string> = {
+                      AVAILABLE: 'Disponible',
+                      ASSIGNED: 'Asignado',
+                      IN_DEVELOPMENT: 'En desarrollo',
+                      PRESENTED: 'Presentado',
+                      FINISHED: 'Finalizado',
+                    };
+                    return (
+                      <TableRow key={p.id}>
+                        <TableCell sx={{ fontWeight: 600 }}>{p.title}</TableCell>
+                        <TableCell>
+                          <Chip
+                            label={STATUS_LABELS[p.status] ?? p.status}
+                            size="small"
+                            color={p.status === 'FINISHED' ? 'success' : 'default'}
+                          />
+                        </TableCell>
+                        <TableCell>
+                          {p.editionName ?? '—'}
+                        </TableCell>
+                        <TableCell align="center">
+                          {alreadyEvaluated ? (
+                            <Chip label="Evaluado" size="small" color="success" />
+                          ) : (
+                            <Button
+                              size="small"
+                              variant="outlined"
+                              sx={{ borderColor: '#6366F1', color: '#6366F1' }}
+                              onClick={() => navigate('/evaluaciones')}
+                            >
+                              Evaluar
+                            </Button>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          )}
+        </Paper>
+      </Box>
+    );
   }
 
   return (
