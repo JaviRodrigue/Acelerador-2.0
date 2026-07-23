@@ -1,5 +1,5 @@
 import api from './auth.service';
-import type { Edition, EditionInfo, PaginatedEditions, EditionDetail, CreateEditionDto, UpdateEditionDto } from '../types/edition';
+import type { Edition, EditionInfo, PaginatedEditions, EditionDetail, CreateEditionDto, UpdateEditionDto, EditionStatus } from '../types/edition';
 
 export async function getEditions(): Promise<Edition[]> {
   const { data } = await api.get<Edition[]>('/edition');
@@ -13,6 +13,11 @@ export async function createEdition(dto: CreateEditionDto): Promise<Edition> {
 
 export async function updateEdition(id: string, dto: UpdateEditionDto): Promise<Edition> {
   const { data } = await api.patch<Edition>(`/edition/${id}`, dto);
+  return data;
+}
+
+export async function updateEditionStatus(id: string, status: EditionStatus): Promise<{ id: string; name: string; status: EditionStatus }> {
+  const { data } = await api.patch<{ id: string; name: string; status: EditionStatus }>(`/edition/${id}/status`, { status });
   return data;
 }
 

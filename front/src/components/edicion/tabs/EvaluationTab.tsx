@@ -1,4 +1,3 @@
-import React from 'react';
 import {
   Box, Paper, Typography, Alert, Grid, Chip, Table, TableBody,
   TableCell, TableContainer, TableHead, TableRow,
@@ -7,22 +6,13 @@ import {
   AssessmentOutlined, GroupOutlined, StarBorder, SchoolOutlined,
   BusinessCenterOutlined,
 } from '@mui/icons-material';
-import type { EditionDetail, MilestoneSummary } from '../../../types/edition';
+import type { MilestoneSummary } from '../../../types/edition';
 import type { Team } from '../../../types/team';
 import type { EditionParticipant } from '../../../types/participant';
 import type { EditionMentor } from '../../../types/mentor';
-import type { Project } from '../../../types/project';
-
-function formatDate(iso: string) {
-  if (!iso) return '—';
-  const [y, m, d] = iso.slice(0, 10).split('-');
-  return `${d}/${m}/${y}`;
-}
 
 interface EvaluationTabProps {
-  edition: EditionDetail;
   teams: Team[];
-  projects: Project[];
   participants: EditionParticipant[];
   mentors: EditionMentor[];
   milestones: MilestoneSummary[];
@@ -32,9 +22,7 @@ interface EvaluationTabProps {
 }
 
 export default function EvaluationTab({
-  edition,
   teams,
-  projects,
   participants,
   mentors,
   milestones,

@@ -6,13 +6,13 @@ import {
 import { ArrowBack } from '@mui/icons-material';
 import type { EditionDetail, EditionStatus, UpdateEditionDto, MilestoneSummary } from '../types/edition';
 import type { Team, TeamDetail, CreateTeamDto, UpdateTeamDto as UpdateTeamDtoType } from '../types/team';
-import type { Project, ProjectStatus, CreateProjectDto, UpdateProjectDto as UpdateProjectDtoType } from '../types/project';
-import type { EditionParticipant, ParticipantStatus, CreateParticipantDto, UpdateParticipantDto } from '../types/participant';
-import type { EditionMentor, MentorStatus, UpdateMentorDto } from '../types/mentor';
+import type { Project, CreateProjectDto, UpdateProjectDto as UpdateProjectDtoType } from '../types/project';
+import type { EditionParticipant, CreateParticipantDto, UpdateParticipantDto } from '../types/participant';
+import type { EditionMentor, UpdateMentorDto } from '../types/mentor';
 import type { UserProfile } from '../types/user';
 import type { Organization } from '../types/organization';
 
-import { getEdition, updateEdition } from '../api/editions.service';
+import { getEdition, updateEdition, updateEditionStatus } from '../api/editions.service';
 import {
   getTeams, getTeam, createTeam, updateTeam, deleteTeam,
   assignParticipant, removeParticipant, assignMentor, removeMentor,
@@ -127,7 +127,7 @@ export default function EditionManagePage() {
       const nextStatus = nextStatusMap[currentPhase];
       if (!nextStatus || nextStatus === currentPhase) return;
 
-      await updateEdition(id, { status: nextStatus } as UpdateEditionDto);
+      await updateEditionStatus(id, nextStatus);
       setTransitionDialogOpen(false);
       // Refresh all data
       const ed = await getEdition(id);
@@ -328,8 +328,6 @@ export default function EditionManagePage() {
     );
   }
 
-  const canAdvancePhase = status !== 'ARCHIVED' && status !== 'FINISHED';
-
   return (
     <Box sx={{ bgcolor: '#F8FAFC', minHeight: '100vh', p: 3 }}>
       {/* Back + Title */}
@@ -446,9 +444,7 @@ export default function EditionManagePage() {
           case 'Evaluación':
             return (
               <EvaluationTab
-                edition={edition}
                 teams={teams}
-                projects={projects}
                 participants={participants}
                 mentors={mentorsList}
                 milestones={milestones}

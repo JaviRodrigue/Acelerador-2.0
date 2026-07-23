@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  Box, Paper, Typography, Button, Stepper, Step, StepLabel, Alert, Chip,
+  Box, Paper, Typography, Button, Stepper, Step, StepLabel, Chip,
 } from '@mui/material';
 import { ArrowForward, Lock, CheckCircle, HourglassEmpty, Flag, FolderSpecial } from '@mui/icons-material';
 import type { EditionStatus } from '../../types/edition';
