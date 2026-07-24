@@ -259,6 +259,12 @@ export class SeedService implements OnApplicationBootstrap {
         email: 'miguel.angel@test.com',
         role: UserRoleEnum.COMPANY_MANAGER,
       },
+      {
+        firstName: 'Juez',
+        lastName: 'Prueba',
+        email: 'juez@test.com',
+        role: UserRoleEnum.JUDGE,
+      },
     ];
 
     const createdUsers: Record<string, User> = {};

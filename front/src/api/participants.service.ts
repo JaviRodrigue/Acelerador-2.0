@@ -14,6 +14,11 @@ export async function getActiveParticipants(): Promise<ActiveParticipantResponse
   return data;
 }
 
+export async function getMyParticipationStatus(): Promise<EditionParticipant> {
+  const { data } = await api.get<EditionParticipant>('/edition-participant/my-status');
+  return data;
+}
+
 export async function createParticipant(dto: CreateParticipantDto): Promise<EditionParticipant> {
   const { data } = await api.post<EditionParticipant>('/edition-participant', dto);
   return data;

@@ -29,6 +29,7 @@ const mapTeamMineToTeam = (tm: TeamMine): Team => ({
   editionId: '',
   project: tm.project ? { id: tm.project.id, title: tm.project.title } : null,
   participantCount: tm.participants.length,
+  createdAt: new Date().toISOString(),
 });
 
 const EquiposPage: React.FC = () => {
