@@ -2,6 +2,9 @@
 -- Incremental changes belong in src/database/migrations and must be applied
 -- with `pnpm migration:run`.
 
+DROP SCHEMA IF EXISTS public CASCADE;
+CREATE SCHEMA public;
+
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 -- Domain enums

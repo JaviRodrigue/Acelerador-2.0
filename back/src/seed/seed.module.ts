@@ -13,6 +13,7 @@ import { Team } from '../domain/team/team/entities/team.entity';
 import { TeamParticipant } from '../domain/team/team_participant/entities/team_participant.entity';
 import { TeamMentor } from '../domain/team/team_mentor/entities/team_mentor.entity';
 import { Milestone } from '../domain/edition/milestone/entities/milestone.entity';
+import { Certificate } from '../domain/evaluation/certificate/entities/certificate.entity';
 import { SeedService } from './seed.service';
 
 @Module({
@@ -31,6 +32,7 @@ import { SeedService } from './seed.service';
       TeamParticipant,
       TeamMentor,
       Milestone,
+      Certificate,
     ]),
   ],
   providers: [SeedService],

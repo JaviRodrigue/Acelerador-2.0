@@ -15,6 +15,7 @@ import { Team } from '../domain/team/team/entities/team.entity';
 import { TeamParticipant } from '../domain/team/team_participant/entities/team_participant.entity';
 import { TeamMentor } from '../domain/team/team_mentor/entities/team_mentor.entity';
 import { Milestone } from '../domain/edition/milestone/entities/milestone.entity';
+import { Certificate } from '../domain/evaluation/certificate/entities/certificate.entity';
 import {
   UserRole as UserRoleEnum,
   EditionStatus,
@@ -25,6 +26,7 @@ import {
   OrganizationMemberRole,
   MilestoneType,
   MilestoneStatus,
+  CertificateType,
 } from '../database/enums';
 
 @Injectable()
@@ -56,6 +58,8 @@ export class SeedService implements OnApplicationBootstrap {
     private readonly teamMentorRepository: Repository<TeamMentor>,
     @InjectRepository(Milestone)
     private readonly milestoneRepository: Repository<Milestone>,
+    @InjectRepository(Certificate)
+    private readonly certificateRepository: Repository<Certificate>,
   ) {}
 
   async onApplicationBootstrap() {
@@ -898,6 +902,32 @@ export class SeedService implements OnApplicationBootstrap {
               mentorId: mentor.id,
             }),
           );
+      }
+      }
+
+      // ---- CERTIFICATES ----
+      const juan = createdUsers['juan.perez@test.com'];
+      if (juan && ed2024 && ed2025) {
+        const certsToCreate = [
+          {
+            userId: juan.id,
+            editionId: ed2024.id,
+            type: CertificateType.PARTICIPATION,
+          },
+          {
+            userId: juan.id,
+            editionId: ed2025.id,
+            type: CertificateType.PARTICIPATION,
+          },
+        ];
+        
+        for (const certData of certsToCreate) {
+          const existing = await this.certificateRepository.findOne({
+            where: { userId: certData.userId, editionId: certData.editionId, type: certData.type },
+          });
+          if (!existing) {
+            await this.certificateRepository.save(this.certificateRepository.create(certData));
+          }
         }
       }
     }

@@ -11,7 +11,11 @@ import {
   getDashboardData, getMentorAlerts, getUserParticipation, getTeamProgress,
   type MentorAlert, type UserParticipation, type TeamProgress, type OrgItem,
 } from '../api/dashboard.service';
+import { getMyTeams } from '../api/teams.service';
+import { type TeamMine, TEAM_STATUS_LABELS } from '../types/team';
+import { PARTICIPANT_STATUS_COLORS, type ParticipantStatus } from '../types/participant';
 import { getApiError } from '../api/auth.service';
+import { getCurrentEdition } from '../api/editions.service';
 
 const STEPS = [
   { label: 'Planificación', key: 'PLANNED' },
@@ -48,7 +52,7 @@ function upcomingMilestones(ms: MilestoneSummary[]): MilestoneSummary[] {
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const isParticipant = user?.roles?.includes('PARTICIPANT');
+  const isParticipant = user?.roles?.includes('PARTICIPANT') && !user?.roles?.includes('ADMIN');
   const [allEditions, setAllEditions] = useState<Edition[]>([]);
   const [orgs, setOrgs] = useState<OrgItem[]>([]);
   const [detail, setDetail] = useState<EditionDetail | null>(null);
@@ -56,40 +60,64 @@ export default function DashboardPage() {
   const [alerts, setAlerts] = useState<MentorAlert[]>([]);
   const [_participation, setParticipation] = useState<UserParticipation[]>([]);
   const [teamProgress, setTeamProgress] = useState<TeamProgress[]>([]);
+  const [myTeams, setMyTeams] = useState<TeamMine[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const initialLoadDone = useRef(false);
 
   useEffect(() => {
     setLoading(true);
-    getDashboardData()
-      .then((dash) => {
-        setAllEditions(dash.editions);
-        setOrgs(dash.organizations);
-        setDetail(dash.currentEditionDetail);
-        const editionId = dash.currentEdition?.id;
-        if (editionId) setSelectedEditionId(editionId);
-        return Promise.all([
-          getMentorAlerts(),
-          getUserParticipation(editionId),
-          getTeamProgress(editionId),
-        ]);
-      })
-      .then(([mentorAlerts, userPart, teams]) => {
-        setAlerts(mentorAlerts);
-        setParticipation(userPart);
-        setTeamProgress(teams);
-      })
-      .catch((e) => setError(getApiError(e)))
-      .finally(() => {
-        setLoading(false);
-        initialLoadDone.current = true;
-      });
-  }, []);
+    if (isParticipant) {
+      getCurrentEdition()
+        .then((edition) => {
+          setSelectedEditionId(edition.id);
+          return Promise.all([
+            getEdition(edition.id),
+            getMyTeams()
+          ]);
+        })
+        .then(([editionDetail, teams]) => {
+          setDetail(editionDetail);
+          setMyTeams(teams);
+        })
+        .catch((e) => setError(getApiError(e)))
+        .finally(() => {
+          setLoading(false);
+          initialLoadDone.current = true;
+        });
+    } else {
+      getDashboardData()
+        .then((dash) => {
+          setAllEditions(dash.editions);
+          setOrgs(dash.organizations);
+          setDetail(dash.currentEditionDetail);
+          const editionId = dash.currentEdition?.id;
+          if (editionId) {
+            setSelectedEditionId(editionId);
+            return Promise.all([
+              getMentorAlerts(),
+              getUserParticipation(editionId),
+              getTeamProgress(editionId),
+            ]);
+          }
+          return [[], [], []];
+        })
+        .then(([mentorAlerts, userPart, teams]) => {
+          setAlerts(mentorAlerts as MentorAlert[]);
+          setParticipation(userPart as UserParticipation[]);
+          setTeamProgress(teams as TeamProgress[]);
+        })
+        .catch((e) => setError(getApiError(e)))
+        .finally(() => {
+          setLoading(false);
+          initialLoadDone.current = true;
+        });
+    }
+  }, [isParticipant]);
 
   useEffect(() => {
-    // Solo ejecutar si ya pasó la carga inicial (evita fetching duplicado)
-    if (!initialLoadDone.current || !selectedEditionId) return;
+    // Solo ejecutar si ya pasó la carga inicial y si NO es participante (los admin pueden cambiar de edición)
+    if (!initialLoadDone.current || !selectedEditionId || isParticipant) return;
     setError('');
     Promise.all([
       getEdition(selectedEditionId),
@@ -102,7 +130,7 @@ export default function DashboardPage() {
         setTeamProgress(teams);
       })
       .catch((e) => setError(getApiError(e)));
-  }, [selectedEditionId]);
+  }, [selectedEditionId, isParticipant]);
 
 
 
@@ -133,18 +161,32 @@ export default function DashboardPage() {
 
       {error && <Typography color="error" sx={{ mb: 2 }}>{error}</Typography>}
 
-      <Box sx={{ display: 'flex', gap: 2, flexWrap: 'nowrap', mb: 3 }}>
-        <MetricCard label="ONGs activas" value={orgs.filter((o) => o.active).length} footer="Registradas" />
-        <MetricCard label="Ediciones" value={allEditions.length} footer={detail?.name ?? '—'} />
-        <MetricCard label="Participantes" value={detail?.participants.length ?? 0} footer="En edición" />
-        <MetricCard label="Mentores" value={detail?.mentors.length ?? 0} footer="Asignados" />
-        <MetricCard label="Proyectos" value={detail?.projects.length ?? 0} footer="En edición" />
-        <MetricCard label="Equipos" value={detail?.teams.length ?? 0} footer="Creados" />
-      </Box>
+      {!isParticipant && (
+        <Box sx={{ display: 'flex', gap: 2, flexWrap: 'nowrap', mb: 3 }}>
+          <MetricCard label="ONGs activas" value={orgs.filter((o) => o.active).length} footer="Registradas" />
+          <MetricCard label="Ediciones" value={allEditions.length} footer={detail?.name ?? '—'} />
+          <MetricCard label="Participantes" value={detail?.participants.length ?? 0} footer="En edición" />
+          <MetricCard label="Mentores" value={detail?.mentors.length ?? 0} footer="Asignados" />
+          <MetricCard label="Proyectos" value={detail?.projects.length ?? 0} footer="En edición" />
+          <MetricCard label="Equipos" value={detail?.teams.length ?? 0} footer="Creados" />
+        </Box>
+      )}
 
-      {detail ? (
-        <>
-          <EditionProgress detail={detail} />
+      {detail ? (() => {
+        const myParticipantInfo = detail.participants.find((p) => p.user.id === user?.id);
+        const myStatus = myParticipantInfo?.status as ParticipantStatus;
+        const statusColor = myStatus ? PARTICIPANT_STATUS_COLORS[myStatus] || { bg: '#eee', color: '#333' } : { bg: '#eee', color: '#333' };
+
+        return (
+          <>
+            {isParticipant && myParticipantInfo && (
+              <Paper variant="outlined" sx={{ mb: 3, p: 2.5, borderRadius: 2, borderColor: '#e0e0e0', display: 'flex', alignItems: 'center', gap: 2 }}>
+                <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#1a237e' }}>Estado de Inscripción:</Typography>
+                <Chip label={myParticipantInfo.statusLabel} sx={{ bgcolor: statusColor.bg, color: statusColor.color, fontWeight: 600 }} />
+              </Paper>
+            )}
+
+            <EditionProgress detail={detail} />
 
           <Box sx={{ display: 'flex', gap: 3, mb: 3, flexWrap: 'wrap' }}>
             <Paper variant="outlined" sx={{ flex: '1 1 360px', p: 2.5, borderRadius: 2, borderColor: '#e0e0e0' }}>
@@ -157,70 +199,119 @@ export default function DashboardPage() {
             </Paper>
           </Box>
 
-          {teamProgress.length > 0 && (
-            <Paper variant="outlined" sx={{ mb: 3, p: 2.5, borderRadius: 2, borderColor: '#e0e0e0' }}>
-              <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#1a237e', mb: 1.5 }}>Progreso de equipos</Typography>
-              <TableContainer>
-                <Table size="small">
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>Equipo</TableCell>
-                      <TableCell>Proyecto</TableCell>
-                      <TableCell>Estado</TableCell>
-                      <TableCell align="center">Participantes</TableCell>
-                      <TableCell align="center">Seguimientos</TableCell>
-                      <TableCell align="center">Alertas</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {teamProgress.map((t) => (
-                      <TableRow key={t.teamId}>
-                        <TableCell sx={{ fontWeight: 600 }}>{t.teamName}</TableCell>
-                        <TableCell>{t.projectTitle ?? '—'}</TableCell>
-                        <TableCell><Chip label={t.teamStatus} size="small" color={STATUS_COLORS[t.teamStatus] ?? 'default'} /></TableCell>
-                        <TableCell align="center">{t.totalParticipants}</TableCell>
-                        <TableCell align="center">{t.totalFollowups}</TableCell>
-                        <TableCell align="center">{t.hasAlerts ? <Chip label="⚠" size="small" color="warning" /> : '—'}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            </Paper>
-          )}
+          {isParticipant ? (
+            myTeams.length > 0 ? (
+              myTeams.map((team) => (
+                <Paper key={team.id} variant="outlined" sx={{ mb: 3, p: 2.5, borderRadius: 2, borderColor: '#e0e0e0' }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                    <Typography variant="h6" sx={{ fontWeight: 700, color: '#1a237e' }}>Equipo: {team.name}</Typography>
+                    <Chip label={TEAM_STATUS_LABELS[team.status] || team.status} color="primary" />
+                  </Box>
 
-          {alerts.length > 0 && (
-            <Paper variant="outlined" sx={{ mb: 3, p: 2.5, borderRadius: 2, borderColor: '#e0e0e0' }}>
-              <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#1a237e', mb: 1.5 }}>Alertas de mentores</Typography>
-              <TableContainer>
-                <Table size="small">
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>Equipo</TableCell>
-                      <TableCell>Mentor</TableCell>
-                      <TableCell>Alerta</TableCell>
-                      <TableCell>Nivel</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {alerts.map((a) => {
-                      const lvlColor = a.participationLevel === 'HIGH' ? 'success' : a.participationLevel === 'MEDIUM' ? 'warning' : 'error';
-                      return (
-                        <TableRow key={a.followupId}>
-                          <TableCell sx={{ fontWeight: 600 }}>{a.teamName}</TableCell>
-                          <TableCell>{a.mentorName}</TableCell>
-                          <TableCell>{a.alerts}</TableCell>
-                          <TableCell><Chip label={a.participationLevel} size="small" color={lvlColor} /></TableCell>
+                  {team.project ? (
+                    <Box sx={{ mb: 3, p: 2, bgcolor: '#f8f9fa', borderRadius: 2 }}>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#374151' }}>Proyecto Asignado</Typography>
+                      <Typography variant="body1" sx={{ mt: 1, fontWeight: 600 }}>{team.project.title}</Typography>
+                      {team.project.status && <Typography variant="body2" sx={{ color: '#6b7280' }}>Estado: {team.project.status}</Typography>}
+                    </Box>
+                  ) : (
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>Aún no tienen un proyecto asignado.</Typography>
+                  )}
+
+                  <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
+                    <Box sx={{ flex: 1, minWidth: 200 }}>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#1a237e', mb: 1 }}>Participantes</Typography>
+                      {team.participants.length > 0 ? (
+                        team.participants.map(p => (
+                          <Typography key={p.id} variant="body2">• {p.firstName} {p.lastName}</Typography>
+                        ))
+                      ) : <Typography variant="body2" color="text.secondary">No hay otros participantes.</Typography>}
+                    </Box>
+                    <Box sx={{ flex: 1, minWidth: 200 }}>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#1a237e', mb: 1 }}>Mentores asignados</Typography>
+                      {team.mentors.length > 0 ? (
+                        team.mentors.map(m => (
+                          <Typography key={m.id} variant="body2">• {m.firstName} {m.lastName}</Typography>
+                        ))
+                      ) : <Typography variant="body2" color="text.secondary">Aún no hay mentores asignados.</Typography>}
+                    </Box>
+                  </Box>
+                </Paper>
+              ))
+            ) : (
+              <Paper variant="outlined" sx={{ mb: 3, p: 2.5, borderRadius: 2, borderColor: '#e0e0e0', textAlign: 'center' }}>
+                <Typography color="text.secondary">Aún no tienes un equipo asignado en esta edición.</Typography>
+              </Paper>
+            )
+          ) : (
+            <>
+              {teamProgress.length > 0 && (
+                <Paper variant="outlined" sx={{ mb: 3, p: 2.5, borderRadius: 2, borderColor: '#e0e0e0' }}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#1a237e', mb: 1.5 }}>Progreso de equipos</Typography>
+                  <TableContainer>
+                    <Table size="small">
+                      <TableHead>
+                        <TableRow>
+                          <TableCell>Equipo</TableCell>
+                          <TableCell>Proyecto</TableCell>
+                          <TableCell>Estado</TableCell>
+                          <TableCell align="center">Participantes</TableCell>
+                          <TableCell align="center">Seguimientos</TableCell>
+                          <TableCell align="center">Alertas</TableCell>
                         </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            </Paper>
+                      </TableHead>
+                      <TableBody>
+                        {teamProgress.map((t) => (
+                          <TableRow key={t.teamId}>
+                            <TableCell sx={{ fontWeight: 600 }}>{t.teamName}</TableCell>
+                            <TableCell>{t.projectTitle ?? '—'}</TableCell>
+                            <TableCell><Chip label={t.teamStatus} size="small" color={STATUS_COLORS[t.teamStatus] ?? 'default'} /></TableCell>
+                            <TableCell align="center">{t.totalParticipants}</TableCell>
+                            <TableCell align="center">{t.totalFollowups}</TableCell>
+                            <TableCell align="center">{t.hasAlerts ? <Chip label="⚠" size="small" color="warning" /> : '—'}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </TableContainer>
+                </Paper>
+              )}
+
+              {alerts.length > 0 && (
+                <Paper variant="outlined" sx={{ mb: 3, p: 2.5, borderRadius: 2, borderColor: '#e0e0e0' }}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#1a237e', mb: 1.5 }}>Alertas de mentores</Typography>
+                  <TableContainer>
+                    <Table size="small">
+                      <TableHead>
+                        <TableRow>
+                          <TableCell>Equipo</TableCell>
+                          <TableCell>Mentor</TableCell>
+                          <TableCell>Alerta</TableCell>
+                          <TableCell>Nivel</TableCell>
+                        </TableRow>
+                      </TableHead>
+                      <TableBody>
+                        {alerts.map((a) => {
+                          const lvlColor = a.participationLevel === 'HIGH' ? 'success' : a.participationLevel === 'MEDIUM' ? 'warning' : 'error';
+                          return (
+                            <TableRow key={a.followupId}>
+                              <TableCell sx={{ fontWeight: 600 }}>{a.teamName}</TableCell>
+                              <TableCell>{a.mentorName}</TableCell>
+                              <TableCell>{a.alerts}</TableCell>
+                              <TableCell><Chip label={a.participationLevel} size="small" color={lvlColor} /></TableCell>
+                            </TableRow>
+                          );
+                        })}
+                      </TableBody>
+                    </Table>
+                  </TableContainer>
+                </Paper>
+              )}
+            </>
           )}
         </>
-      ) : (
+        );
+      })() : (
         !error && (
           <Paper variant="outlined" sx={{ p: 4, textAlign: 'center', borderRadius: 2 }}>
             <Typography color="text.secondary">Seleccioná una edición para ver sus datos</Typography>
