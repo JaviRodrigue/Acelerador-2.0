@@ -16,7 +16,6 @@ export async function createOrganization(dto: CreateOrganizationDto): Promise<Or
   return data;
 }
 
-<<<<<<< HEAD
 export async function updateOrganization(id: string, dto: Partial<CreateOrganizationDto> & { active?: boolean }): Promise<Organization> {
   const { data } = await api.patch<Organization>(`/organization/${id}`, dto);
   return data;
@@ -24,12 +23,12 @@ export async function updateOrganization(id: string, dto: Partial<CreateOrganiza
 
 export async function deleteOrganization(id: string): Promise<void> {
   await api.delete(`/organization/${id}`);
-=======
+}
+
 export async function associateUserOrganization(dto: AssociateUserOrgDto): Promise<void> {
   await api.post('/organization-member/associate', dto);
 }
 
 export async function removeOrganizationMember(id: string): Promise<void> {
   await api.delete(`/organization-member/${id}`);
->>>>>>> 406f242aa878c31b825e3c5164a385ab7c074106
 }
