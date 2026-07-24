@@ -25,6 +25,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { ActiveOrganizationResponseDto } from './dto/active-organizations-response.dto';
+import { UpdateOrganizationStatusDto } from './dto/update-organization-status.dto';
 
 @ApiTags('Organization')
 @Controller('organization')
@@ -85,6 +86,19 @@ export class OrganizationController {
   @ApiResponse({ status: 404, description: 'Organization not found' })
   findOne(@Param('id') id: string) {
     return this.organizationService.findOne(id);
+  }
+
+  @Patch(':id/status')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'El admin aprueba o desactiva una ONG o empresa' })
+  @ApiParam({ name: 'id', type: String })
+  async updateStatus(
+    @Param('id') id: string,
+    @Body() dto: UpdateOrganizationStatusDto,
+  ) {
+    return this.organizationService.updateStatus(id, dto);
   }
 
   @Patch(':id')

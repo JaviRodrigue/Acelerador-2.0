@@ -3,12 +3,12 @@ import {
   Box, Typography, Table, TableBody, TableCell, TableContainer,
   TableHead, TableRow, Paper, Button, Chip, CircularProgress,
   Dialog, DialogTitle, DialogContent, DialogActions,
-  TextField, Select, MenuItem, FormControl, InputLabel, IconButton,
+  TextField, Select, MenuItem, FormControl, InputLabel, IconButton, Switch, FormControlLabel,
 } from '@mui/material';
-import { Add, Delete } from '@mui/icons-material';
+import { Add, Edit, Delete } from '@mui/icons-material';
 import type { Organization, OrganizationType, CreateOrganizationDto, CreateOrganizationReferentDto } from '../types/organization';
 import { ORG_TYPE_LABELS, ORG_TYPE_COLORS, ORG_MEMBER_ROLE_LABELS } from '../types/organization';
-import { getOrganizations, getOrganization, createOrganization, associateUserOrganization, removeOrganizationMember } from '../api/organizations.service';
+import { getOrganizations, getOrganization, createOrganization, updateOrganization, deleteOrganization, associateUserOrganization, removeOrganizationMember } from '../api/organizations.service';
 import { getUsers } from '../api/users.service';
 import type { UserProfile } from '../types/user';
 import { getApiError } from '../api/auth.service';
@@ -33,6 +33,15 @@ export default function ONGsPage() {
   const [form, setForm] = useState<CreateOrganizationDto>(EMPTY_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [createError, setCreateError] = useState('');
+
+  const [editTarget, setEditTarget] = useState<Organization | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
+  const [editForm, setEditForm] = useState({ name: '', type: 'NGO' as OrganizationType, description: '', active: true });
+  const [editSubmitting, setEditSubmitting] = useState(false);
+  const [editError, setEditError] = useState('');
+
+  const [deleteTarget, setDeleteTarget] = useState<Organization | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   const [addMemberOpen, setAddMemberOpen] = useState(false);
   const [availableUsers, setAvailableUsers] = useState<UserProfile[]>([]);
@@ -158,6 +167,56 @@ export default function ONGsPage() {
     }
   };
 
+  const handleOpenEdit = (org: Organization) => {
+    setEditTarget(org);
+    setEditForm({ name: org.name, type: org.type, description: org.description ?? '', active: org.active });
+    setEditError('');
+    setEditOpen(true);
+  };
+
+  const handleCloseEdit = () => {
+    setEditOpen(false);
+    setEditTarget(null);
+    setEditError('');
+  };
+
+  const handleEdit = async () => {
+    if (!editTarget || !editForm.name) return;
+    setEditSubmitting(true);
+    setEditError('');
+    try {
+      await updateOrganization(editTarget.id, {
+        name: editForm.name,
+        type: editForm.type,
+        description: editForm.description || undefined,
+        active: editForm.active,
+      });
+      handleCloseEdit();
+      fetchOrgs();
+    } catch (e) {
+      setEditError(getApiError(e));
+    } finally {
+      setEditSubmitting(false);
+    }
+  };
+
+  const handleOpenDelete = (org: Organization) => {
+    setDeleteTarget(org);
+    setDeleteOpen(true);
+  };
+
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    try {
+      await deleteOrganization(deleteTarget.id);
+      setDeleteOpen(false);
+      setDeleteTarget(null);
+      fetchOrgs();
+    } catch (e) {
+      setError(getApiError(e));
+    }
+  };
+
   if (loading) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8 }}>
@@ -237,14 +296,18 @@ export default function ONGsPage() {
                     />
                   </TableCell>
                   <TableCell>
-                    <Typography
-                      component="a"
-                      href="#"
-                      sx={{ color: '#6366F1', fontWeight: 600, fontSize: 13, textDecoration: 'none', cursor: 'pointer' }}
-                      onClick={e => { e.preventDefault(); handleOpenDetail(org); }}
-                    >
-                      Ver detalle
-                    </Typography>
+                    <Box sx={{ display: 'flex', gap: 0.5 }}>
+                      <Typography
+                        component="a"
+                        href="#"
+                        sx={{ color: '#6366F1', fontWeight: 600, fontSize: 13, textDecoration: 'none', cursor: 'pointer' }}
+                        onClick={e => { e.preventDefault(); handleOpenDetail(org); }}
+                      >
+                        Ver detalle
+                      </Typography>
+                      <IconButton size="small" onClick={() => handleOpenEdit(org)}><Edit fontSize="small" /></IconButton>
+                      <IconButton size="small" onClick={() => handleOpenDelete(org)}><Delete fontSize="small" /></IconButton>
+                    </Box>
                   </TableCell>
                 </TableRow>
               );
@@ -389,6 +452,71 @@ export default function ONGsPage() {
           <Button variant="contained" onClick={handleCreate} disabled={submitting || !form.name}>
             {submitting ? 'Registrando...' : 'Registrar'}
           </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Edit Dialog */}
+      <Dialog open={editOpen} onClose={handleCloseEdit} maxWidth="sm" fullWidth>
+        <DialogTitle>Editar ONG</DialogTitle>
+        <DialogContent>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+            {editError && <Typography color="error" variant="body2">{editError}</Typography>}
+            <TextField
+              label="Nombre"
+              fullWidth
+              value={editForm.name}
+              onChange={e => setEditForm(f => ({ ...f, name: e.target.value }))}
+            />
+            <FormControl fullWidth>
+              <InputLabel>Tipo</InputLabel>
+              <Select
+                value={editForm.type}
+                label="Tipo"
+                onChange={e => setEditForm(f => ({ ...f, type: e.target.value as OrganizationType }))}
+              >
+                {(Object.entries(ORG_TYPE_LABELS) as [OrganizationType, string][]).map(([key, label]) => (
+                  <MenuItem key={key} value={key}>{label}</MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <TextField
+              label="Descripción"
+              fullWidth
+              multiline
+              rows={3}
+              value={editForm.description}
+              onChange={e => setEditForm(f => ({ ...f, description: e.target.value }))}
+            />
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={editForm.active}
+                  onChange={e => setEditForm(f => ({ ...f, active: e.target.checked }))}
+                />
+              }
+              label={editForm.active ? 'Activa' : 'Inactiva'}
+            />
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCloseEdit}>Cancelar</Button>
+          <Button variant="contained" onClick={handleEdit} disabled={editSubmitting || !editForm.name}>
+            {editSubmitting ? 'Guardando...' : 'Guardar'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Delete Confirmation */}
+      <Dialog open={deleteOpen} onClose={() => setDeleteOpen(false)} maxWidth="xs" fullWidth>
+        <DialogTitle>Eliminar ONG</DialogTitle>
+        <DialogContent>
+          <Typography>
+            ¿Estás seguro de eliminar <strong>{deleteTarget?.name}</strong>? Esta acción no se puede deshacer.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDeleteOpen(false)}>Cancelar</Button>
+          <Button variant="contained" color="error" onClick={handleDelete}>Eliminar</Button>
         </DialogActions>
       </Dialog>
 

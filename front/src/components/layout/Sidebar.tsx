@@ -14,6 +14,7 @@ const ROLE_ACCESS: Record<string, string[]> = {
   usuariosNGO:  ['NGO_MANAGER'],
   Equipos:      ['ADMIN', 'PARTICIPANT', 'MENTOR'],
   Seguimiento:  ['ADMIN', 'PARTICIPANT', 'MENTOR'],
+  Evaluaciones: ['JUDGE', 'ADMIN'],
   Perfil:       ['ADMIN', 'PARTICIPANT', 'MENTOR', 'NGO_MANAGER', 'COMPANY_MANAGER', 'JUDGE'],
 };
 
@@ -31,6 +32,7 @@ const Sidebar: React.FC = () => {
     { name: 'Usuarios', key: 'usuariosNGO', path: '/validar-participantes' },
     { name: 'Equipos', key: 'Equipos', path: '/equipos' },
     { name: 'Seguimiento', key: 'Seguimiento', path: '/seguimiento' },
+    { name: 'Evaluaciones', key: 'Evaluaciones', path: '/evaluaciones' },
     { name: 'Perfil', key: 'Perfil', path: '/perfil' },
   ].filter(item => {
     const allowed = ROLE_ACCESS[item.key];

@@ -24,8 +24,8 @@ export async function updateParticipant(id: string, dto: UpdateParticipantDto): 
   return data;
 }
 
-export async function updateParticipantStatus(id: string, status: ParticipantStatus): Promise<{ id: string; status: ParticipantStatus }> {
-  const { data } = await api.patch<{ id: string; status: ParticipantStatus }>(`/edition-participant/${id}/status`, { status });
+export async function updateParticipantStatus(id: string, status: ParticipantStatus): Promise<EditionParticipant> {
+  const { data } = await api.patch<EditionParticipant>(`/edition-participant/${id}/status`, { status });
   return data;
 }
 

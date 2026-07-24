@@ -1,5 +1,5 @@
 import api from './auth.service';
-import type { EditionMentor, CreateMentorDto, UpdateMentorDto, EnrollMentorDto } from '../types/mentor';
+import type { EditionMentor, CreateMentorDto, UpdateMentorDto, EnrollMentorDto, MentorStatus } from '../types/mentor';
 import type { UserProfile } from '../types/user';
 
 export async function getMentors(editionId?: string): Promise<EditionMentor[]> {
@@ -20,6 +20,11 @@ export async function enrollMentor(dto: EnrollMentorDto): Promise<UserProfile> {
 
 export async function updateMentor(id: string, dto: UpdateMentorDto): Promise<EditionMentor> {
   const { data } = await api.patch<EditionMentor>(`/edition-mentor/${id}`, dto);
+  return data;
+}
+
+export async function updateMentorStatus(id: string, status: MentorStatus): Promise<EditionMentor> {
+  const { data } = await api.patch<EditionMentor>(`/edition-mentor/${id}/status`, { status });
   return data;
 }
 

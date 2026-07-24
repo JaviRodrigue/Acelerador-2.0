@@ -20,6 +20,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { UserRole } from '../../../database/enums';
+import { Public } from '../../auth/decorators/public.decorator';
 import { Roles } from '../../auth/decorators/roles.decorator';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../../auth/guards/roles.guard';
@@ -29,6 +30,7 @@ import { UpdateParticipantStatusDto } from './dto/update-participant-status.dto'
 import { EditionParticipantService } from './edition_participant.service';
 import { MyParticipationStatusResponseDto } from './dto/my-participation-status-response.dto';
 import { ActiveParticipantResponseDto } from './dto/active-participants-response.dto';
+import { RegisterParticipantDto } from './dto/register-participant.dto';
 
 @ApiTags('Edition Participant')
 @Controller('edition-participant')
@@ -37,6 +39,27 @@ export class EditionParticipantController {
   constructor(
     private readonly editionParticipantService: EditionParticipantService,
   ) {}
+
+  @Public()
+  @Post('register')
+  @ApiOperation({
+    summary: 'Inscripción pública de alumnos — no requiere autenticación',
+  })
+  @ApiBody({ type: RegisterParticipantDto })
+  @ApiResponse({
+    status: 201,
+    description: 'Registro exitoso, pendiente de validación por ONG',
+  })
+  @ApiResponse({ status: 400, description: 'La convocatoria no está abierta' })
+  @ApiResponse({
+    status: 409,
+    description: 'Ya estás registrado en esta edición',
+  })
+  async registerPublic(
+    @Body() dto: RegisterParticipantDto,
+  ): Promise<{ message: string; participationId: string }> {
+    return this.editionParticipantService.registerPublic(dto);
+  }
 
   @Post()
   @UseGuards(RolesGuard)

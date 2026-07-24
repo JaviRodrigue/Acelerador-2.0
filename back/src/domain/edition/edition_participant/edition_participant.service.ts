@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import * as bcrypt from 'bcrypt';
 import {
   EditionStatus,
   ParticipantStatus,
@@ -15,6 +16,9 @@ import {
 import { CreateEditionParticipantDto } from './dto/create-edition_participant.dto';
 import { UpdateEditionParticipantDto } from './dto/update-edition_participant.dto';
 import { EditionParticipant } from './entities/edition_participant.entity';
+import { User } from '../../user/user/entities/user.entity';
+import { Edition } from '../edition/entities/edition.entity';
+import { RegisterParticipantDto } from './dto/register-participant.dto';
 import { MyParticipationStatusResponseDto } from './dto/my-participation-status-response.dto';
 import { ActiveParticipantResponseDto } from './dto/active-participants-response.dto';
 import { UpdateParticipantStatusDto } from './dto/update-participant-status.dto';
@@ -24,6 +28,10 @@ export class EditionParticipantService {
   constructor(
     @InjectRepository(EditionParticipant)
     private readonly participantRepository: Repository<EditionParticipant>,
+    @InjectRepository(User)
+    private readonly userRepository: Repository<User>,
+    @InjectRepository(Edition)
+    private readonly editionRepository: Repository<Edition>,
   ) {}
 
   async create(
@@ -217,5 +225,53 @@ export class EditionParticipantService {
 
     await this.participantRepository.update(id, { status: dto.status });
     return { id: participation.id, status: dto.status };
+  }
+
+  async registerPublic(
+    dto: RegisterParticipantDto,
+  ): Promise<{ message: string; participationId: string }> {
+    const edition = await this.editionRepository.findOne({
+      where: { id: dto.editionId },
+    });
+    if (!edition) {
+      throw new NotFoundException('Edición no encontrada');
+    }
+    if (edition.status !== EditionStatus.OPEN) {
+      throw new BadRequestException('La convocatoria no está abierta');
+    }
+
+    let user = await this.userRepository.findOne({
+      where: { email: dto.email },
+    });
+    if (!user) {
+      const hashedPassword = await bcrypt.hash(dto.password, 10);
+      user = this.userRepository.create({
+        firstName: dto.firstName,
+        lastName: dto.lastName,
+        email: dto.email,
+        password: hashedPassword,
+      });
+      user = await this.userRepository.save(user);
+    }
+
+    const existing = await this.participantRepository.findOne({
+      where: { editionId: dto.editionId, userId: user.id },
+    });
+    if (existing) {
+      throw new ConflictException('Ya estás registrado en esta edición');
+    }
+
+    const participant = this.participantRepository.create({
+      editionId: dto.editionId,
+      userId: user.id,
+      organizationId: dto.organizationId,
+      status: ParticipantStatus.PENDING_VALIDATION,
+    });
+    const saved = await this.participantRepository.save(participant);
+    return {
+      message:
+        'Registro exitoso. Tu solicitud está pendiente de validación por tu ONG.',
+      participationId: saved.id,
+    };
   }
 }

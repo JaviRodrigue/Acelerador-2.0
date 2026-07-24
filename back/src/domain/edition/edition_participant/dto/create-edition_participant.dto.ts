@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsUUID } from 'class-validator';
+import { IsOptional, IsUUID } from 'class-validator';
 
 export class CreateEditionParticipantDto {
   @ApiProperty({ description: 'The ID of the edition' })
@@ -10,7 +10,8 @@ export class CreateEditionParticipantDto {
   @IsUUID()
   userId: string;
 
-  @ApiProperty({ description: 'The ID of the organization' })
+  @ApiProperty({ description: 'The ID of the organization', required: false })
+  @IsOptional()
   @IsUUID()
-  organizationId: string;
+  organizationId?: string;
 }
