@@ -3,29 +3,12 @@ import { useParams, useNavigate } from 'react-router-dom';
 import {
   Box, Typography, Tabs, Tab, IconButton, CircularProgress, Alert,
 } from '@mui/material';
-<<<<<<< HEAD
-import { ArrowBack, Add, Edit, Delete, PersonAdd } from '@mui/icons-material';
-import type { EditionDetail, EditionStatus, MilestoneSummary, UpdateEditionDto } from '../types/edition';
-import type { Team, TeamStatus, CreateTeamDto, UpdateTeamDto as UpdateTeamDtoType } from '../types/team';
-import type { Project, ProjectStatus, CreateProjectDto, UpdateProjectDto as UpdateProjectDtoType } from '../types/project';
-import type { EditionParticipant, ParticipantStatus, CreateParticipantDto } from '../types/participant';
-import { PARTICIPANT_STATUS_LABELS } from '../types/participant';
-import type { EditionMentor, MentorStatus } from '../types/mentor';
-import { getEdition, updateEdition } from '../api/editions.service';
-import { getTeams, getTeam, createTeam, updateTeam, deleteTeam, assignParticipant, removeParticipant, assignMentor, removeMentor } from '../api/teams.service';
-import { getProjects, createProject, updateProject, deleteProject, assignProjectToTeam } from '../api/projects.service';
-import { getParticipants, createParticipant, updateParticipant, updateParticipantStatus, deleteParticipant } from '../api/participants.service';
-import { getMentors, updateMentor, updateMentorStatus, deleteMentor } from '../api/mentors.service';
-import { getMilestones, createMilestone, updateMilestone, deleteMilestone } from '../api/milestones.service';
-import { getUsers } from '../api/users.service';
-=======
 import { ArrowBack } from '@mui/icons-material';
 import type { EditionDetail, EditionStatus, UpdateEditionDto, MilestoneSummary } from '../types/edition';
 import type { Team, TeamDetail, CreateTeamDto, UpdateTeamDto as UpdateTeamDtoType } from '../types/team';
 import type { Project, CreateProjectDto, UpdateProjectDto as UpdateProjectDtoType } from '../types/project';
 import type { EditionParticipant, CreateParticipantDto, UpdateParticipantDto } from '../types/participant';
 import type { EditionMentor, UpdateMentorDto } from '../types/mentor';
->>>>>>> frontend
 import type { UserProfile } from '../types/user';
 import type { Organization } from '../types/organization';
 
@@ -205,14 +188,8 @@ export default function EditionManagePage() {
 
   const handleUpdateParticipant = async (partId: string, dto: UpdateParticipantDto) => {
     try {
-<<<<<<< HEAD
-      await updateParticipantStatus(editPartTarget.id, editPartStatus);
-      setEditPartTarget(null);
-      const data = await getParticipants(id);
-=======
       await updateParticipant(partId, dto);
       const data = await getParticipants(id!);
->>>>>>> frontend
       setParticipants(data);
     } catch (e) { setError(getApiError(e)); }
   };
@@ -228,14 +205,8 @@ export default function EditionManagePage() {
   // ─── Mentors ───
   const handleAddMentor = async (userId: string, organizationId: string) => {
     try {
-<<<<<<< HEAD
-      await updateMentorStatus(editMentorTarget.id, editMentorStatus);
-      setEditMentorTarget(null);
-      const data = await getMentors(id);
-=======
       await createMentor({ editionId: id!, userId, organizationId: organizationId || undefined });
       const data = await getMentors(id!);
->>>>>>> frontend
       setMentorsList(data);
     } catch (e) { setError(getApiError(e)); }
   };

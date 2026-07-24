@@ -337,23 +337,22 @@ export default function DashboardPage() {
                   <TableHead>
                     <TableRow>
                       <TableCell>Equipo</TableCell>
-                      <TableCell>Mentor</TableCell>
-                      <TableCell>Alerta</TableCell>
-                      <TableCell>Nivel</TableCell>
+                      <TableCell>Autor</TableCell>
+                      <TableCell>Contenido</TableCell>
+                      <TableCell>Categoría</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    {alerts.map((a) => {
-                      const lvlColor = a.participationLevel === 'HIGH' ? 'success' : a.participationLevel === 'MEDIUM' ? 'warning' : 'error';
-                      return (
-                        <TableRow key={a.followupId}>
-                          <TableCell sx={{ fontWeight: 600 }}>{a.teamName}</TableCell>
-                          <TableCell>{a.mentorName}</TableCell>
-                          <TableCell>{a.alerts}</TableCell>
-                          <TableCell><Chip label={a.participationLevel} size="small" color={lvlColor} /></TableCell>
-                        </TableRow>
-                      );
-                    })}
+                    {alerts.map((a) => (
+                      <TableRow key={a.followupId}>
+                        <TableCell sx={{ fontWeight: 600 }}>{a.teamName}</TableCell>
+                        <TableCell>{a.authorName}</TableCell>
+                        <TableCell>{a.content}</TableCell>
+                        <TableCell>
+                          <Chip label={a.category} size="small" color="warning" />
+                        </TableCell>
+                      </TableRow>
+                    ))}
                   </TableBody>
                 </Table>
               </TableContainer>

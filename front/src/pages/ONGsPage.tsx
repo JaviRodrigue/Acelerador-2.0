@@ -7,15 +7,10 @@ import {
 } from '@mui/material';
 import { Add, Edit, Delete } from '@mui/icons-material';
 import type { Organization, OrganizationType, CreateOrganizationDto, CreateOrganizationReferentDto } from '../types/organization';
-<<<<<<< HEAD
-import { ORG_TYPE_LABELS, ORG_TYPE_COLORS } from '../types/organization';
-import { getOrganizations, createOrganization, updateOrganization, deleteOrganization } from '../api/organizations.service';
-=======
 import { ORG_TYPE_LABELS, ORG_TYPE_COLORS, ORG_MEMBER_ROLE_LABELS } from '../types/organization';
-import { getOrganizations, getOrganization, createOrganization, associateUserOrganization, removeOrganizationMember } from '../api/organizations.service';
+import { getOrganizations, getOrganization, createOrganization, updateOrganization, deleteOrganization, associateUserOrganization, removeOrganizationMember } from '../api/organizations.service';
 import { getUsers } from '../api/users.service';
 import type { UserProfile } from '../types/user';
->>>>>>> 406f242aa878c31b825e3c5164a385ab7c074106
 import { getApiError } from '../api/auth.service';
 
 function formatDate(iso: string) {
@@ -39,7 +34,6 @@ export default function ONGsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [createError, setCreateError] = useState('');
 
-<<<<<<< HEAD
   const [editTarget, setEditTarget] = useState<Organization | null>(null);
   const [editOpen, setEditOpen] = useState(false);
   const [editForm, setEditForm] = useState({ name: '', type: 'NGO' as OrganizationType, description: '', active: true });
@@ -48,14 +42,13 @@ export default function ONGsPage() {
 
   const [deleteTarget, setDeleteTarget] = useState<Organization | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
-=======
+
   const [addMemberOpen, setAddMemberOpen] = useState(false);
   const [availableUsers, setAvailableUsers] = useState<UserProfile[]>([]);
   const [selectedUserId, setSelectedUserId] = useState('');
   const [selectedRole, setSelectedRole] = useState('COLLABORATOR');
   const [addMemberError, setAddMemberError] = useState('');
   const [addingMember, setAddingMember] = useState(false);
->>>>>>> 406f242aa878c31b825e3c5164a385ab7c074106
 
   const fetchOrgs = () => {
     setLoading(true);
@@ -462,7 +455,6 @@ export default function ONGsPage() {
         </DialogActions>
       </Dialog>
 
-<<<<<<< HEAD
       {/* Edit Dialog */}
       <Dialog open={editOpen} onClose={handleCloseEdit} maxWidth="sm" fullWidth>
         <DialogTitle>Editar ONG</DialogTitle>
@@ -527,7 +519,7 @@ export default function ONGsPage() {
           <Button variant="contained" color="error" onClick={handleDelete}>Eliminar</Button>
         </DialogActions>
       </Dialog>
-=======
+
       {/* Add Member Dialog */}
       <Dialog open={addMemberOpen} onClose={handleCloseAddMember} maxWidth="sm" fullWidth>
         <DialogTitle>Agregar miembro a {detailOrg?.name}</DialogTitle>
@@ -569,7 +561,6 @@ export default function ONGsPage() {
           </Button>
         </DialogActions>
       </Dialog>
->>>>>>> 406f242aa878c31b825e3c5164a385ab7c074106
     </Box>
   );
 }

@@ -7,11 +7,7 @@ import {
 import { Add, MoreVert, ChevronLeft, ChevronRight } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import type { EditionInfo, EditionHistoryItem, EditionDetail, EditionStatus, UpdateEditionDto } from '../types/edition';
-<<<<<<< HEAD
 import { createEdition, getEdition, updateEdition, updateEditionStatus, deleteEdition, getCurrentEdition, getEditionHistory } from '../api/editions.service';
-=======
-import { createEdition, getEdition, updateEdition, deleteEdition, getCurrentEdition, getEditionHistory, updateEditionStatus } from '../api/editions.service';
->>>>>>> frontend
 import { getApiError } from '../api/auth.service';
 
 const STATUS_CFG: Record<EditionStatus, { label: string; bg: string; color: string }> = {
