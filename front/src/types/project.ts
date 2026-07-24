@@ -6,6 +6,7 @@ export interface Project {
   description?: string | null;
   status: ProjectStatus;
   editionId: string;
+  editionName: string;
   createdAt: string;
   team?: { id: string; name: string } | null;
 }
