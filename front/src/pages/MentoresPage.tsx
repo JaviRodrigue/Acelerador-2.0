@@ -9,7 +9,7 @@ import { Add, Edit, Delete } from '@mui/icons-material';
 import type { EditionMentor, MentorStatus, EnrollMentorDto } from '../types/mentor';
 import type { Edition } from '../types/edition';
 import type { Organization } from '../types/organization';
-import { getMentors, enrollMentor, updateMentor, updateMentorStatus, deleteMentor } from '../api/mentors.service';
+import { getMentors, enrollMentor, updateMentorStatus, deleteMentor } from '../api/mentors.service';
 import { getEditions } from '../api/editions.service';
 import { getOrganizations } from '../api/organizations.service';
 import { getApiError } from '../api/auth.service';
