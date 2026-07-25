@@ -22,6 +22,7 @@ import { getEvaluations } from '../api/evaluations.service';
 import type { EvaluationResponse } from '../types/evaluation';
 import { getProjects } from '../api/projects.service';
 import type { Project } from '../types/project';
+import { PROJECT_STATUS_LABELS, type ProjectStatus } from '../types/project';
 
 const STEPS = [
   { label: 'Planificación', key: 'PLANNED' },
@@ -121,7 +122,7 @@ export default function DashboardPage() {
               getTeamProgress(editionId),
             ]);
           }
-          return [[], [], []];
+          return [[], [], []] as [MentorAlert[], UserParticipation[], TeamProgress[]];
         })
         .then(([mentorAlerts, userPart, teams]) => {
           setAlerts(mentorAlerts as MentorAlert[]);
@@ -350,9 +351,36 @@ export default function DashboardPage() {
 
                   {team.project ? (
                     <Box sx={{ mb: 3, p: 2, bgcolor: '#f8f9fa', borderRadius: 2 }}>
-                      <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#374151' }}>Proyecto Asignado</Typography>
-                      <Typography variant="body1" sx={{ mt: 1, fontWeight: 600 }}>{team.project.title}</Typography>
-                      {team.project.status && <Typography variant="body2" sx={{ color: '#6b7280' }}>Estado: {team.project.status}</Typography>}
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                        <Box>
+                          <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#374151' }}>Proyecto Asignado</Typography>
+                          <Typography variant="body1" sx={{ mt: 1, fontWeight: 600 }}>{team.project.title}</Typography>
+                          {team.project.description && (
+                            <Typography variant="body2" sx={{ color: '#6b7280', mt: 0.5 }}>{team.project.description}</Typography>
+                          )}
+                        </Box>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                          {team.project.status && (
+                            <Chip
+                              label={PROJECT_STATUS_LABELS[team.project.status as ProjectStatus] ?? team.project.status}
+                              size="small"
+                              sx={{
+                                bgcolor: team.project.status === 'IN_DEVELOPMENT' ? '#FEF3C7' : team.project.status === 'ASSIGNED' ? '#DBEAFE' : '#F1F5F9',
+                                color: team.project.status === 'IN_DEVELOPMENT' ? '#D97706' : team.project.status === 'ASSIGNED' ? '#1D4ED8' : '#475569',
+                                fontWeight: 600,
+                              }}
+                            />
+                          )}
+                          <Button
+                            variant="outlined"
+                            size="small"
+                            onClick={() => navigate(`/proyectos/${team.project!.id}`)}
+                            sx={{ textTransform: 'none', fontSize: 12 }}
+                          >
+                            Ver más
+                          </Button>
+                        </Box>
+                      </Box>
                     </Box>
                   ) : (
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>Aún no tienen un proyecto asignado.</Typography>
@@ -424,58 +452,27 @@ export default function DashboardPage() {
                     <Table size="small">
                       <TableHead>
                         <TableRow>
-                          <TableCell>Equipo</TableCell>
-                          <TableCell>Mentor</TableCell>
-                          <TableCell>Alerta</TableCell>
-                          <TableCell>Nivel</TableCell>
+                      <TableCell>Equipo</TableCell>
+                      <TableCell>Autor</TableCell>
+                      <TableCell>Contenido</TableCell>
+                      <TableCell>Categoría</TableCell>
                         </TableRow>
                       </TableHead>
                       <TableBody>
-                        {alerts.map((a) => {
-                          const lvlColor = a.participationLevel === 'HIGH' ? 'success' : a.participationLevel === 'MEDIUM' ? 'warning' : 'error';
-                          return (
+                        {alerts.map((a) => (
                             <TableRow key={a.followupId}>
                               <TableCell sx={{ fontWeight: 600 }}>{a.teamName}</TableCell>
-                              <TableCell>{a.mentorName}</TableCell>
-                              <TableCell>{a.alerts}</TableCell>
-                              <TableCell><Chip label={a.participationLevel} size="small" color={lvlColor} /></TableCell>
+                              <TableCell>{a.authorName}</TableCell>
+                              <TableCell>{a.content}</TableCell>
+                              <TableCell><Chip label={a.category} size="small" color="warning" /></TableCell>
                             </TableRow>
-                          );
-                        })}
+                        ))}
                       </TableBody>
                     </Table>
                   </TableContainer>
                 </Paper>
               )}
             </>
-          {alerts.length > 0 && (
-            <Paper variant="outlined" sx={{ mb: 3, p: 2.5, borderRadius: 2, borderColor: '#e0e0e0' }}>
-              <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#1a237e', mb: 1.5 }}>Alertas de mentores</Typography>
-              <TableContainer>
-                <Table size="small">
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>Equipo</TableCell>
-                      <TableCell>Autor</TableCell>
-                      <TableCell>Contenido</TableCell>
-                      <TableCell>Categoría</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {alerts.map((a) => (
-                      <TableRow key={a.followupId}>
-                        <TableCell sx={{ fontWeight: 600 }}>{a.teamName}</TableCell>
-                        <TableCell>{a.authorName}</TableCell>
-                        <TableCell>{a.content}</TableCell>
-                        <TableCell>
-                          <Chip label={a.category} size="small" color="warning" />
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            </Paper>
           )}
         </>
         );

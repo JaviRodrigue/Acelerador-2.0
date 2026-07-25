@@ -28,7 +28,7 @@ const Sidebar: React.FC = () => {
     { name: 'Participantes', key: 'Participantes', path: '/participantes' },
     { name: 'Ediciones', key: 'Ediciones', path: '/ediciones' },
     { name: 'Usuarios', key: 'usuariosAdmin', path: '/usuarios' },
-    { name: 'ONGs', key: 'ONGs', path: '/ongs' },
+    { name: 'Organizaciones', key: 'ONGs', path: '/ongs' },
     { name: 'Usuarios', key: 'usuariosNGO', path: '/validar-participantes' },
     { name: 'Equipos', key: 'Equipos', path: '/equipos' },
     { name: 'Seguimiento', key: 'Seguimiento', path: '/seguimiento' },

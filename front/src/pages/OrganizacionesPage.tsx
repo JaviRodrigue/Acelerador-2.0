@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   Box, Typography, Table, TableBody, TableCell, TableContainer,
   TableHead, TableRow, Paper, Button, Chip, CircularProgress,
   Dialog, DialogTitle, DialogContent, DialogActions,
   TextField, Select, MenuItem, FormControl, InputLabel, IconButton, Switch, FormControlLabel,
+  Tabs, Tab,
 } from '@mui/material';
 import { Add, Edit, Delete } from '@mui/icons-material';
 import type { Organization, OrganizationType, CreateOrganizationDto, CreateOrganizationReferentDto } from '../types/organization';
@@ -12,6 +13,8 @@ import { getOrganizations, getOrganization, createOrganization, updateOrganizati
 import { getUsers } from '../api/users.service';
 import type { UserProfile } from '../types/user';
 import { getApiError } from '../api/auth.service';
+import { getEditions, getCurrentEdition } from '../api/editions.service';
+import type { Edition } from '../types/edition';
 
 function formatDate(iso: string) {
   const [y, m, d] = iso.slice(0, 10).split('-');
@@ -21,10 +24,21 @@ function formatDate(iso: string) {
 const EMPTY_REFERENT: CreateOrganizationReferentDto = { firstName: '', lastName: '', email: '', jobTitle: '' };
 const EMPTY_FORM: CreateOrganizationDto = { name: '', type: 'NGO', description: '', referents: [] };
 
-export default function ONGsPage() {
+const TAB_TYPES: { key: string; type: OrganizationType | null; label: string }[] = [
+  { key: 'all', type: null, label: 'Todas' },
+  { key: 'NGO', type: 'NGO', label: 'ONGs' },
+  { key: 'COMPANY', type: 'COMPANY', label: 'Empresas' },
+  { key: 'EDUCATIONAL_INSTITUTION', type: 'EDUCATIONAL_INSTITUTION', label: 'Inst. Educativas' },
+];
+
+export default function OrganizacionesPage() {
   const [orgs, setOrgs] = useState<Organization[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const [activeTab, setActiveTab] = useState(0);
+  const [editions, setEditions] = useState<Edition[]>([]);
+  const [editionFilter, setEditionFilter] = useState('');
 
   const [detailOrg, setDetailOrg] = useState<Organization | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
@@ -50,16 +64,41 @@ export default function ONGsPage() {
   const [addMemberError, setAddMemberError] = useState('');
   const [addingMember, setAddingMember] = useState(false);
 
-  const fetchOrgs = () => {
+  useEffect(() => {
+    const init = async () => {
+      try {
+        const [eds, current] = await Promise.all([
+          getEditions(),
+          getCurrentEdition().catch(() => null),
+        ]);
+        setEditions(eds);
+        if (current) {
+          setEditionFilter(current.id);
+        }
+      } catch {
+        // non-critical
+      }
+    };
+    init();
+  }, []);
+
+  const fetchOrgs = useCallback(async () => {
     setLoading(true);
     setError('');
-    getOrganizations()
-      .then(data => setOrgs(data.filter(o => o.type === 'NGO')))
-      .catch(e => setError(getApiError(e)))
-      .finally(() => setLoading(false));
-  };
+    try {
+      const activeType = TAB_TYPES[activeTab].type;
+      const data = await getOrganizations(activeType ?? undefined, editionFilter || undefined);
+      setOrgs(data);
+    } catch (e) {
+      setError(getApiError(e));
+    } finally {
+      setLoading(false);
+    }
+  }, [activeTab, editionFilter]);
 
-  useEffect(fetchOrgs, []);
+  useEffect(() => {
+    fetchOrgs();
+  }, [fetchOrgs]);
 
   const handleOpenDetail = (org: Organization) => {
     setDetailOrg(org);
@@ -125,7 +164,8 @@ export default function ONGsPage() {
   };
 
   const handleOpenCreate = () => {
-    setForm({ ...EMPTY_FORM, referents: [{ ...EMPTY_REFERENT }] });
+    const defaultType = TAB_TYPES[activeTab].type ?? 'NGO';
+    setForm({ ...EMPTY_FORM, type: defaultType });
     setCreateError('');
     setCreateOpen(true);
   };
@@ -217,7 +257,9 @@ export default function ONGsPage() {
     }
   };
 
-  if (loading) {
+  const currentTabType = TAB_TYPES[activeTab].type;
+
+  if (loading && orgs.length === 0) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8 }}>
         <CircularProgress />
@@ -229,7 +271,7 @@ export default function ONGsPage() {
     <Box sx={{ bgcolor: '#F8FAFC', minHeight: '100%', p: 3 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Typography variant="h4" sx={{ fontWeight: 700, color: '#0F172A' }}>
-          ONGs
+          Organizaciones
         </Typography>
         <Button
           variant="contained"
@@ -237,19 +279,49 @@ export default function ONGsPage() {
           onClick={handleOpenCreate}
           sx={{ bgcolor: '#6366F1', borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
         >
-          + Registrar ONG
+          + Registrar organización
         </Button>
       </Box>
 
       {error && <Typography color="error" sx={{ mb: 2 }}>{error}</Typography>}
+
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 2 }}>
+        <Tabs
+          value={activeTab}
+          onChange={(_, v) => setActiveTab(v)}
+          sx={{
+            minHeight: 36,
+            '& .MuiTab-root': { minHeight: 36, textTransform: 'none', fontWeight: 600, fontSize: 13 },
+          }}
+        >
+          {TAB_TYPES.map((tab) => (
+            <Tab key={tab.key} label={tab.label} />
+          ))}
+        </Tabs>
+        <FormControl size="small" sx={{ minWidth: 200, bgcolor: '#fff' }}>
+          <InputLabel>Edición</InputLabel>
+          <Select
+            value={editionFilter}
+            label="Edición"
+            onChange={e => setEditionFilter(e.target.value)}
+          >
+            <MenuItem value="">Todas las ediciones</MenuItem>
+            {editions.map(e => (
+              <MenuItem key={e.id} value={e.id}>{e.name}</MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+      </Box>
 
       <TableContainer component={Paper} variant="outlined" sx={{ border: '1px solid #E2E8F0' }}>
         <Table>
           <TableHead>
             <TableRow sx={{ '& th': { borderBottom: '1px solid #E2E8F0', py: 1.5 } }}>
               <TableCell sx={{ fontWeight: 600, color: '#64748B', fontSize: 12 }}>Nombre</TableCell>
+              <TableCell sx={{ fontWeight: 600, color: '#64748B', fontSize: 12 }}>Tipo</TableCell>
+              <TableCell sx={{ fontWeight: 600, color: '#64748B', fontSize: 12 }}>Ediciones</TableCell>
               <TableCell sx={{ fontWeight: 600, color: '#64748B', fontSize: 12 }}>Contacto</TableCell>
-              <TableCell sx={{ fontWeight: 600, color: '#64748B', fontSize: 12 }}>Proyecto</TableCell>
+              <TableCell sx={{ fontWeight: 600, color: '#64748B', fontSize: 12 }}>Descripción</TableCell>
               <TableCell sx={{ fontWeight: 600, color: '#64748B', fontSize: 12 }}>Estado</TableCell>
               <TableCell sx={{ fontWeight: 600, color: '#64748B', fontSize: 12 }}>Acciones</TableCell>
             </TableRow>
@@ -257,8 +329,8 @@ export default function ONGsPage() {
           <TableBody>
             {orgs.length === 0 && (
               <TableRow>
-                <TableCell colSpan={5} align="center" sx={{ py: 4, color: '#64748B' }}>
-                  No se encontraron ONGs
+                <TableCell colSpan={7} align="center" sx={{ py: 4, color: '#64748B' }}>
+                  No se encontraron organizaciones
                 </TableCell>
               </TableRow>
             )}
@@ -272,6 +344,25 @@ export default function ONGsPage() {
                   <TableCell sx={{ fontWeight: 500, color: '#0F172A', fontSize: 13 }}>
                     {org.name}
                   </TableCell>
+                  <TableCell>
+                    <Chip
+                      label={ORG_TYPE_LABELS[org.type] ?? org.type}
+                      size="small"
+                      color={ORG_TYPE_COLORS[org.type] ?? 'default'}
+                      sx={{ fontWeight: 600, fontSize: 11 }}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
+                      {(org.editions ?? []).length === 0 ? (
+                        <Typography variant="caption" sx={{ color: '#94A3B8' }}>—</Typography>
+                      ) : (
+                        org.editions.map(e => (
+                          <Chip key={e.id} label={e.name} size="small" sx={{ fontSize: 11, fontWeight: 500 }} />
+                        ))
+                      )}
+                    </Box>
+                  </TableCell>
                   <TableCell sx={{ color: '#64748B', fontSize: 13 }}>
                     {contact ? `${contact.firstName} ${contact.lastName}` : '—'}
                     <br />
@@ -279,7 +370,7 @@ export default function ONGsPage() {
                       {contact?.email ?? ''}
                     </Typography>
                   </TableCell>
-                  <TableCell sx={{ color: '#0F172A', fontSize: 13 }}>
+                  <TableCell sx={{ color: '#0F172A', fontSize: 13, maxWidth: 200 }}>
                     {org.description ?? '—'}
                   </TableCell>
                   <TableCell>
@@ -319,7 +410,7 @@ export default function ONGsPage() {
       {/* Detail Dialog */}
       <Dialog open={detailOpen} onClose={handleCloseDetail} maxWidth="sm" fullWidth>
         <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          {detailOrg?.name ?? 'ONG'}
+          {detailOrg?.name ?? 'Organización'}
           {detailOrg && (
             <Chip label={ORG_TYPE_LABELS[detailOrg.type]} color={ORG_TYPE_COLORS[detailOrg.type]} size="small" />
           )}
@@ -330,6 +421,18 @@ export default function ONGsPage() {
               <Box>
                 <Typography variant="body2" color="text.secondary">Descripción</Typography>
                 <Typography variant="body1">{detailOrg.description ?? '—'}</Typography>
+              </Box>
+              <Box>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>Ediciones</Typography>
+                <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
+                  {(detailOrg.editions ?? []).length === 0 ? (
+                    <Typography variant="body2" color="text.secondary">Sin ediciones asignadas</Typography>
+                  ) : (
+                    detailOrg.editions.map(e => (
+                      <Chip key={e.id} label={e.name} size="small" sx={{ fontWeight: 500 }} />
+                    ))
+                  )}
+                </Box>
               </Box>
               <Box sx={{ display: 'flex', gap: 4 }}>
                 <Box>
@@ -366,7 +469,7 @@ export default function ONGsPage() {
                         <TableRow>
                           <TableCell sx={{ fontWeight: 600, fontSize: 12 }}>Nombre</TableCell>
                           <TableCell sx={{ fontWeight: 600, fontSize: 12 }}>Email</TableCell>
-                          <TableCell sx={{ fontWeight: 600, fontSize: 12 }}>Cargo</TableCell>
+                          <TableCell sx={{ fontWeight: 600, fontSize: 12 }}>Rol</TableCell>
                           <TableCell sx={{ fontWeight: 600, fontSize: 12, width: 40 }} />
                         </TableRow>
                       </TableHead>
@@ -398,7 +501,7 @@ export default function ONGsPage() {
 
       {/* Create Dialog */}
       <Dialog open={createOpen} onClose={handleCloseCreate} maxWidth="sm" fullWidth>
-        <DialogTitle>Registrar ONG</DialogTitle>
+        <DialogTitle>Registrar organización</DialogTitle>
         <DialogContent>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
             {createError && <Typography color="error" variant="body2">{createError}</Typography>}
@@ -457,7 +560,7 @@ export default function ONGsPage() {
 
       {/* Edit Dialog */}
       <Dialog open={editOpen} onClose={handleCloseEdit} maxWidth="sm" fullWidth>
-        <DialogTitle>Editar ONG</DialogTitle>
+        <DialogTitle>Editar organización</DialogTitle>
         <DialogContent>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
             {editError && <Typography color="error" variant="body2">{editError}</Typography>}
@@ -508,7 +611,7 @@ export default function ONGsPage() {
 
       {/* Delete Confirmation */}
       <Dialog open={deleteOpen} onClose={() => setDeleteOpen(false)} maxWidth="xs" fullWidth>
-        <DialogTitle>Eliminar ONG</DialogTitle>
+        <DialogTitle>Eliminar organización</DialogTitle>
         <DialogContent>
           <Typography>
             ¿Estás seguro de eliminar <strong>{deleteTarget?.name}</strong>? Esta acción no se puede deshacer.
@@ -541,10 +644,10 @@ export default function ONGsPage() {
               </Select>
             </FormControl>
             <FormControl fullWidth>
-              <InputLabel>Rol en la ONG</InputLabel>
+              <InputLabel>Rol en la organización</InputLabel>
               <Select
                 value={selectedRole}
-                label="Rol en la ONG"
+                label="Rol en la organización"
                 onChange={e => setSelectedRole(e.target.value)}
               >
                 <MenuItem value="REPRESENTATIVE">Representante</MenuItem>

@@ -172,7 +172,8 @@ export default function UsersPage() {
       loadUsers(1, current?.id);
     };
     init();
-  }, [loadEditions, loadOrgs, loadUsers]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (initialLoadDone.current) {

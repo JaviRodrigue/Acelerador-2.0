@@ -14,12 +14,20 @@ import {
 } from '../../../database/enums';
 import { EditionParticipant } from '../../edition/edition_participant/entities/edition_participant.entity';
 import { EditionMentor } from '../../edition/edition_mentor/entities/edition_mentor.entity';
+import { EditionOrganization } from '../../edition/edition_organization/entities/edition_organization.entity';
 import { Edition } from '../../edition/edition/entities/edition.entity';
 import { ActiveOrganizationResponseDto } from './dto/active-organizations-response.dto';
 import { UpdateOrganizationStatusDto } from './dto/update-organization-status.dto';
 
 @Injectable()
 export class OrganizationService {
+  private readonly ORG_FULL_RELATIONS = {
+    members: { user: true },
+    editionOrganizations: { edition: true },
+    editionParticipants: { edition: true },
+    editionMentors: { edition: true },
+  };
+
   constructor(
     @InjectRepository(Organization)
     private readonly organizationRepository: Repository<Organization>,
@@ -31,7 +39,32 @@ export class OrganizationService {
     private readonly epRepository: Repository<EditionParticipant>,
     @InjectRepository(EditionMentor)
     private readonly emRepository: Repository<EditionMentor>,
+    @InjectRepository(EditionOrganization)
+    private readonly eoRepository: Repository<EditionOrganization>,
   ) {}
+
+  private mergeEditions(org: Organization): { id: string; name: string }[] {
+    const map = new Map<string, { id: string; name: string }>();
+
+    for (const eo of (org as any).editionOrganizations ?? []) {
+      if (eo.edition) map.set(eo.edition.id, { id: eo.edition.id, name: eo.edition.name });
+    }
+    for (const ep of (org as any).editionParticipants ?? []) {
+      if (ep.edition) map.set(ep.edition.id, { id: ep.edition.id, name: ep.edition.name });
+    }
+    for (const em of (org as any).editionMentors ?? []) {
+      if (em.edition) map.set(em.edition.id, { id: em.edition.id, name: em.edition.name });
+    }
+
+    return Array.from(map.values());
+  }
+
+  private toResponse(org: Organization): any {
+    return {
+      ...org,
+      editions: this.mergeEditions(org),
+    };
+  }
 
   async create(
     createOrganizationDto: CreateOrganizationDto,
@@ -71,23 +104,100 @@ export class OrganizationService {
       }
     }
 
+    const activeEdition = await this.organizationRepository.manager
+      .getRepository(Edition)
+      .findOne({
+        where: [
+          { status: EditionStatus.ACTIVE },
+          { status: EditionStatus.OPEN },
+        ],
+        order: { createdAt: 'DESC' },
+      });
+
+    if (activeEdition) {
+      const existingEo = await this.eoRepository.findOne({
+        where: { editionId: activeEdition.id, organizationId: savedOrg.id },
+      });
+      if (!existingEo) {
+        await this.eoRepository.save(
+          this.eoRepository.create({
+            editionId: activeEdition.id,
+            organizationId: savedOrg.id,
+          }),
+        );
+      }
+    }
+
     const created = await this.findOne(savedOrg.id);
     if (!created)
       throw new NotFoundException('Organization not found after creation');
     return created;
   }
 
-  findAll() {
-    return this.organizationRepository.find({
-      relations: { members: { user: true } },
+  async findAll(type?: string, editionId?: string): Promise<any[]> {
+    if (!type && !editionId) {
+      const orgs = await this.organizationRepository.find({
+        relations: this.ORG_FULL_RELATIONS,
+      });
+      return orgs.map((o) => this.toResponse(o));
+    }
+
+    let orgIds: string[] | undefined;
+
+    if (editionId) {
+      const orgsWithParticipants = await this.epRepository
+        .createQueryBuilder('ep')
+        .select('ep.organization_id', 'orgId')
+        .where('ep.edition_id = :editionId', { editionId })
+        .groupBy('ep.organization_id')
+        .getRawMany();
+
+      const orgsWithMentors = await this.emRepository
+        .createQueryBuilder('em')
+        .select('em.organization_id', 'orgId')
+        .where('em.edition_id = :editionId', { editionId })
+        .groupBy('em.organization_id')
+        .getRawMany();
+
+      const orgsWithDirectEdition = await this.eoRepository
+        .createQueryBuilder('eo')
+        .select('eo.organization_id', 'orgId')
+        .where('eo.edition_id = :editionId', { editionId })
+        .groupBy('eo.organization_id')
+        .getRawMany();
+
+      orgIds = [...new Set([
+        ...orgsWithParticipants.map((r: any) => r.orgId),
+        ...orgsWithMentors.map((r: any) => r.orgId),
+        ...orgsWithDirectEdition.map((r: any) => r.orgId),
+      ])];
+
+      if (orgIds.length === 0) {
+        return [];
+      }
+    }
+
+    const where: any = {};
+    if (type) {
+      where.type = type;
+    }
+    if (orgIds) {
+      where.id = In(orgIds);
+    }
+
+    const orgs = await this.organizationRepository.find({
+      where,
+      relations: this.ORG_FULL_RELATIONS,
     });
+    return orgs.map((o) => this.toResponse(o));
   }
 
-  findOne(id: string) {
-    return this.organizationRepository.findOne({
+  async findOne(id: string): Promise<any> {
+    const org = await this.organizationRepository.findOne({
       where: { id },
-      relations: { members: { user: true } },
+      relations: this.ORG_FULL_RELATIONS,
     });
+    return org ? this.toResponse(org) : null;
   }
 
   async update(

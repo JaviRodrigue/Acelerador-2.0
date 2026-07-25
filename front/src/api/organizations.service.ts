@@ -1,8 +1,11 @@
 import api from './auth.service';
 import type { Organization, CreateOrganizationDto, AssociateUserOrgDto } from '../types/organization';
 
-export async function getOrganizations(): Promise<Organization[]> {
-  const { data } = await api.get<Organization[]>('/organization');
+export async function getOrganizations(type?: string, editionId?: string): Promise<Organization[]> {
+  const params: Record<string, string> = {};
+  if (type) params.type = type;
+  if (editionId) params.editionId = editionId;
+  const { data } = await api.get<Organization[]>('/organization', { params });
   return data;
 }
 

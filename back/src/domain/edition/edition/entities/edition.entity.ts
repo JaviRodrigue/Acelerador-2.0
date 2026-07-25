@@ -12,6 +12,7 @@ import { Project } from '../../../project/entities/project.entity';
 import { Team } from '../../../team/team/entities/team.entity';
 import { EditionMentor } from '../../edition_mentor/entities/edition_mentor.entity';
 import { EditionParticipant } from '../../edition_participant/entities/edition_participant.entity';
+import { EditionOrganization } from '../../edition_organization/entities/edition_organization.entity';
 import { Milestone } from '../../milestone/entities/milestone.entity';
 
 @Entity('editions')
@@ -62,4 +63,7 @@ export class Edition {
 
   @OneToMany(() => Milestone, (milestone) => milestone.edition)
   milestones: Milestone[];
+
+  @OneToMany(() => EditionOrganization, (eo) => eo.edition)
+  editionOrganizations: EditionOrganization[];
 }

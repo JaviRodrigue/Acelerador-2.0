@@ -22,6 +22,7 @@ export interface Organization {
   active: boolean;
   createdAt: string;
   members: OrgMember[];
+  editions: { id: string; name: string }[];
 }
 
 export interface CreateOrganizationReferentDto {

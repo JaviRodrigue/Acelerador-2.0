@@ -45,6 +45,16 @@ const TeamCard: React.FC<TeamCardProps> = ({ team, onEdit, onDelete }) => {
             <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>
               {team.participantCount || 0} miembros
             </Typography>
+            {team.project && (
+              <Button
+                size="small"
+                variant="outlined"
+                color="secondary"
+                onClick={() => navigate(`/proyectos/${team.project!.id}`)}
+              >
+                Ver proyecto
+              </Button>
+            )}
             <Button
               size="small"
               variant="outlined"

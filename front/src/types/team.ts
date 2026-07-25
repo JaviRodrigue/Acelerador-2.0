@@ -12,7 +12,7 @@ export interface TeamMine {
   id: string;
   name: string;
   status: TeamStatus;
-  project: { id: string; title: string; status: string } | null;
+  project: { id: string; title: string; description: string | null; status: string } | null;
   participants: MemberResponse[];
   mentors: MemberResponse[];
 }
@@ -44,7 +44,7 @@ export interface TeamDetail {
   status: TeamStatus;
   editionId: string;
   projectId?: string;
-  project?: { id: string; title: string; status: string; } | null;
+  project?: { id: string; title: string; description: string | null; status: string; } | null;
   edition?: { id: string; name: string } | null;
   participants: { id: string; participant: TeamMember }[];
   mentors: { id: string; mentor: TeamMember }[];

@@ -8,6 +8,7 @@ import {
   Delete,
   UseGuards,
   Request,
+  Query,
 } from '@nestjs/common';
 import { OrganizationService } from './organization.service';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
@@ -21,6 +22,7 @@ import {
   ApiBody,
   ApiOperation,
   ApiParam,
+  ApiQuery,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
@@ -52,13 +54,18 @@ export class OrganizationController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Find all organizations' })
+  @ApiQuery({ name: 'type', required: false, type: String })
+  @ApiQuery({ name: 'editionId', required: false, type: String })
   @ApiResponse({
     status: 200,
     description: 'Organizations returned successfully',
   })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  findAll() {
-    return this.organizationService.findAll();
+  findAll(
+    @Query('type') type?: string,
+    @Query('editionId') editionId?: string,
+  ) {
+    return this.organizationService.findAll(type, editionId);
   }
 
   @Get('active-edition')
