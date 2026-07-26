@@ -116,7 +116,7 @@ export class UserService {
   async findFiltered(
     query: FilterUsersQueryDto,
   ): Promise<PaginatedUsersResponseDto> {
-    const { search, role, active, editionId, page = 1, limit = 20 } = query;
+    const { search, role, excludeRole, active, editionId, page = 1, limit = 20 } = query;
 
     const qb = this.userRepository
       .createQueryBuilder('user')
@@ -132,6 +132,10 @@ export class UserService {
 
     if (role) {
       qb.andWhere('role.name = :role', { role });
+    }
+
+    if (excludeRole) {
+      qb.andWhere('role.name != :excludeRole', { excludeRole });
     }
 
     if (active !== undefined) {

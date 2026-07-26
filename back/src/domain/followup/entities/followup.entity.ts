@@ -27,6 +27,9 @@ export class Followup {
   @Column({ type: 'text' })
   content: string;
 
+  @Column({ type: 'varchar', nullable: true })
+  title: string | null;
+
   @Column({
     type: 'enum',
     enum: FollowupCategory,

@@ -26,6 +26,7 @@ export interface Followup {
   authorName: string | null;
   participantId?: string | null;
   participantName?: string | null;
+  title?: string | null;
   content: string;
   category: FollowupCategory;
   isAlert: boolean;
@@ -34,6 +35,7 @@ export interface Followup {
 
 export interface CreateFollowupDto {
   teamId: string;
+  title?: string;
   content: string;
   category: FollowupCategory;
   isAlert?: boolean;

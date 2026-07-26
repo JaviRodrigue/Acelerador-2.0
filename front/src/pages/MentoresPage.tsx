@@ -11,7 +11,7 @@ import type { Edition } from '../types/edition';
 import type { Organization } from '../types/organization';
 import { getMentors, enrollMentor, updateMentorStatus, deleteMentor } from '../api/mentors.service';
 import { getEditions } from '../api/editions.service';
-import { getOrganizations } from '../api/organizations.service';
+import { getAllOrganizations } from '../api/organizations.service';
 import { getApiError } from '../api/auth.service';
 
 const MENTOR_STATUS_CFG: Record<string, { label: string; bg: string; color: string }> = {
@@ -48,7 +48,7 @@ export default function MentoresPage() {
       const [m, e, o] = await Promise.all([
         getMentors(),
         getEditions(),
-        getOrganizations(),
+        getAllOrganizations(),
       ]);
       setMentors(m);
       setEditions(e);

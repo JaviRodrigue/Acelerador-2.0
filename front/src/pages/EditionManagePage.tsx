@@ -26,7 +26,7 @@ import {
 import { getMentors, createMentor, updateMentor, deleteMentor } from '../api/mentors.service';
 import { getMilestones } from '../api/milestones.service';
 import { getUsers } from '../api/users.service';
-import { getOrganizations } from '../api/organizations.service';
+import { getAllOrganizations } from '../api/organizations.service';
 import { getApiError } from '../api/auth.service';
 import { useAuth } from '../hooks/useAuth';
 
@@ -70,18 +70,18 @@ export default function EditionManagePage() {
     setLoading(true);
     setError('');
     try {
-      const [ed, ts, ps, parts, ments, mils, us, os] = await Promise.all([
+      const [ed, tsRes, ps, parts, ments, mils, us, os] = await Promise.all([
         getEdition(id),
-        getTeams(id),
+        getTeams({ editionId: id }),
         getProjects(id),
         getParticipants(id, isMentor ? user?.organizationId ?? undefined : undefined),
         getMentors(id),
         getMilestones(id),
         getUsers().catch(() => [] as UserProfile[]),
-        getOrganizations().catch(() => [] as Organization[]),
+        getAllOrganizations().catch(() => [] as Organization[]),
       ]);
       setEdition(ed);
-      setTeams(ts.filter((t: Team) => t.editionId === id));
+      setTeams(tsRes.data.filter((t: Team) => t.editionId === id));
       setProjects(ps.filter((p: Project) => p.editionId === id));
       setParticipants(parts);
       setMentorsList(ments);
@@ -171,9 +171,9 @@ export default function EditionManagePage() {
   const handleAssignToTeam = async (projectId: string, teamId: string) => {
     try {
       await assignProjectToTeam(projectId, teamId);
-      const [pr, te] = await Promise.all([getProjects(id!), getTeams(id!)]);
+      const [pr, teRes] = await Promise.all([getProjects(id!), getTeams({ editionId: id! })]);
       setProjects(pr.filter((p: Project) => p.editionId === id));
-      setTeams(te.filter((t: Team) => t.editionId === id));
+      setTeams(teRes.data.filter((t: Team) => t.editionId === id));
     } catch (e) { setError(getApiError(e)); }
   };
 
@@ -231,24 +231,24 @@ export default function EditionManagePage() {
   const handleCreateTeam = async (dto: CreateTeamDto) => {
     try {
       await createTeam(dto);
-      const data = await getTeams(id!);
-      setTeams(data.filter((t: Team) => t.editionId === id));
+      const result = await getTeams({ editionId: id! });
+      setTeams(result.data.filter((t: Team) => t.editionId === id));
     } catch (e) { setError(getApiError(e)); }
   };
 
   const handleUpdateTeam = async (teamId: string, dto: UpdateTeamDtoType) => {
     try {
       await updateTeam(teamId, dto);
-      const data = await getTeams(id!);
-      setTeams(data.filter((t: Team) => t.editionId === id));
+      const result = await getTeams({ editionId: id! });
+      setTeams(result.data.filter((t: Team) => t.editionId === id));
     } catch (e) { setError(getApiError(e)); }
   };
 
   const handleDeleteTeam = async (teamId: string) => {
     try {
       await deleteTeam(teamId);
-      const data = await getTeams(id!);
-      setTeams(data.filter((t: Team) => t.editionId === id));
+      const result = await getTeams({ editionId: id! });
+      setTeams(result.data.filter((t: Team) => t.editionId === id));
     } catch (e) { setError(getApiError(e)); }
   };
 

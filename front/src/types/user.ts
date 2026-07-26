@@ -25,6 +25,7 @@ export enum UserRole {
 export interface FilterUsersQueryDto {
   search?: string;
   role?: UserRole;
+  excludeRole?: UserRole;
   active?: boolean;
   page?: number;
   limit?: number;

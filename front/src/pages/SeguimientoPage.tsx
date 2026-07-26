@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Box, Typography, CircularProgress, Alert, Stack } from '@mui/material';
+import { useSearchParams } from 'react-router-dom';
 import { getFollowups } from '../api/followups.service';
 import { getMyTeams } from '../api/teams.service';
 import { Followup } from '../types/followup';
@@ -10,6 +11,8 @@ import { useAuth } from '../hooks/useAuth';
 
 const SeguimientoPage: React.FC = () => {
   const { user: authUser } = useAuth();
+  const [searchParams] = useSearchParams();
+  const highlightId = searchParams.get('highlight') ?? undefined;
   const [followups, setFollowups] = useState<Followup[]>([]);
   const [teams, setTeams] = useState<TeamMine[]>([]);
   const [loading, setLoading] = useState(true);
@@ -22,12 +25,12 @@ const SeguimientoPage: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const [followupsData, teamsData] = await Promise.all([
+      const [followupsData, myTeamsResult] = await Promise.all([
         getFollowups(),
         getMyTeams(),
       ]);
       setFollowups(followupsData);
-      setTeams(teamsData as TeamMine[]);
+      setTeams(myTeamsResult.data as TeamMine[]);
     } catch {
       setError('Error al cargar los datos de seguimiento.');
     } finally {
@@ -63,6 +66,7 @@ const SeguimientoPage: React.FC = () => {
           teams={teams}
           onSuccess={fetchData}
           showAddButton={canCreate}
+          highlightId={highlightId}
         />
       </Stack>
     </Box>

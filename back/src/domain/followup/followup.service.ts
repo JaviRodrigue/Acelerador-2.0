@@ -67,6 +67,7 @@ export class FollowupService {
       authorId: userId,
       participantId: dto.participantId ?? null,
       content: dto.content,
+      title: dto.title ?? null,
       category: dto.category,
       isAlert: dto.isAlert ?? false,
     });

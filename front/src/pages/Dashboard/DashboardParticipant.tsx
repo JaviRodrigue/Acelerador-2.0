@@ -76,11 +76,12 @@ export default function DashboardParticipant() {
         setDetail(dash.currentEditionDetail);
         return Promise.all([
           getMyParticipationStatus().catch(() => null),
-          getMyTeams().catch(() => []),
+          getMyTeams().catch(() => ({ data: [] as TeamMine[] })),
         ]);
       })
-      .then(([status, teams]) => {
+      .then(([status, teamsResult]) => {
         setMyStatus(status);
+        const teams = teamsResult.data;
         if (teams && teams.length > 0) {
           setMyTeam(teams[0]);
         }

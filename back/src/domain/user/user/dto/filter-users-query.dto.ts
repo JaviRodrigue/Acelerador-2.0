@@ -20,6 +20,10 @@ export class FilterUsersQueryDto {
   role?: string;
 
   @IsOptional()
+  @IsEnum(UserRole)
+  excludeRole?: string;
+
+  @IsOptional()
   @Transform(({ value }) => value === 'true')
   @IsBoolean()
   active?: boolean;

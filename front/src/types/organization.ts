@@ -62,3 +62,19 @@ export const ORG_TYPE_COLORS: Record<OrganizationType, 'success' | 'info' | 'war
   COMPANY: 'info',
   EDUCATIONAL_INSTITUTION: 'warning',
 };
+
+export interface OrganizationListQuery {
+  type?: OrganizationType;
+  editionId?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface PaginatedOrganizationResponse {
+  data: Organization[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}

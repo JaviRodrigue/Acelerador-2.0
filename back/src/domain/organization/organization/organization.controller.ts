@@ -28,6 +28,7 @@ import {
 } from '@nestjs/swagger';
 import { ActiveOrganizationResponseDto } from './dto/active-organizations-response.dto';
 import { UpdateOrganizationStatusDto } from './dto/update-organization-status.dto';
+import { OrganizationListQueryDto } from './dto/organization-list-query.dto';
 
 @ApiTags('Organization')
 @Controller('organization')
@@ -53,19 +54,19 @@ export class OrganizationController {
   @Get()
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Find all organizations' })
+  @ApiOperation({ summary: 'Find all organizations (paginated)' })
   @ApiQuery({ name: 'type', required: false, type: String })
   @ApiQuery({ name: 'editionId', required: false, type: String })
+  @ApiQuery({ name: 'search', required: false, type: String })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
   @ApiResponse({
     status: 200,
     description: 'Organizations returned successfully',
   })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  findAll(
-    @Query('type') type?: string,
-    @Query('editionId') editionId?: string,
-  ) {
-    return this.organizationService.findAll(type, editionId);
+  findAll(@Query() query: OrganizationListQueryDto) {
+    return this.organizationService.findAll(query);
   }
 
   @Get('active-edition')

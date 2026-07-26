@@ -227,11 +227,16 @@ export default function TeamDetailPage() {
                     sx={{ bgcolor: projectStatusCfg(team.project.status).bg, color: projectStatusCfg(team.project.status).color, fontWeight: 600 }}
                   />
                 </Box>
-                {canManage && (
-                  <Button size="small" variant="outlined" onClick={() => { setAssignOpen(true); setAssignProjectId(''); }}>
-                    Cambiar proyecto
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+                  <Button size="small" variant="outlined" color="secondary" onClick={() => navigate(`/proyectos/${team.project!.id}`)}>
+                    Ver proyecto
                   </Button>
-                )}
+                  {canManage && (
+                    <Button size="small" variant="outlined" onClick={() => { setAssignOpen(true); setAssignProjectId(''); }}>
+                      Cambiar proyecto
+                    </Button>
+                  )}
+                </Box>
               </Box>
             ) : (
               <Box>

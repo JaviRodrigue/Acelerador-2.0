@@ -52,8 +52,8 @@ export default function ParticipantesPage() {
   
   const loadTeams = async (editionId: string) => {
     try {
-      const teamResult = await getTeams(editionId);
-      setTeams(teamResult);
+      const teamResult = await getTeams({ editionId });
+      setTeams(teamResult.data);
     } catch (e) {
       setError(getApiError(e));
     }

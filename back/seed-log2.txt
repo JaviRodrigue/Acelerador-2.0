@@ -1,0 +1,292 @@
+﻿
+> back@0.0.1 start:dev
+> nest start --watch
+
+[2J[3J[H[[90m08:35:59[0m] Starting compilation in watch mode...
+
+[[90m08:36:08[0m] Found 0 errors. Watching for file changes.
+
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:11 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +112ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPassportModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mThrottlerModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mJwtModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTeamMentorModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTeamParticipantModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mRoleModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mUserRoleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mAppModule dependencies initialized[39m[38;5;3m +0ms[39m
+node.exe : (node:4176) DeprecationWarning: Calling client.query() when the client is already executing a query is 
+deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+En C:\Program Files\nodejs\npm.ps1: 29 Carácter: 3
++   & $NODE_EXE $NPM_CLI_JS $args
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:4176) Dep...hanism instead.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmCoreModule dependencies initialized[39m[38;5;3m +308ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mSeedModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mStatisticsModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mUserModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTeamMessageModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mProjectModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mOrganizationMemberModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mOrganizationModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mFollowupModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mCertificateModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEvaluationModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEditionMentorModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEditionParticipantModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mMilestoneModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mAdminModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTeamModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEditionModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mAuthModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mAppController {/}:[39m[38;5;3m +85ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/, GET} route[39m[38;5;3m +3ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mAuthController {/auth}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/auth/register, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/auth/login, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/auth/refresh, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/auth/me, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mUserController {/user}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/user, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/user, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/user/filter, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/user/:id/deactivate, PATCH} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/user/:id, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/user/:id, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/user/:id, DELETE} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mRoleController {/role}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/role, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/role, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/role/:id, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/role/:id, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/role/:id, DELETE} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mUserRoleController {/user-role}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/user-role, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/user-role, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/user-role/:id, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/user-role/:id, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/user-role/:id, DELETE} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mTeamMentorController {/team-mentor}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/team-mentor, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/team-mentor, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/team-mentor/:id, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/team-mentor/:id, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/team-mentor/:id, DELETE} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mTeamParticipantController {/team-participant}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/team-participant, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/team-participant, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/team-participant/:id, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/team-participant/:id, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/team-participant/:id, DELETE} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mTeamController {/team}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/team, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/team, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/team/active, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/team/mine, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/team/assign-participant, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/team/assign-mentor, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/team/:id/status, PATCH} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/team/:id, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/team/:id, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/team/:id, DELETE} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/team/remove-participant, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/team/remove-mentor, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/team/:id/project, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mEditionController {/edition}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/edition, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/edition, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/edition/current, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/edition/history, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/edition/:id, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/edition/:id/status, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/edition/:id, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/edition/:id, DELETE} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mTeamMessageController {/team/:teamId/messages}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/team/:teamId/messages, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/team/:teamId/messages, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mProjectController {/project}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/project, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/project, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/project/final, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/project/:id/assign, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/project/:id, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/project/:id, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/project/:id, DELETE} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mOrganizationMemberController {/organization-member}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/organization-member, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/organization-member, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/organization-member/:id, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/organization-member/:id, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/organization-member/:id, DELETE} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/organization-member/associate, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mOrganizationController {/organization}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/organization, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/organization, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/organization/active-edition, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/organization/:id, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/organization/:id/status, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/organization/:id, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/organization/:id, DELETE} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mFollowupController {/followup}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/followup/observation, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/followup, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mCertificateController {/certificate}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/certificate, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/certificate, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/certificate/bulk, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/certificate/mine, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/certificate/:id, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/certificate/:id, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/certificate/:id, DELETE} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mEvaluationController {/evaluation}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/evaluation, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/evaluation, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/evaluation/:id, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/evaluation/:id, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/evaluation/:id, DELETE} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mEditionMentorController {/edition-mentor}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/edition-mentor, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/edition-mentor, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/edition-mentor/active-edition, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/edition-mentor/:id, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/edition-mentor/:id/status, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/edition-mentor/:id, PATCH} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/edition-mentor/:id, DELETE} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mEditionParticipantController {/edition-participant}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/edition-participant/register, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/edition-participant, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/edition-participant, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/edition-participant/active, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/edition-participant/my-status, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/edition-participant/:id, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/edition-participant/:id/status, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/edition-participant/:id, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/edition-participant/:id, DELETE} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mMilestoneController {/milestone}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/milestone, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/milestone, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/milestone/:id, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/milestone/:id/status, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/milestone/:id, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/milestone/:id, DELETE} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/milestone/edition/:editionId, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/milestone/edition/:editionId/hitos, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/milestone/edition/:editionId/entregas, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mAdminController {/admin}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/admin/team-progress, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/admin/mentor-alerts, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/admin/user-participation, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/admin/enroll-mentor, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/admin/ong-report, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/admin/company-report, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mStatisticsController {/statistics}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 4176  - [39m25/07/2026, 08:36:12 [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/statistics, GET} route[39m[38;5;3m +0ms[39m
+C:\Users\Javier\Desktop\Acelerador\Acelerador-2.0\back\src\driver\postgres\PostgresQueryRunner.ts:345
+            throw new QueryFailedError(query, parameters, err)
+                  ^
+
+
+QueryFailedError: llave duplicada viola restricci├│n de unicidad ┬½teams_project_id_key┬╗
+    at PostgresQueryRunner.query 
+(C:\Users\Javier\Desktop\Acelerador\Acelerador-2.0\back\src\driver\postgres\PostgresQueryRunner.ts:345:19)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async InsertQueryBuilder.execute 
+(C:\Users\Javier\Desktop\Acelerador\Acelerador-2.0\back\src\query-builder\InsertQueryBuilder.ts:168:33)
+    at async SubjectExecutor.executeInsertOperations 
+(C:\Users\Javier\Desktop\Acelerador\Acelerador-2.0\back\src\persistence\SubjectExecutor.ts:435:42)
+    at async SubjectExecutor.execute 
+(C:\Users\Javier\Desktop\Acelerador\Acelerador-2.0\back\src\persistence\SubjectExecutor.ts:137:9)
+    at async EntityPersistExecutor.execute 
+(C:\Users\Javier\Desktop\Acelerador\Acelerador-2.0\back\src\persistence\EntityPersistExecutor.ts:190:21)
+    at async SeedService.onApplicationBootstrap 
+(C:\Users\Javier\Desktop\Acelerador\Acelerador-2.0\back\src\seed\seed.service.ts:1249:18)
+    at async Promise.all (index 0)
+    at async callModuleBootstrapHook 
+(C:\Users\Javier\Desktop\Acelerador\Acelerador-2.0\back\node_modules\@nestjs\core\hooks\on-app-bootstrap.hook.js:43:5)
+    at async NestApplication.callBootstrapHook 
+(C:\Users\Javier\Desktop\Acelerador\Acelerador-2.0\back\node_modules\@nestjs\core\nest-application-context.js:274:13) {
+  query: 'INSERT INTO "teams"("id", "name", "status", "edition_id", "project_id", "created_at") VALUES (DEFAULT, $1, 
+$2, $3, $4, DEFAULT) RETURNING "id", "status", "created_at"',
+  parameters: [
+    'TechForGood',
+    'FINISHED',
+    'e573b4f2-5594-468b-a48d-5924938336f5',
+    '908ca24e-0956-44d9-b310-fb056344719b'
+  ],
+  driverError: error: llave duplicada viola restricci├│n de unicidad ┬½teams_project_id_key┬╗
+      at C:\Users\Javier\Desktop\Acelerador\Acelerador-2.0\back\node_modules\pg\lib\client.js:646:17
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async PostgresQueryRunner.query 
+(C:\Users\Javier\Desktop\Acelerador\Acelerador-2.0\back\src\driver\postgres\PostgresQueryRunner.ts:274:25)
+      at async InsertQueryBuilder.execute 
+(C:\Users\Javier\Desktop\Acelerador\Acelerador-2.0\back\src\query-builder\InsertQueryBuilder.ts:168:33)
+      at async SubjectExecutor.executeInsertOperations 
+(C:\Users\Javier\Desktop\Acelerador\Acelerador-2.0\back\src\persistence\SubjectExecutor.ts:435:42)
+      at async SubjectExecutor.execute 
+(C:\Users\Javier\Desktop\Acelerador\Acelerador-2.0\back\src\persistence\SubjectExecutor.ts:137:9)
+      at async EntityPersistExecutor.execute 
+(C:\Users\Javier\Desktop\Acelerador\Acelerador-2.0\back\src\persistence\EntityPersistExecutor.ts:190:21)
+      at async SeedService.onApplicationBootstrap 
+(C:\Users\Javier\Desktop\Acelerador\Acelerador-2.0\back\src\seed\seed.service.ts:1249:18)
+      at async Promise.all (index 0)
+      at async callModuleBootstrapHook 
+(C:\Users\Javier\Desktop\Acelerador\Acelerador-2.0\back\node_modules\@nestjs\core\hooks\on-app-bootstrap.hook.js:43:5) 
+{
+    length: 245,
+    severity: 'ERROR',
+    code: '23505',
+    detail: 'Ya existe la llave (project_id)=(908ca24e-0956-44d9-b310-fb056344719b).',
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: 'public',
+    table: 'teams',
+    column: undefined,
+    dataType: undefined,
+    constraint: 'teams_project_id_key',
+    file: 'nbtinsert.c',
+    line: '673',
+    routine: '_bt_check_unique'
+  },
+  length: 245,
+  severity: 'ERROR',
+  code: '23505',
+  detail: 'Ya existe la llave (project_id)=(908ca24e-0956-44d9-b310-fb056344719b).',
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: 'public',
+  table: 'teams',
+  column: undefined,
+  dataType: undefined,
+  constraint: 'teams_project_id_key',
+  file: 'nbtinsert.c',
+  line: '673',
+  routine: '_bt_check_unique'
+}
+
+Node.js v22.17.0

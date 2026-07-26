@@ -3,7 +3,7 @@ import {
   Box, Typography, Grid, CircularProgress, Alert, Button,
   FormControl, InputLabel, Select, MenuItem,
   Dialog, DialogTitle, DialogContent, DialogActions,
-  TextField,
+  TextField, TablePagination, LinearProgress,
 } from '@mui/material';
 import { Add } from '@mui/icons-material';
 import { useAuth } from '../hooks/useAuth';
@@ -43,6 +43,10 @@ const EquiposPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(9);
+  const [total, setTotal] = useState(0);
+
   const [editions, setEditions] = useState<Edition[]>([]);
   const [selectedEditionId, setSelectedEditionId] = useState<string>('');
 
@@ -76,16 +80,18 @@ const EquiposPage: React.FC = () => {
   }, []);
 
   // Load teams when edition filter changes
-  const loadTeams = useCallback(async (editionId: string) => {
+  const loadTeams = useCallback(async (editionId: string, currentPage: number, currentPageSize: number) => {
     setLoading(true);
     setError(null);
     try {
       if (isParticipant || isMentor) {
-        const data = await getMyTeams();
-        setMyTeams(data);
+        const result = await getMyTeams({ page: currentPage + 1, limit: currentPageSize });
+        setMyTeams(result.data);
+        setTotal(result.total);
       } else {
-        const teamData = await getTeams(editionId || undefined);
-        setTeams(teamData);
+        const result = await getTeams({ editionId: editionId || undefined, page: currentPage + 1, limit: currentPageSize });
+        setTeams(result.data);
+        setTotal(result.total);
       }
     } catch (err) {
       setError('Error al cargar los equipos.');
@@ -99,16 +105,29 @@ const EquiposPage: React.FC = () => {
 
   useEffect(() => {
     if (initialLoadDone.current) {
-      loadTeams(selectedEditionId);
+      setPage(0);
+      loadTeams(selectedEditionId, 0, rowsPerPage);
     }
-  }, [loadTeams, selectedEditionId]);
+  }, [loadTeams, selectedEditionId, rowsPerPage]);
 
   useEffect(() => {
     if (!initialLoadDone.current) {
       initialLoadDone.current = true;
-      loadTeams(selectedEditionId);
+      loadTeams(selectedEditionId, page, rowsPerPage);
     }
   }, [selectedEditionId]);
+
+  const handleChangePage = (_: unknown, newPage: number) => {
+    setPage(newPage);
+    loadTeams(selectedEditionId, newPage, rowsPerPage);
+  };
+
+  const handleChangeRowsPerPage = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newSize = parseInt(e.target.value, 10);
+    setRowsPerPage(newSize);
+    setPage(0);
+    loadTeams(selectedEditionId, 0, newSize);
+  };
 
   // ─── Team CRUD handlers ───
 
@@ -137,7 +156,7 @@ const EquiposPage: React.FC = () => {
       }
       setTeamDialogOpen(null);
       setEditingTeam(null);
-      loadTeams(selectedEditionId);
+      loadTeams(selectedEditionId, page, rowsPerPage);
     } catch (e) {
       setError(getApiError(e));
     } finally {
@@ -150,7 +169,7 @@ const EquiposPage: React.FC = () => {
     try {
       await deleteTeam(deleteTeamTarget.id);
       setDeleteTeamTarget(null);
-      loadTeams(selectedEditionId);
+      loadTeams(selectedEditionId, page, rowsPerPage);
     } catch (e) {
       setError(getApiError(e));
     }
@@ -206,32 +225,55 @@ const EquiposPage: React.FC = () => {
         </FormControl>
       )}
 
-      {(isParticipant || isMentor) ? (
-        <Grid container spacing={3}>
-          {myTeams.map(team => (
-            <Grid item xs={12} sm={6} md={4} key={team.id}>
-              <TeamCard team={mapTeamMineToTeam(team)} />
-            </Grid>
-          ))}
-        </Grid>
-      ) : (
-        <Grid container spacing={3}>
-          {teams.map(team => (
-            <Grid item xs={12} sm={6} md={4} key={team.id}>
-              <TeamCard
-                team={team}
-                onEdit={isAdmin ? () => openEditTeam(team) : undefined}
-                onDelete={isAdmin ? () => setDeleteTeamTarget(team) : undefined}
-              />
-            </Grid>
-          ))}
-        </Grid>
-      )}
+      <Box sx={{ position: 'relative' }}>
+        {loading && (
+          (isParticipant || isMentor) ? myTeams.length > 0 : teams.length > 0
+        ) && (
+          <LinearProgress sx={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1 }} />
+        )}
 
-      {((isParticipant || isMentor) && myTeams.length === 0) || (!isParticipant && !isMentor && teams.length === 0) && (
+        {(isParticipant || isMentor) ? (
+          <Grid container spacing={3}>
+            {myTeams.map(team => (
+              <Grid item xs={12} sm={6} md={4} key={team.id}>
+                <TeamCard team={mapTeamMineToTeam(team)} />
+              </Grid>
+            ))}
+          </Grid>
+        ) : (
+          <Grid container spacing={3}>
+            {teams.map(team => (
+              <Grid item xs={12} sm={6} md={4} key={team.id}>
+                <TeamCard
+                  team={team}
+                  onEdit={isAdmin ? () => openEditTeam(team) : undefined}
+                  onDelete={isAdmin ? () => setDeleteTeamTarget(team) : undefined}
+                />
+              </Grid>
+            ))}
+          </Grid>
+        )}
+      </Box>
+
+      {!loading && ((isParticipant || isMentor) && myTeams.length === 0) || (!isParticipant && !isMentor && teams.length === 0) && (
         <Typography color="text.secondary" sx={{ textAlign: 'center', py: 4 }}>
           No hay equipos disponibles
         </Typography>
+      )}
+
+      {total > rowsPerPage && (
+        <TablePagination
+          component="div"
+          count={total}
+          page={page}
+          onPageChange={handleChangePage}
+          rowsPerPage={rowsPerPage}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+          rowsPerPageOptions={[6, 9, 12, 18]}
+          labelRowsPerPage="Equipos por página"
+          labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count !== -1 ? count : `más de ${to}`}`}
+          sx={{ mt: 2 }}
+        />
       )}
 
       {/* ─── Create/Edit Team Dialog ─── */}

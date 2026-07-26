@@ -1,7 +1,9 @@
-import { Paper, Typography, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip } from '@mui/material';
+import { Paper, Typography, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip, Button } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
 import type { MentorAlert } from '../../api/dashboard.service';
 
 export function MentorAlertsTable({ alerts }: { alerts: MentorAlert[] }) {
+  const navigate = useNavigate();
   if (alerts.length === 0) return null;
 
   return (
@@ -22,7 +24,15 @@ export function MentorAlertsTable({ alerts }: { alerts: MentorAlert[] }) {
               <TableRow key={a.followupId}>
                 <TableCell sx={{ fontWeight: 600 }}>{a.teamName}</TableCell>
                 <TableCell>{a.authorName}</TableCell>
-                <TableCell>{a.content}</TableCell>
+                <TableCell>
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    onClick={() => navigate(`/seguimiento?highlight=${a.followupId}`)}
+                  >
+                    Ver
+                  </Button>
+                </TableCell>
                 <TableCell>
                   <Chip label={a.category} size="small" color="warning" />
                 </TableCell>

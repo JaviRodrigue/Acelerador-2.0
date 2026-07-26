@@ -21,8 +21,8 @@ export default function DashboardMentor() {
       const dash = await getDashboardData();
       setDetail(dash.currentEditionDetail);
       
-      const teams = await getMyTeams();
-      setMyTeams(teams);
+      const myTeamsResult = await getMyTeams();
+      setMyTeams(myTeamsResult.data);
     } catch (e) {
       setError(getApiError(e));
     } finally {

@@ -16,6 +16,14 @@ export class CreateFollowupDto {
   @IsUUID()
   teamId: string;
 
+  @ApiPropertyOptional({
+    description: 'Título de la observación',
+    example: 'Avance del sprint 1',
+  })
+  @IsOptional()
+  @IsString()
+  title?: string;
+
   @ApiProperty({
     description: 'Contenido de la observación',
     example: 'El equipo avanzó bien en la sprint actual',

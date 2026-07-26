@@ -3,6 +3,7 @@ export class MentorAlertResponseDto {
   teamId: string;
   teamName: string;
   authorName: string;
+  title: string;
   content: string;
   category: string;
   isAlert: boolean;
@@ -18,6 +19,7 @@ export class MentorAlertResponseDto {
       (followup.author?.firstName ?? '') +
       ' ' +
       (followup.author?.lastName ?? '');
+    dto.title = followup.title ?? '';
     dto.content = followup.content ?? '';
     dto.category = followup.category ?? 'OBSERVACION_GENERAL';
     dto.isAlert = followup.isAlert ?? false;

@@ -1,12 +1,20 @@
 import api from './auth.service';
-import type { Organization, CreateOrganizationDto, AssociateUserOrgDto } from '../types/organization';
+import type { Organization, CreateOrganizationDto, AssociateUserOrgDto, PaginatedOrganizationResponse, OrganizationListQuery } from '../types/organization';
 
-export async function getOrganizations(type?: string, editionId?: string): Promise<Organization[]> {
-  const params: Record<string, string> = {};
-  if (type) params.type = type;
-  if (editionId) params.editionId = editionId;
-  const { data } = await api.get<Organization[]>('/organization', { params });
+export async function getOrganizations(query: OrganizationListQuery = {}): Promise<PaginatedOrganizationResponse> {
+  const params: Record<string, string | number> = {};
+  if (query.type) params.type = query.type;
+  if (query.editionId) params.editionId = query.editionId;
+  if (query.search) params.search = query.search;
+  if (query.page) params.page = query.page;
+  if (query.limit) params.limit = query.limit;
+  const { data } = await api.get<PaginatedOrganizationResponse>('/organization', { params });
   return data;
+}
+
+export async function getAllOrganizations(): Promise<Organization[]> {
+  const result = await getOrganizations({ limit: 50 });
+  return result.data;
 }
 
 export async function getOrganization(id: string): Promise<Organization> {

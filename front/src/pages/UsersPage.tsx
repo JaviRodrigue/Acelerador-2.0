@@ -11,7 +11,7 @@ import type { Edition, EditionInfo } from '../types/edition';
 import type { Organization } from '../types/organization';
 import { getFilteredUsers, createUser, updateUser } from '../api/users.service';
 import { getEditions, getCurrentEdition } from '../api/editions.service';
-import { getOrganizations, associateUserOrganization } from '../api/organizations.service';
+import { getAllOrganizations, associateUserOrganization } from '../api/organizations.service';
 import { createParticipant } from '../api/participants.service';
 import { createMentor } from '../api/mentors.service';
 import { getApiError } from '../api/auth.service';
@@ -124,7 +124,7 @@ export default function UsersPage() {
 
   const loadOrgs = useCallback(async () => {
     try {
-      const data = await getOrganizations();
+      const data = await getAllOrganizations();
       setOrgs(data);
     } catch {
       // non-critical
@@ -138,6 +138,7 @@ export default function UsersPage() {
       const result = await getFilteredUsers({
         search: search || undefined,
         role: (filterRole || undefined) as UserRole | undefined,
+        excludeRole: 'ADMIN' as UserRole,
         editionId: editionIdOverride !== undefined ? editionIdOverride : (filterEditionId || undefined),
         page: p,
         limit: LIMIT,
@@ -187,17 +188,31 @@ export default function UsersPage() {
     }
   };
 
-  const companyOrgs = orgs.filter(o => o.type === 'COMPANY' || o.type === 'EDUCATIONAL_INSTITUTION');
-  const ngoOrgs = orgs.filter(o => o.type === 'NGO');
+  const companyOrgs = orgs.filter(o =>
+    (o.type === 'COMPANY' || o.type === 'EDUCATIONAL_INSTITUTION') &&
+    (!currentEdition || o.editions.some(e => e.id === currentEdition.id))
+  );
+  const ngoOrgs = orgs.filter(o =>
+    o.type === 'NGO' &&
+    (!currentEdition || o.editions.some(e => e.id === currentEdition.id))
+  );
 
   const handleCreateUser = async () => {
     if (!createForm.firstName || !createForm.lastName || !createForm.email) return;
-    if ((createForm.role === 'PARTICIPANT' || createForm.role === 'MENTOR') && !currentEdition) {
+    const needsOrg = ['PARTICIPANT', 'MENTOR', 'COMPANY_MANAGER', 'NGO_MANAGER', 'JUDGE'].includes(createForm.role);
+    const needsEdition = ['PARTICIPANT', 'MENTOR', 'COMPANY_MANAGER', 'NGO_MANAGER', 'JUDGE'].includes(createForm.role);
+    if (needsEdition && !currentEdition) {
       setError('No hay una edición activa para asignar el usuario');
       return;
     }
-    if ((createForm.role === 'PARTICIPANT' || createForm.role === 'MENTOR') && !createForm.organizationId) {
-      setError(createForm.role === 'PARTICIPANT' ? 'Debe seleccionar una ONG' : 'Debe seleccionar una empresa');
+    if (needsOrg && !createForm.organizationId) {
+      if (createForm.role === 'PARTICIPANT' || createForm.role === 'NGO_MANAGER') {
+        setError('Debe seleccionar una ONG');
+      } else if (createForm.role === 'JUDGE') {
+        setError('Debe seleccionar una organización');
+      } else {
+        setError('Debe seleccionar una empresa');
+      }
       return;
     }
     setCreateSubmitting(true);
@@ -211,11 +226,11 @@ export default function UsersPage() {
         role: createForm.role as any,
       });
 
-      if (createForm.role === 'MENTOR') {
+      if (createForm.role === 'MENTOR' || createForm.role === 'COMPANY_MANAGER' || createForm.role === 'NGO_MANAGER') {
         await associateUserOrganization({
           userId: user.id,
           organizationId: createForm.organizationId,
-          role: 'COLLABORATOR',
+          role: createForm.role === 'COMPANY_MANAGER' || createForm.role === 'NGO_MANAGER' ? 'REPRESENTATIVE' : 'COLLABORATOR',
         });
       }
 
@@ -226,11 +241,17 @@ export default function UsersPage() {
             userId: user.id,
             organizationId: createForm.organizationId,
           });
-        } else if (createForm.role === 'MENTOR') {
+        } else if (createForm.role === 'MENTOR' || createForm.role === 'COMPANY_MANAGER' || createForm.role === 'NGO_MANAGER') {
           await createMentor({
             editionId: currentEdition.id,
             userId: user.id,
             organizationId: createForm.organizationId,
+          });
+        } else if (createForm.role === 'JUDGE') {
+          await createParticipant({
+            editionId: currentEdition.id,
+            userId: user.id,
+            organizationId: createForm.organizationId || '',
           });
         }
       }
@@ -546,6 +567,48 @@ export default function UsersPage() {
                 </Select>
               </FormControl>
             )}
+            {createForm.role === 'COMPANY_MANAGER' && (
+              <FormControl fullWidth required>
+                <InputLabel>Empresa</InputLabel>
+                <Select
+                  value={createForm.organizationId}
+                  label="Empresa"
+                  onChange={e => setCreateForm(f => ({ ...f, organizationId: e.target.value }))}
+                >
+                  {companyOrgs.map(o => (
+                    <MenuItem key={o.id} value={o.id}>{o.name}</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            )}
+            {createForm.role === 'NGO_MANAGER' && (
+              <FormControl fullWidth required>
+                <InputLabel>ONG</InputLabel>
+                <Select
+                  value={createForm.organizationId}
+                  label="ONG"
+                  onChange={e => setCreateForm(f => ({ ...f, organizationId: e.target.value }))}
+                >
+                  {ngoOrgs.map(o => (
+                    <MenuItem key={o.id} value={o.id}>{o.name}</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            )}
+            {createForm.role === 'JUDGE' && (
+              <FormControl fullWidth required>
+                <InputLabel>Organización</InputLabel>
+                <Select
+                  value={createForm.organizationId}
+                  label="Organización"
+                  onChange={e => setCreateForm(f => ({ ...f, organizationId: e.target.value }))}
+                >
+                  {orgs.map(o => (
+                    <MenuItem key={o.id} value={o.id}>{o.name}</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            )}
           </Box>
         </DialogContent>
         <DialogActions>
@@ -553,7 +616,7 @@ export default function UsersPage() {
           <Button
             variant="contained"
             onClick={handleCreateUser}
-            disabled={createSubmitting || !createForm.firstName || !createForm.lastName || !createForm.email || ((createForm.role === 'PARTICIPANT' || createForm.role === 'MENTOR') && !createForm.organizationId)}
+            disabled={createSubmitting || !createForm.firstName || !createForm.lastName || !createForm.email || (['PARTICIPANT', 'MENTOR', 'COMPANY_MANAGER', 'NGO_MANAGER', 'JUDGE'].includes(createForm.role) && !createForm.organizationId)}
           >
             {createSubmitting ? 'Creando...' : 'Crear'}
           </Button>

@@ -16,21 +16,21 @@ const TeamCard: React.FC<TeamCardProps> = ({ team, onEdit, onDelete }) => {
   const navigate = useNavigate();
 
   return (
-    <Card>
-      <CardContent sx={{ position: 'relative', p: 3 }}>
+    <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+      <CardContent sx={{ position: 'relative', p: 3, display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
         {/* Header Section */}
         <Box sx={{ position: 'absolute', top: 16, right: 16 }}>
           <StatusChip status={TEAM_STATUS_LABELS[team.status] as any} />
         </Box>
         
-        <Stack spacing={2}>
+        <Stack spacing={2} sx={{ flexGrow: 1 }}>
           {/* Team Name */}
           <Typography variant="h6" component="div" sx={{ fontWeight: 'bold', pr: '120px' }}>
             {team.name}
           </Typography>
 
           {/* Project Info */}
-          <Box>
+          <Box sx={{ flexGrow: 1 }}>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
               Proyecto
             </Typography>
@@ -45,16 +45,6 @@ const TeamCard: React.FC<TeamCardProps> = ({ team, onEdit, onDelete }) => {
             <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>
               {team.participantCount || 0} miembros
             </Typography>
-            {team.project && (
-              <Button
-                size="small"
-                variant="outlined"
-                color="secondary"
-                onClick={() => navigate(`/proyectos/${team.project!.id}`)}
-              >
-                Ver proyecto
-              </Button>
-            )}
             <Button
               size="small"
               variant="outlined"

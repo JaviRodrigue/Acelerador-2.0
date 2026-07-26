@@ -58,13 +58,13 @@ export default function ProjectPage() {
 
     const load = async () => {
       try {
-        const [proj, teamsData] = await Promise.all([
+        const [proj, myTeamsResult] = await Promise.all([
           getProject(id),
           getMyTeams(),
         ]);
         setProject(proj);
 
-        const matchedTeam = (teamsData as TeamMine[]).find((t) => t.project?.id === id);
+        const matchedTeam = (myTeamsResult.data as TeamMine[]).find((t) => t.project?.id === id);
         setTeam(matchedTeam ?? null);
 
         const [followupsData, editionCurrent] = await Promise.all([

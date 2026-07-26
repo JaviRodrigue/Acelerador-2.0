@@ -24,6 +24,9 @@ import { EditionParticipant } from '../../edition/edition_participant/entities/e
 import { AssignParticipantDto } from '../team_participant/dto/assign-participant.dto';
 import { EditionMentor } from '../../edition/edition_mentor/entities/edition_mentor.entity';
 import { AssignMentorDto } from '../team_mentor/dto/assign-mentor.dto';
+import { TeamListQueryDto } from './dto/team-list-query.dto';
+import { TeamPaginationQueryDto } from './dto/team-pagination-query.dto';
+import { PaginatedTeamResponseDto } from './dto/paginated-team-response.dto';
 
 @Injectable()
 export class TeamService {
@@ -44,7 +47,9 @@ export class TeamService {
     return 'This action adds a new team';
   }
 
-  async findAll(editionId?: string): Promise<any[]> {
+  async findAll(query: TeamListQueryDto): Promise<PaginatedTeamResponseDto> {
+    const { editionId, search, page = 1, limit = 9 } = query;
+
     const qb = this.teamRepository
       .createQueryBuilder('team')
       .leftJoinAndSelect('team.project', 'project')
@@ -59,15 +64,28 @@ export class TeamService {
       .orderBy('team.createdAt', 'DESC');
 
     if (editionId) {
-      qb.where('team.editionId = :editionId', { editionId });
+      qb.andWhere('team.editionId = :editionId', { editionId });
     }
 
+    if (search) {
+      qb.andWhere('LOWER(team.name) LIKE :search', {
+        search: `%${search.toLowerCase()}%`,
+      });
+    }
+
+    const countQb = qb.clone();
+    const total = await countQb.getCount();
+
+    qb.skip((page - 1) * limit).take(limit);
+
     const { raw, entities } = await qb.getRawAndEntities();
-    return entities.map((e, i) => ({
+    const data = entities.map((e, i) => ({
       ...e,
       participantCount: parseInt(raw[i]?.participantCount ?? '0', 10),
       mentorCount: parseInt(raw[i]?.mentorCount ?? '0', 10),
     }));
+
+    return PaginatedTeamResponseDto.from(data, total, page, limit);
   }
 
   async findOne(id: string): Promise<Team | null> {
@@ -94,7 +112,9 @@ export class TeamService {
   async findMyTeams(
     userId: string,
     roles: string[],
-  ): Promise<TeamDetailResponseDto[]> {
+    paginationQuery?: TeamPaginationQueryDto,
+  ): Promise<PaginatedTeamResponseDto> {
+    const { page = 1, limit = 9 } = paginationQuery ?? {};
     let teamIds: string[] = [];
 
     if (roles.includes(UserRole.PARTICIPANT)) {
@@ -125,10 +145,15 @@ export class TeamService {
 
     teamIds = [...new Set(teamIds)];
 
-    if (teamIds.length === 0) return [];
+    if (teamIds.length === 0) {
+      return PaginatedTeamResponseDto.from([], 0, page, limit);
+    }
+
+    const total = teamIds.length;
+    const pagedIds = teamIds.slice((page - 1) * limit, page * limit);
 
     const teams = await this.teamRepository.find({
-      where: { id: In(teamIds) },
+      where: { id: In(pagedIds) },
       relations: {
         project: true,
         participants: { participant: { user: true } },
@@ -136,7 +161,8 @@ export class TeamService {
       },
     });
 
-    return teams.map((team) => TeamDetailResponseDto.from(team));
+    const data = teams.map((team) => TeamDetailResponseDto.from(team));
+    return PaginatedTeamResponseDto.from(data, total, page, limit);
   }
 
   async findActiveTeams(): Promise<ActiveTeamResponseDto[]> {

@@ -4,7 +4,7 @@ import {
   TableHead, TableRow, Paper, Button, Chip, CircularProgress,
   Dialog, DialogTitle, DialogContent, DialogActions,
   TextField, Select, MenuItem, FormControl, InputLabel, IconButton, Switch, FormControlLabel,
-  Tabs, Tab,
+  Tabs, Tab, TablePagination, LinearProgress,
 } from '@mui/material';
 import { Add, Edit, Delete } from '@mui/icons-material';
 import type { Organization, OrganizationType, CreateOrganizationDto, CreateOrganizationReferentDto } from '../types/organization';
@@ -39,6 +39,10 @@ export default function OrganizacionesPage() {
   const [activeTab, setActiveTab] = useState(0);
   const [editions, setEditions] = useState<Edition[]>([]);
   const [editionFilter, setEditionFilter] = useState('');
+
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(20);
+  const [total, setTotal] = useState(0);
 
   const [detailOrg, setDetailOrg] = useState<Organization | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
@@ -87,18 +91,33 @@ export default function OrganizacionesPage() {
     setError('');
     try {
       const activeType = TAB_TYPES[activeTab].type;
-      const data = await getOrganizations(activeType ?? undefined, editionFilter || undefined);
-      setOrgs(data);
+      const result = await getOrganizations({
+        type: activeType ?? undefined,
+        editionId: editionFilter || undefined,
+        page: page + 1,
+        limit: rowsPerPage,
+      });
+      setOrgs(result.data);
+      setTotal(result.total);
     } catch (e) {
       setError(getApiError(e));
     } finally {
       setLoading(false);
     }
-  }, [activeTab, editionFilter]);
+  }, [activeTab, editionFilter, page, rowsPerPage]);
 
   useEffect(() => {
     fetchOrgs();
   }, [fetchOrgs]);
+
+  const handleChangePage = (_: unknown, newPage: number) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setRowsPerPage(parseInt(e.target.value, 10));
+    setPage(0);
+  };
 
   const handleOpenDetail = (org: Organization) => {
     setDetailOrg(org);
@@ -288,7 +307,7 @@ export default function OrganizacionesPage() {
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 2 }}>
         <Tabs
           value={activeTab}
-          onChange={(_, v) => setActiveTab(v)}
+          onChange={(_, v) => { setActiveTab(v); setPage(0); }}
           sx={{
             minHeight: 36,
             '& .MuiTab-root': { minHeight: 36, textTransform: 'none', fontWeight: 600, fontSize: 13 },
@@ -303,7 +322,7 @@ export default function OrganizacionesPage() {
           <Select
             value={editionFilter}
             label="Edición"
-            onChange={e => setEditionFilter(e.target.value)}
+            onChange={e => { setEditionFilter(e.target.value); setPage(0); }}
           >
             <MenuItem value="">Todas las ediciones</MenuItem>
             {editions.map(e => (
@@ -313,7 +332,10 @@ export default function OrganizacionesPage() {
         </FormControl>
       </Box>
 
-      <TableContainer component={Paper} variant="outlined" sx={{ border: '1px solid #E2E8F0' }}>
+      <TableContainer component={Paper} variant="outlined" sx={{ border: '1px solid #E2E8F0', position: 'relative' }}>
+        {loading && orgs.length > 0 && (
+          <LinearProgress sx={{ position: 'absolute', top: 0, left: 0, right: 0 }} />
+        )}
         <Table>
           <TableHead>
             <TableRow sx={{ '& th': { borderBottom: '1px solid #E2E8F0', py: 1.5 } }}>
@@ -406,6 +428,21 @@ export default function OrganizacionesPage() {
           </TableBody>
         </Table>
       </TableContainer>
+
+      {total > rowsPerPage && (
+        <TablePagination
+          component="div"
+          count={total}
+          page={page}
+          onPageChange={handleChangePage}
+          rowsPerPage={rowsPerPage}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+          rowsPerPageOptions={[10, 20, 50]}
+          labelRowsPerPage="Filas por página"
+          labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count !== -1 ? count : `más de ${to}`}`}
+          sx={{ mt: 2 }}
+        />
+      )}
 
       {/* Detail Dialog */}
       <Dialog open={detailOpen} onClose={handleCloseDetail} maxWidth="sm" fullWidth>

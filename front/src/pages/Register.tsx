@@ -13,7 +13,7 @@ import {
 import AuthLayout from '../components/layout/AuthLayout';
 import { useAuth } from '../hooks/useAuth';
 import { getApiError } from '../api/auth.service';
-import { getOrganizations } from '../api/organizations.service';
+import { getAllOrganizations } from '../api/organizations.service';
 import type { Organization } from '../types/organization';
 
 export default function Register() {
@@ -30,7 +30,7 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    getOrganizations()
+    getAllOrganizations()
       .then(data => setOrgs(data.filter(o => o.type === 'NGO')))
       .catch(() => {});
   }, []);

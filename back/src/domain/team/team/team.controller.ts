@@ -39,6 +39,8 @@ import { AssignParticipantDto } from '../team_participant/dto/assign-participant
 import { AssignMentorDto } from '../team_mentor/dto/assign-mentor.dto';
 import { RemoveParticipantDto } from '../team_participant/dto/remove-participant.dto';
 import { RemoveMentorDto } from '../team_mentor/dto/remove-mentor.dto';
+import { TeamListQueryDto } from './dto/team-list-query.dto';
+import { TeamPaginationQueryDto } from './dto/team-pagination-query.dto';
 
 @ApiTags('Team')
 @Controller('team')
@@ -67,10 +69,13 @@ export class TeamController {
     summary: 'Listar equipos, opcionalmente filtrar por edición',
   })
   @ApiQuery({ name: 'editionId', required: false, type: String })
+  @ApiQuery({ name: 'search', required: false, type: String })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
   @ApiResponse({ status: 200, description: 'Teams returned successfully' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  findAll(@Query('editionId') editionId?: string) {
-    return this.teamService.findAll(editionId);
+  findAll(@Query() query: TeamListQueryDto) {
+    return this.teamService.findAll(query);
   }
 
   @Get('active')
@@ -86,13 +91,16 @@ export class TeamController {
   @ApiBearerAuth()
   @Get('mine')
   @ApiOperation({ summary: 'Find my teams' })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
   @ApiResponse({ status: 200, description: 'Teams returned successfully' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   findMine(
     @Req() req: { user: AuthenticatedUser },
-  ): Promise<TeamDetailResponseDto[]> {
+    @Query() query: TeamPaginationQueryDto,
+  ) {
     const user = req.user;
-    return this.teamService.findMyTeams(user.id, user.roles);
+    return this.teamService.findMyTeams(user.id, user.roles, query);
   }
 
   @Post('assign-participant')

@@ -41,6 +41,13 @@ export class FollowupResponseDto {
   })
   participantName?: string | null;
 
+  @ApiPropertyOptional({
+    description: 'Título de la observación',
+    example: 'Avance del sprint 1',
+    nullable: true,
+  })
+  title: string | null;
+
   @ApiProperty({
     description: 'Contenido de la observación',
     example: 'El equipo avanzó bien.',
@@ -90,6 +97,7 @@ export class FollowupResponseDto {
       dto.participantName = null;
     }
 
+    dto.title = f.title ?? null;
     dto.content = f.content ?? '';
     dto.category = f.category ?? FollowupCategory.OBSERVACION_GENERAL;
     dto.isAlert = f.isAlert ?? false;

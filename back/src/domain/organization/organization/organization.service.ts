@@ -18,6 +18,8 @@ import { EditionOrganization } from '../../edition/edition_organization/entities
 import { Edition } from '../../edition/edition/entities/edition.entity';
 import { ActiveOrganizationResponseDto } from './dto/active-organizations-response.dto';
 import { UpdateOrganizationStatusDto } from './dto/update-organization-status.dto';
+import { OrganizationListQueryDto } from './dto/organization-list-query.dto';
+import { PaginatedOrganizationResponseDto } from './dto/paginated-organization-response.dto';
 
 @Injectable()
 export class OrganizationService {
@@ -134,13 +136,8 @@ export class OrganizationService {
     return created;
   }
 
-  async findAll(type?: string, editionId?: string): Promise<any[]> {
-    if (!type && !editionId) {
-      const orgs = await this.organizationRepository.find({
-        relations: this.ORG_FULL_RELATIONS,
-      });
-      return orgs.map((o) => this.toResponse(o));
-    }
+  async findAll(query: OrganizationListQueryDto): Promise<PaginatedOrganizationResponseDto> {
+    const { type, editionId, search, page = 1, limit = 20 } = query;
 
     let orgIds: string[] | undefined;
 
@@ -173,23 +170,45 @@ export class OrganizationService {
       ])];
 
       if (orgIds.length === 0) {
-        return [];
+        return PaginatedOrganizationResponseDto.from([], 0, page, limit);
       }
     }
 
-    const where: any = {};
+    const qb = this.organizationRepository
+      .createQueryBuilder('org')
+      .leftJoinAndSelect('org.members', 'members')
+      .leftJoinAndSelect('members.user', 'memberUser')
+      .leftJoinAndSelect('org.editionOrganizations', 'editionOrgs')
+      .leftJoinAndSelect('editionOrgs.edition', 'orgEdition')
+      .leftJoinAndSelect('org.editionParticipants', 'editionParticipants')
+      .leftJoinAndSelect('editionParticipants.edition', 'partEdition')
+      .leftJoinAndSelect('org.editionMentors', 'editionMentors')
+      .leftJoinAndSelect('editionMentors.edition', 'mentEdition');
+
     if (type) {
-      where.type = type;
-    }
-    if (orgIds) {
-      where.id = In(orgIds);
+      qb.andWhere('org.type = :type', { type });
     }
 
-    const orgs = await this.organizationRepository.find({
-      where,
-      relations: this.ORG_FULL_RELATIONS,
-    });
-    return orgs.map((o) => this.toResponse(o));
+    if (orgIds) {
+      qb.andWhere('org.id IN (:...orgIds)', { orgIds });
+    }
+
+    if (search) {
+      qb.andWhere(
+        '(LOWER(org.name) LIKE :search OR LOWER(org.description) LIKE :search)',
+        { search: `%${search.toLowerCase()}%` },
+      );
+    }
+
+    qb.orderBy('org.name', 'ASC')
+      .skip((page - 1) * limit)
+      .take(limit);
+
+    const [orgs, total] = await qb.getManyAndCount();
+
+    const data = orgs.map((o) => this.toResponse(o));
+
+    return PaginatedOrganizationResponseDto.from(data, total, page, limit);
   }
 
   async findOne(id: string): Promise<any> {

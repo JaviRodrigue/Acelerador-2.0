@@ -1,14 +1,21 @@
 import api from './auth.service';
-import { Team, TeamDetail, TeamMine, TeamMessage, CreateTeamDto, UpdateTeamDto, AssignParticipantDto, RemoveParticipantDto, AssignMentorDto, RemoveMentorDto } from '../types/team';
+import { Team, TeamDetail, TeamMine, TeamMessage, CreateTeamDto, UpdateTeamDto, AssignParticipantDto, RemoveParticipantDto, AssignMentorDto, RemoveMentorDto, TeamListQuery, TeamPaginationQuery, PaginatedTeamResponse } from '../types/team';
 
-export async function getTeams(editionId?: string): Promise<Team[]> {
-  const params = editionId ? { editionId } : {};
-  const { data } = await api.get<Team[]>('/team', { params });
+export async function getTeams(query: TeamListQuery = {}): Promise<PaginatedTeamResponse<Team>> {
+  const params: Record<string, string | number> = {};
+  if (query.editionId) params.editionId = query.editionId;
+  if (query.search) params.search = query.search;
+  if (query.page) params.page = query.page;
+  if (query.limit) params.limit = query.limit;
+  const { data } = await api.get<PaginatedTeamResponse<Team>>('/team', { params });
   return data;
 }
 
-export async function getMyTeams(): Promise<TeamMine[]> {
-  const { data } = await api.get<TeamMine[]>('/team/mine');
+export async function getMyTeams(query: TeamPaginationQuery = {}): Promise<PaginatedTeamResponse<TeamMine>> {
+  const params: Record<string, number> = {};
+  if (query.page) params.page = query.page;
+  if (query.limit) params.limit = query.limit;
+  const { data } = await api.get<PaginatedTeamResponse<TeamMine>>('/team/mine', { params });
   return data;
 }
 

@@ -49,6 +49,7 @@ const FollowupForm: React.FC<FollowupFormProps> = ({
   const [participantId, setParticipantId] = useState('');
   const [targetMode, setTargetMode] = useState<'team' | 'participant'>('team');
   const [content, setContent] = useState('');
+  const [title, setTitle] = useState('');
   const [category, setCategory] = useState<FollowupCategory>(
     FOLLOWUP_CATEGORIES.OBSERVACION_GENERAL,
   );
@@ -68,8 +69,8 @@ const FollowupForm: React.FC<FollowupFormProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!teamId || !content.trim()) {
-      setError('Seleccioná un equipo y escribí una observación.');
+    if (!teamId || !title.trim() || !content.trim()) {
+      setError('Seleccioná un equipo, escribí un título y una observación.');
       return;
     }
 
@@ -80,11 +81,13 @@ const FollowupForm: React.FC<FollowupFormProps> = ({
     try {
       await createFollowup({
         teamId,
+        title: title.trim(),
         content: content.trim(),
         category,
         isAlert,
         participantId: targetMode === 'participant' ? participantId : undefined,
       });
+      setTitle('');
       setContent('');
       setParticipantId('');
       setIsAlert(false);
@@ -179,6 +182,14 @@ const FollowupForm: React.FC<FollowupFormProps> = ({
                 </MenuItem>
               ))}
             </TextField>
+
+            <TextField
+              label="Título"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              size="small"
+              required
+            />
 
             <TextField
               multiline

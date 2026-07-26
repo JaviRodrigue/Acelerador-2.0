@@ -111,3 +111,23 @@ export const TEAM_STATUS_LABELS: Record<TeamStatus, string> = {
   WITH_ALERTS: 'Con alertas',
   FINISHED: 'Finalizado',
 };
+
+export interface TeamListQuery {
+  editionId?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface TeamPaginationQuery {
+  page?: number;
+  limit?: number;
+}
+
+export interface PaginatedTeamResponse<T = Team | TeamMine> {
+  data: T[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}

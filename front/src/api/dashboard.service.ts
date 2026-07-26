@@ -1,5 +1,6 @@
 import api from './auth.service';
 import { getEdition, getCurrentEdition } from './editions.service';
+import { getAllOrganizations } from './organizations.service';
 import type { Edition, EditionDetail } from '../types/edition';
 
 export interface DashboardData {
@@ -22,6 +23,7 @@ export interface MentorAlert {
   teamId: string;
   teamName: string;
   authorName: string;
+  title: string;
   content: string;
   category: string;
   isAlert: boolean;
@@ -52,9 +54,9 @@ export interface TeamProgress {
 }
 
 export async function getDashboardData(): Promise<DashboardData> {
-  const [editionsRes, orgsRes] = await Promise.all([
+  const [editionsRes, orgsList] = await Promise.all([
     api.get<Edition[]>('/edition'),
-    api.get<OrgItem[]>('/organization'),
+    getAllOrganizations(),
   ]);
 
   const editionsList = editionsRes.data;
@@ -72,7 +74,7 @@ export async function getDashboardData(): Promise<DashboardData> {
   return {
     editions: editionsList,
     editionsCount: editionsList.length,
-    organizations: orgsRes.data,
+    organizations: orgsList,
     currentEdition,
     currentEditionDetail,
   };
