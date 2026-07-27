@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Box, Typography, TextField, Select, MenuItem, FormControl, InputLabel,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  Paper, Button, Chip, CircularProgress, IconButton,
+  Paper, Button, Chip, CircularProgress, IconButton, Alert, Tooltip,
   Dialog, DialogTitle, DialogContent, DialogActions,
 } from '@mui/material';
 import { Add, ChevronLeft, ChevronRight, Visibility, Edit, Delete } from '@mui/icons-material';
@@ -189,16 +189,20 @@ export default function UsersPage() {
   };
 
   const companyOrgs = orgs.filter(o =>
-    (o.type === 'COMPANY' || o.type === 'EDUCATIONAL_INSTITUTION') &&
-    (!currentEdition || o.editions.some(e => e.id === currentEdition.id))
+    o.type === 'COMPANY' || o.type === 'EDUCATIONAL_INSTITUTION'
   );
   const ngoOrgs = orgs.filter(o =>
-    o.type === 'NGO' &&
-    (!currentEdition || o.editions.some(e => e.id === currentEdition.id))
+    o.type === 'NGO'
   );
+
+  const canCreateUsers = currentEdition?.status === 'OPEN';
 
   const handleCreateUser = async () => {
     if (!createForm.firstName || !createForm.lastName || !createForm.email) return;
+    if (!canCreateUsers) {
+      setError('Solo se pueden crear usuarios durante la fase de convocatoria');
+      return;
+    }
     const needsOrg = ['PARTICIPANT', 'MENTOR', 'COMPANY_MANAGER', 'NGO_MANAGER', 'JUDGE'].includes(createForm.role);
     const needsEdition = ['PARTICIPANT', 'MENTOR', 'COMPANY_MANAGER', 'NGO_MANAGER', 'JUDGE'].includes(createForm.role);
     if (needsEdition && !currentEdition) {
@@ -314,14 +318,19 @@ export default function UsersPage() {
         <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#0F172A' }}>
           Usuarios
         </Typography>
-        <Button
-          variant="contained"
-          startIcon={<Add />}
-          onClick={() => { setCreateForm(EMPTY_CREATE_FORM); setCreateOpen(true); }}
-          sx={{ bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}
-        >
-          Crear usuario
-        </Button>
+        <Tooltip title={canCreateUsers ? '' : 'Solo se pueden crear usuarios durante la fase de convocatoria'}>
+          <span>
+            <Button
+              variant="contained"
+              startIcon={<Add />}
+              disabled={!canCreateUsers}
+              onClick={() => { setCreateForm(EMPTY_CREATE_FORM); setCreateOpen(true); }}
+              sx={{ bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}
+            >
+              Crear usuario
+            </Button>
+          </span>
+        </Tooltip>
       </Box>
 
       {error && <Typography color="error" sx={{ mb: 2 }}>{error}</Typography>}
@@ -523,9 +532,9 @@ export default function UsersPage() {
               label="Contraseña"
               type="password"
               value={createForm.password}
-              onChange={e => setCreateForm(f => ({ ...f, password: e.target.value }))}
               fullWidth
               required
+              disabled
             />
             <FormControl fullWidth required>
               <InputLabel>Rol</InputLabel>
@@ -609,6 +618,9 @@ export default function UsersPage() {
                 </Select>
               </FormControl>
             )}
+            <Alert severity="info" sx={{ mt: 1 }}>
+              Todos los usuarios se registran con la contraseña: <strong>12345678</strong>
+            </Alert>
           </Box>
         </DialogContent>
         <DialogActions>

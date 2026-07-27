@@ -4,7 +4,6 @@ import type { Organization, CreateOrganizationDto, AssociateUserOrgDto, Paginate
 export async function getOrganizations(query: OrganizationListQuery = {}): Promise<PaginatedOrganizationResponse> {
   const params: Record<string, string | number> = {};
   if (query.type) params.type = query.type;
-  if (query.editionId) params.editionId = query.editionId;
   if (query.search) params.search = query.search;
   if (query.page) params.page = query.page;
   if (query.limit) params.limit = query.limit;

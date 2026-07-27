@@ -26,4 +26,5 @@ export interface RegisterDto {
 export interface AuthResponse {
   accessToken: string;
   user: User;
+  pendingApproval?: boolean;
 }

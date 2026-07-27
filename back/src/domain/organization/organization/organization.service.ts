@@ -14,7 +14,6 @@ import {
 } from '../../../database/enums';
 import { EditionParticipant } from '../../edition/edition_participant/entities/edition_participant.entity';
 import { EditionMentor } from '../../edition/edition_mentor/entities/edition_mentor.entity';
-import { EditionOrganization } from '../../edition/edition_organization/entities/edition_organization.entity';
 import { Edition } from '../../edition/edition/entities/edition.entity';
 import { ActiveOrganizationResponseDto } from './dto/active-organizations-response.dto';
 import { UpdateOrganizationStatusDto } from './dto/update-organization-status.dto';
@@ -25,7 +24,6 @@ import { PaginatedOrganizationResponseDto } from './dto/paginated-organization-r
 export class OrganizationService {
   private readonly ORG_FULL_RELATIONS = {
     members: { user: true },
-    editionOrganizations: { edition: true },
     editionParticipants: { edition: true },
     editionMentors: { edition: true },
   };
@@ -41,16 +39,11 @@ export class OrganizationService {
     private readonly epRepository: Repository<EditionParticipant>,
     @InjectRepository(EditionMentor)
     private readonly emRepository: Repository<EditionMentor>,
-    @InjectRepository(EditionOrganization)
-    private readonly eoRepository: Repository<EditionOrganization>,
   ) {}
 
   private mergeEditions(org: Organization): { id: string; name: string }[] {
     const map = new Map<string, { id: string; name: string }>();
 
-    for (const eo of (org as any).editionOrganizations ?? []) {
-      if (eo.edition) map.set(eo.edition.id, { id: eo.edition.id, name: eo.edition.name });
-    }
     for (const ep of (org as any).editionParticipants ?? []) {
       if (ep.edition) map.set(ep.edition.id, { id: ep.edition.id, name: ep.edition.name });
     }
@@ -106,30 +99,6 @@ export class OrganizationService {
       }
     }
 
-    const activeEdition = await this.organizationRepository.manager
-      .getRepository(Edition)
-      .findOne({
-        where: [
-          { status: EditionStatus.ACTIVE },
-          { status: EditionStatus.OPEN },
-        ],
-        order: { createdAt: 'DESC' },
-      });
-
-    if (activeEdition) {
-      const existingEo = await this.eoRepository.findOne({
-        where: { editionId: activeEdition.id, organizationId: savedOrg.id },
-      });
-      if (!existingEo) {
-        await this.eoRepository.save(
-          this.eoRepository.create({
-            editionId: activeEdition.id,
-            organizationId: savedOrg.id,
-          }),
-        );
-      }
-    }
-
     const created = await this.findOne(savedOrg.id);
     if (!created)
       throw new NotFoundException('Organization not found after creation');
@@ -137,49 +106,12 @@ export class OrganizationService {
   }
 
   async findAll(query: OrganizationListQueryDto): Promise<PaginatedOrganizationResponseDto> {
-    const { type, editionId, search, page = 1, limit = 20 } = query;
-
-    let orgIds: string[] | undefined;
-
-    if (editionId) {
-      const orgsWithParticipants = await this.epRepository
-        .createQueryBuilder('ep')
-        .select('ep.organization_id', 'orgId')
-        .where('ep.edition_id = :editionId', { editionId })
-        .groupBy('ep.organization_id')
-        .getRawMany();
-
-      const orgsWithMentors = await this.emRepository
-        .createQueryBuilder('em')
-        .select('em.organization_id', 'orgId')
-        .where('em.edition_id = :editionId', { editionId })
-        .groupBy('em.organization_id')
-        .getRawMany();
-
-      const orgsWithDirectEdition = await this.eoRepository
-        .createQueryBuilder('eo')
-        .select('eo.organization_id', 'orgId')
-        .where('eo.edition_id = :editionId', { editionId })
-        .groupBy('eo.organization_id')
-        .getRawMany();
-
-      orgIds = [...new Set([
-        ...orgsWithParticipants.map((r: any) => r.orgId),
-        ...orgsWithMentors.map((r: any) => r.orgId),
-        ...orgsWithDirectEdition.map((r: any) => r.orgId),
-      ])];
-
-      if (orgIds.length === 0) {
-        return PaginatedOrganizationResponseDto.from([], 0, page, limit);
-      }
-    }
+    const { type, search, page = 1, limit = 20 } = query;
 
     const qb = this.organizationRepository
       .createQueryBuilder('org')
       .leftJoinAndSelect('org.members', 'members')
       .leftJoinAndSelect('members.user', 'memberUser')
-      .leftJoinAndSelect('org.editionOrganizations', 'editionOrgs')
-      .leftJoinAndSelect('editionOrgs.edition', 'orgEdition')
       .leftJoinAndSelect('org.editionParticipants', 'editionParticipants')
       .leftJoinAndSelect('editionParticipants.edition', 'partEdition')
       .leftJoinAndSelect('org.editionMentors', 'editionMentors')
@@ -187,10 +119,6 @@ export class OrganizationService {
 
     if (type) {
       qb.andWhere('org.type = :type', { type });
-    }
-
-    if (orgIds) {
-      qb.andWhere('org.id IN (:...orgIds)', { orgIds });
     }
 
     if (search) {

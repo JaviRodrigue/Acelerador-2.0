@@ -26,5 +26,6 @@ export function getTypeOrmConfig(): TypeOrmModuleOptions {
     migrations: [__dirname + '/migrations/*{.ts,.js}'],
     autoLoadEntities: true,
     synchronize: process.env.DB_SYNCHRONIZE === 'true',
+    dropSchema: process.env.DB_SYNCHRONIZE === 'true',
   };
 }

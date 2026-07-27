@@ -1,5 +1,7 @@
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { Box, Toolbar, CircularProgress } from '@mui/material';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { useAuth } from './hooks/useAuth';
 
 // Layout components
@@ -78,6 +80,7 @@ const PrivateRoute = () => {
 
 function App() {
   return (
+    <LocalizationProvider dateAdapter={AdapterDayjs}>
     <Routes>
       {/* Public routes */}
       <Route path="/" element={<LandingPage />} />
@@ -105,6 +108,7 @@ function App() {
       {/* Fallback: redirect to welcome page */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </LocalizationProvider>
   );
 }
 

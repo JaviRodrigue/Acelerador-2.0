@@ -22,7 +22,6 @@ export interface Organization {
   active: boolean;
   createdAt: string;
   members: OrgMember[];
-  editions: { id: string; name: string }[];
 }
 
 export interface CreateOrganizationReferentDto {
@@ -65,7 +64,6 @@ export const ORG_TYPE_COLORS: Record<OrganizationType, 'success' | 'info' | 'war
 
 export interface OrganizationListQuery {
   type?: OrganizationType;
-  editionId?: string;
   search?: string;
   page?: number;
   limit?: number;

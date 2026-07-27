@@ -22,6 +22,7 @@ import {
 } from '@nestjs/swagger';
 import { UserRole } from '../../../database/enums';
 import { Roles } from '../../auth/decorators/roles.decorator';
+import { Public } from '../../auth/decorators/public.decorator';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../../auth/guards/roles.guard';
 import { CreateEditionDto } from './dto/create-edition.dto';
@@ -75,6 +76,7 @@ export class EditionController {
     });
   }
 
+  @Public()
   @Get('current')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()

@@ -4,11 +4,13 @@ import {
   Card, CardContent, IconButton, Menu, Dialog, DialogTitle, DialogContent,
   DialogActions, Chip, CircularProgress,
 } from '@mui/material';
-import { Add, MoreVert, ChevronLeft, ChevronRight } from '@mui/icons-material';
+import { Add, MoreVert, ChevronLeft, ChevronRight, Visibility, Delete } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
-import type { EditionInfo, EditionHistoryItem, EditionDetail, EditionStatus, UpdateEditionDto } from '../types/edition';
-import { createEdition, getEdition, updateEdition, updateEditionStatus, deleteEdition, getCurrentEdition, getEditionHistory } from '../api/editions.service';
+import type { EditionInfo, EditionHistoryItem, EditionStatus } from '../types/edition';
+import { createEdition, deleteEdition, getCurrentEdition, getEditionHistory } from '../api/editions.service';
 import { getApiError } from '../api/auth.service';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import dayjs from 'dayjs';
 
 const STATUS_CFG: Record<EditionStatus, { label: string; bg: string; color: string }> = {
   PLANNED:  { label: 'Planificación', bg: '#FEF3C7', color: '#D97706' },
@@ -43,11 +45,6 @@ export default function EdicionesPage() {
 
   const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
   const [menuEdition, setMenuEdition] = useState<EditionHistoryItem | null>(null);
-
-  const [editDialogOpen, setEditDialogOpen] = useState(false);
-  const [editingEdition, setEditingEdition] = useState<EditionDetail | null>(null);
-  const [editForm, setEditForm] = useState(EMPTY_FORM);
-  const [editStatus, setEditStatus] = useState<EditionStatus | ''>('');
 
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<EditionHistoryItem | null>(null);
@@ -139,78 +136,6 @@ export default function EdicionesPage() {
   const handleView = (id: string) => {
     setMenuAnchor(null);
     navigate(`/ediciones/${id}`);
-  };
-
-  const handleOpenEdit = async (item: EditionHistoryItem) => {
-    setMenuAnchor(null);
-    try {
-      const edition = await getEdition(item.id);
-      setEditingEdition(edition);
-      setEditForm({
-        name: edition.name,
-        description: edition.description ?? '',
-        startDate: edition.startDate.slice(0, 10),
-        endDate: edition.endDate.slice(0, 10),
-      });
-      setEditStatus(edition.status);
-      setEditDialogOpen(true);
-    } catch (e) {
-      setError(getApiError(e));
-    }
-  };
-
-  const handleEdit = async () => {
-    if (!editingEdition || !editForm.name || !editForm.startDate || !editForm.endDate) return;
-    setSubmitting(true);
-    try {
-      const dto: UpdateEditionDto = {
-        name: editForm.name,
-        description: editForm.description || undefined,
-        startDate: editForm.startDate,
-        endDate: editForm.endDate,
-      };
-      await updateEdition(editingEdition.id, dto);
-      if (editStatus && editStatus !== editingEdition.status) {
-        await updateEditionStatus(editingEdition.id, editStatus as EditionStatus);
-      }
-      setEditDialogOpen(false);
-      setEditingEdition(null);
-      const [result, current] = await Promise.all([
-        getEditionHistory(page, limit),
-        getCurrentEdition().catch(() => null),
-      ]);
-      setItems(result.data);
-      setTotalPages(result.totalPages);
-      setCurrentEdition(current);
-      setError('');
-    } catch (e) {
-      setError(getApiError(e));
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleCloseEditDialog = () => {
-    setEditDialogOpen(false);
-    setEditingEdition(null);
-  };
-
-  const handleArchive = async () => {
-    if (!menuEdition) return;
-    setMenuAnchor(null);
-    try {
-      await updateEditionStatus(menuEdition.id, 'ARCHIVED');
-      const [result, current] = await Promise.all([
-        getEditionHistory(page, limit),
-        getCurrentEdition().catch(() => null),
-      ]);
-      setItems(result.data);
-      setTotalPages(result.totalPages);
-      setCurrentEdition(current);
-      setError('');
-    } catch (e) {
-      setError(getApiError(e));
-    }
   };
 
   const handleDeleteClick = (item: EditionHistoryItem) => {
@@ -391,14 +316,14 @@ export default function EdicionesPage() {
         open={Boolean(menuAnchor)}
         onClose={() => setMenuAnchor(null)}
       >
-        <MenuItem onClick={() => menuEdition && handleView(menuEdition.id)}>Ver</MenuItem>
-        <MenuItem onClick={() => menuEdition && handleOpenEdit(menuEdition)}>Editar</MenuItem>
-        <MenuItem onClick={handleArchive}>Archivar</MenuItem>
+        <MenuItem onClick={() => menuEdition && handleView(menuEdition.id)}>
+          <Visibility sx={{ mr: 1, fontSize: 20 }} /> Ver
+        </MenuItem>
         <MenuItem
           onClick={() => menuEdition && handleDeleteClick(menuEdition)}
           sx={{ color: 'error.main' }}
         >
-          Eliminar
+          <Delete sx={{ mr: 1, fontSize: 20 }} /> Eliminar
         </MenuItem>
       </Menu>
 
@@ -421,23 +346,17 @@ export default function EdicionesPage() {
               value={form.description}
               onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
             />
-            <TextField
+            <DatePicker
               label="Fecha inicio"
-              type="date"
-              fullWidth
-              required
-
-              value={form.startDate}
-              onChange={e => setForm(f => ({ ...f, startDate: e.target.value }))}
+              value={form.startDate ? dayjs(form.startDate) : null}
+              onChange={(val) => setForm(f => ({ ...f, startDate: val ? val.format('YYYY-MM-DD') : '' }))}
+              slotProps={{ textField: { fullWidth: true, required: true } }}
             />
-            <TextField
+            <DatePicker
               label="Fecha fin"
-              type="date"
-              fullWidth
-              required
-
-              value={form.endDate}
-              onChange={e => setForm(f => ({ ...f, endDate: e.target.value }))}
+              value={form.endDate ? dayjs(form.endDate) : null}
+              onChange={(val) => setForm(f => ({ ...f, endDate: val ? val.format('YYYY-MM-DD') : '' }))}
+              slotProps={{ textField: { fullWidth: true, required: true } }}
             />
           </Box>
         </DialogContent>
@@ -445,62 +364,6 @@ export default function EdicionesPage() {
           <Button onClick={handleCloseDialog}>Cancelar</Button>
           <Button variant="contained" onClick={handleCreate} disabled={submitting || !form.name}>
             {submitting ? 'Creando...' : 'Crear edición'}
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      <Dialog open={editDialogOpen} onClose={handleCloseEditDialog} maxWidth="sm" fullWidth>
-        <DialogTitle>Editar edición</DialogTitle>
-        <DialogContent>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
-            <TextField
-              label="Nombre"
-              fullWidth
-              value={editForm.name}
-              onChange={e => setEditForm(f => ({ ...f, name: e.target.value }))}
-            />
-            <TextField
-              label="Descripción"
-              fullWidth
-              multiline
-              rows={3}
-              value={editForm.description}
-              onChange={e => setEditForm(f => ({ ...f, description: e.target.value }))}
-            />
-            <TextField
-              label="Fecha inicio"
-              type="date"
-              fullWidth
-
-              value={editForm.startDate}
-              onChange={e => setEditForm(f => ({ ...f, startDate: e.target.value }))}
-            />
-            <TextField
-              label="Fecha fin"
-              type="date"
-              fullWidth
-
-              value={editForm.endDate}
-              onChange={e => setEditForm(f => ({ ...f, endDate: e.target.value }))}
-            />
-            <FormControl fullWidth>
-              <InputLabel>Estado</InputLabel>
-              <Select
-                value={editStatus}
-                label="Estado"
-                onChange={e => setEditStatus(e.target.value as EditionStatus)}
-              >
-                {(Object.entries(STATUS_CFG) as [EditionStatus, typeof STATUS_CFG[EditionStatus]][]).map(([key, cfg]) => (
-                  <MenuItem key={key} value={key}>{cfg.label}</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Box>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleCloseEditDialog}>Cancelar</Button>
-          <Button variant="contained" onClick={handleEdit} disabled={submitting || !editForm.name}>
-            {submitting ? 'Guardando...' : 'Guardar cambios'}
           </Button>
         </DialogActions>
       </Dialog>

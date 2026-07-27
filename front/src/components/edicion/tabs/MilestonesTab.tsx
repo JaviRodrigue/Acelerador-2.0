@@ -5,6 +5,8 @@ import {
   DialogActions, TextField, FormControl, InputLabel, Select, MenuItem, Alert,
 } from '@mui/material';
 import { Add, Edit, Delete } from '@mui/icons-material';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import dayjs from 'dayjs';
 import type { MilestoneSummary } from '../../../types/edition';
 import { createMilestone, updateMilestone, deleteMilestone } from '../../../api/milestones.service';
 
@@ -29,6 +31,8 @@ interface MilestonesTabProps {
   milestones: MilestoneSummary[];
   canManage: boolean;
   onRefreshMilestones: () => Promise<void>;
+  editionStartDate: string;
+  editionEndDate: string;
 }
 
 export default function MilestonesTab({
@@ -36,16 +40,20 @@ export default function MilestonesTab({
   milestones,
   canManage,
   onRefreshMilestones,
+  editionStartDate,
+  editionEndDate,
 }: MilestonesTabProps) {
   const [dialogOpen, setDialogOpen] = useState<'create' | 'edit' | null>(null);
   const [editingMil, setEditingMil] = useState<MilestoneSummary | null>(null);
   const [form, setForm] = useState({ name: '', description: '', date: '', type: 'REFERENCE' });
   const [status, setStatus] = useState<'PENDING' | 'COMPLETED'>('PENDING');
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<MilestoneSummary | null>(null);
 
   const openCreate = () => {
     setForm({ name: '', description: '', date: '', type: 'REFERENCE' });
+    setError(null);
     setDialogOpen('create');
   };
 
@@ -53,11 +61,24 @@ export default function MilestonesTab({
     setEditingMil(m);
     setForm({ name: m.name, description: m.description ?? '', date: m.date.slice(0, 10), type: m.type });
     setStatus(m.status as 'PENDING' | 'COMPLETED');
+    setError(null);
     setDialogOpen('edit');
   };
 
   const handleSubmit = async () => {
     if (!form.name || !form.date) return;
+
+    const today = new Date().toISOString().slice(0, 10);
+    if (form.date < today) {
+      setError('La fecha no puede ser en el pasado.');
+      return;
+    }
+    if (form.date < editionStartDate || form.date > editionEndDate) {
+      setError(`La fecha debe estar entre ${formatDate(editionStartDate)} y ${formatDate(editionEndDate)}.`);
+      return;
+    }
+
+    setError(null);
     setSubmitting(true);
     try {
       if (dialogOpen === 'create') {
@@ -174,6 +195,7 @@ export default function MilestonesTab({
         <DialogTitle>{dialogOpen === 'create' ? 'Nuevo Hito' : 'Editar Hito'}</DialogTitle>
         <DialogContent>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+            {error && <Alert severity="error" sx={{ py: 0 }}>{error}</Alert>}
             <TextField
               label="Nombre del Hito"
               fullWidth
@@ -189,14 +211,13 @@ export default function MilestonesTab({
               value={form.description}
               onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
             />
-            <TextField
+            <DatePicker
               label="Fecha"
-              type="date"
-              fullWidth
-              required
-              InputLabelProps={{ shrink: true }}
-              value={form.date}
-              onChange={e => setForm(f => ({ ...f, date: e.target.value }))}
+              value={form.date ? dayjs(form.date) : null}
+              onChange={(val) => setForm(f => ({ ...f, date: val ? val.format('YYYY-MM-DD') : '' }))}
+              minDate={editionStartDate ? dayjs(editionStartDate) : undefined}
+              maxDate={editionEndDate ? dayjs(editionEndDate) : undefined}
+              slotProps={{ textField: { fullWidth: true, required: true } }}
             />
             <FormControl fullWidth>
               <InputLabel>Tipo de Hito</InputLabel>

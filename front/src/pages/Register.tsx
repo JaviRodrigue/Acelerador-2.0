@@ -9,11 +9,13 @@ import {
   Select,
   TextField,
   Typography,
+  Alert,
 } from '@mui/material';
 import AuthLayout from '../components/layout/AuthLayout';
 import { useAuth } from '../hooks/useAuth';
 import { getApiError } from '../api/auth.service';
 import { getAllOrganizations } from '../api/organizations.service';
+import { getCurrentEdition } from '../api/editions.service';
 import type { Organization } from '../types/organization';
 
 export default function Register() {
@@ -28,8 +30,13 @@ export default function Register() {
   const [orgs, setOrgs] = useState<Organization[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [pendingApproval, setPendingApproval] = useState(false);
+  const [convocatoriaOpen, setConvocatoriaOpen] = useState<boolean | null>(null);
 
   useEffect(() => {
+    getCurrentEdition()
+      .then(edition => setConvocatoriaOpen(edition.status === 'OPEN'))
+      .catch(() => setConvocatoriaOpen(false));
     getAllOrganizations()
       .then(data => setOrgs(data.filter(o => o.type === 'NGO')))
       .catch(() => {});
@@ -53,8 +60,12 @@ export default function Register() {
 
     setLoading(true);
     try {
-      await register({ firstName, lastName, email, password, organizationId });
-      navigate('/');
+      const result = await register({ firstName, lastName, email, password, organizationId });
+      if (result.pendingApproval) {
+        setPendingApproval(true);
+      } else {
+        navigate('/');
+      }
     } catch (err) {
       setError(getApiError(err));
     } finally {
@@ -64,6 +75,60 @@ export default function Register() {
 
   return (
     <AuthLayout subtitle="Creá tu cuenta">
+      {convocatoriaOpen === false ? (
+        <Box sx={{ textAlign: 'center' }}>
+          <Alert severity="warning" sx={{ mb: 3 }}>
+            La convocatoria se encuentra cerrada en este momento.
+          </Alert>
+          <Typography variant="h6" sx={{ mb: 1, fontWeight: 600 }}>
+            Convocatoria cerrada
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+            No se están aceptando registros en este momento. Por favor, contactanos al +54 9 11 1234-5678 o escribinos a info@acelerador.com para más información.
+          </Typography>
+          <Button
+            variant="contained"
+            fullWidth
+            onClick={() => navigate('/login')}
+            sx={{
+              py: 1.5,
+              bgcolor: '#6366F1',
+              '&:hover': { bgcolor: '#4F46E5' },
+              textTransform: 'none',
+              fontWeight: 600,
+            }}
+          >
+            Ir a iniciar sesión
+          </Button>
+        </Box>
+      ) : pendingApproval ? (
+        <Box sx={{ textAlign: 'center' }}>
+          <Alert severity="success" sx={{ mb: 3 }}>
+            Tu cuenta ha sido creada exitosamente.
+          </Alert>
+          <Typography variant="h6" sx={{ mb: 1, fontWeight: 600 }}>
+            Esperando aprobación de la ONG
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+            Tu solicitud está siendo revisada. Una vez que la ONG apruebe tu cuenta, podrás iniciar sesión.
+          </Typography>
+          <Button
+            variant="contained"
+            fullWidth
+            onClick={() => navigate('/login')}
+            sx={{
+              py: 1.5,
+              bgcolor: '#6366F1',
+              '&:hover': { bgcolor: '#4F46E5' },
+              textTransform: 'none',
+              fontWeight: 600,
+            }}
+          >
+            Ir a iniciar sesión
+          </Button>
+        </Box>
+      ) : (
+      <>
       <Box component="form" onSubmit={handleSubmit}>
         <TextField
           label="Nombre"
@@ -157,6 +222,8 @@ export default function Register() {
           Iniciá sesión
         </Link>
       </Typography>
+      </>
+      )}
     </AuthLayout>
   );
 }

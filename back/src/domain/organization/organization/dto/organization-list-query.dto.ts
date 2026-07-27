@@ -14,10 +14,6 @@ export class OrganizationListQueryDto {
 
   @IsOptional()
   @IsString()
-  editionId?: string;
-
-  @IsOptional()
-  @IsString()
   search?: string;
 
   @IsOptional()

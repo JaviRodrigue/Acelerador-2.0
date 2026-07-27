@@ -16,6 +16,7 @@ import { UpdateOrganizationDto } from './dto/update-organization.dto';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../../auth/guards/roles.guard';
 import { Roles } from '../../auth/decorators/roles.decorator';
+import { Public } from '../../auth/decorators/public.decorator';
 import { UserRole } from '../../../database/enums';
 import {
   ApiBearerAuth,
@@ -51,12 +52,12 @@ export class OrganizationController {
     return this.organizationService.create(createOrganizationDto);
   }
 
+  @Public()
   @Get()
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Find all organizations (paginated)' })
   @ApiQuery({ name: 'type', required: false, type: String })
-  @ApiQuery({ name: 'editionId', required: false, type: String })
   @ApiQuery({ name: 'search', required: false, type: String })
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
@@ -64,7 +65,6 @@ export class OrganizationController {
     status: 200,
     description: 'Organizations returned successfully',
   })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
   findAll(@Query() query: OrganizationListQueryDto) {
     return this.organizationService.findAll(query);
   }

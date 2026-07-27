@@ -52,6 +52,8 @@ export class AuthService {
     const roleName = registerDto.role ?? UserRoleEnum.PARTICIPANT;
     await this.assignRole(user, roleName);
 
+    let pendingApproval = false;
+
     if (registerDto.organizationId) {
       const currentEdition = await this.editionRepository.findOne({
         where: {
@@ -74,6 +76,7 @@ export class AuthService {
             status: ParticipantStatus.REGISTERED,
           }),
         );
+        pendingApproval = true;
       } else {
         await this.orgMemberRepository.save(
           this.orgMemberRepository.create({
@@ -87,7 +90,8 @@ export class AuthService {
 
     const userWithRoles = await this.userService.findOne(user.id);
 
-    return this.buildAuthResponse(userWithRoles);
+    const authResponse = await this.buildAuthResponse(userWithRoles);
+    return { ...authResponse, pendingApproval };
   }
 
   async login(loginDto: LoginDto) {
@@ -104,6 +108,20 @@ export class AuthService {
 
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');
+    }
+
+    const participant = await this.participantRepository.findOne({
+      where: { userId: user.id },
+      order: { createdAt: 'DESC' },
+    });
+
+    if (
+      participant &&
+      [ParticipantStatus.REGISTERED, ParticipantStatus.PENDING_VALIDATION, ParticipantStatus.REJECTED].includes(participant.status)
+    ) {
+      throw new UnauthorizedException(
+        'Tu cuenta está pendiente de aprobación por la ONG.',
+      );
     }
 
     return this.buildAuthResponse(user);

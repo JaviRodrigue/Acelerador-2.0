@@ -38,8 +38,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(async (dto: RegisterDto) => {
     const res = await authService.register(dto);
+    if (res.pendingApproval) {
+      return { pendingApproval: true };
+    }
     localStorage.setItem('accessToken', res.accessToken);
     setUser(res.user);
+    return {};
   }, []);
 
   const logout = useCallback(() => {

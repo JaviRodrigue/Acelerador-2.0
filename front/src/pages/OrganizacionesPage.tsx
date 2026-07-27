@@ -13,8 +13,6 @@ import { getOrganizations, getOrganization, createOrganization, updateOrganizati
 import { getUsers } from '../api/users.service';
 import type { UserProfile } from '../types/user';
 import { getApiError } from '../api/auth.service';
-import { getEditions, getCurrentEdition } from '../api/editions.service';
-import type { Edition } from '../types/edition';
 
 function formatDate(iso: string) {
   const [y, m, d] = iso.slice(0, 10).split('-');
@@ -37,8 +35,6 @@ export default function OrganizacionesPage() {
   const [error, setError] = useState('');
 
   const [activeTab, setActiveTab] = useState(0);
-  const [editions, setEditions] = useState<Edition[]>([]);
-  const [editionFilter, setEditionFilter] = useState('');
 
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(20);
@@ -68,24 +64,6 @@ export default function OrganizacionesPage() {
   const [addMemberError, setAddMemberError] = useState('');
   const [addingMember, setAddingMember] = useState(false);
 
-  useEffect(() => {
-    const init = async () => {
-      try {
-        const [eds, current] = await Promise.all([
-          getEditions(),
-          getCurrentEdition().catch(() => null),
-        ]);
-        setEditions(eds);
-        if (current) {
-          setEditionFilter(current.id);
-        }
-      } catch {
-        // non-critical
-      }
-    };
-    init();
-  }, []);
-
   const fetchOrgs = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -93,7 +71,6 @@ export default function OrganizacionesPage() {
       const activeType = TAB_TYPES[activeTab].type;
       const result = await getOrganizations({
         type: activeType ?? undefined,
-        editionId: editionFilter || undefined,
         page: page + 1,
         limit: rowsPerPage,
       });
@@ -104,7 +81,7 @@ export default function OrganizacionesPage() {
     } finally {
       setLoading(false);
     }
-  }, [activeTab, editionFilter, page, rowsPerPage]);
+  }, [activeTab, page, rowsPerPage]);
 
   useEffect(() => {
     fetchOrgs();
@@ -317,19 +294,6 @@ export default function OrganizacionesPage() {
             <Tab key={tab.key} label={tab.label} />
           ))}
         </Tabs>
-        <FormControl size="small" sx={{ minWidth: 200, bgcolor: '#fff' }}>
-          <InputLabel>Edición</InputLabel>
-          <Select
-            value={editionFilter}
-            label="Edición"
-            onChange={e => { setEditionFilter(e.target.value); setPage(0); }}
-          >
-            <MenuItem value="">Todas las ediciones</MenuItem>
-            {editions.map(e => (
-              <MenuItem key={e.id} value={e.id}>{e.name}</MenuItem>
-            ))}
-          </Select>
-        </FormControl>
       </Box>
 
       <TableContainer component={Paper} variant="outlined" sx={{ border: '1px solid #E2E8F0', position: 'relative' }}>
@@ -341,7 +305,6 @@ export default function OrganizacionesPage() {
             <TableRow sx={{ '& th': { borderBottom: '1px solid #E2E8F0', py: 1.5 } }}>
               <TableCell sx={{ fontWeight: 600, color: '#64748B', fontSize: 12 }}>Nombre</TableCell>
               <TableCell sx={{ fontWeight: 600, color: '#64748B', fontSize: 12 }}>Tipo</TableCell>
-              <TableCell sx={{ fontWeight: 600, color: '#64748B', fontSize: 12 }}>Ediciones</TableCell>
               <TableCell sx={{ fontWeight: 600, color: '#64748B', fontSize: 12 }}>Contacto</TableCell>
               <TableCell sx={{ fontWeight: 600, color: '#64748B', fontSize: 12 }}>Descripción</TableCell>
               <TableCell sx={{ fontWeight: 600, color: '#64748B', fontSize: 12 }}>Estado</TableCell>
@@ -351,7 +314,7 @@ export default function OrganizacionesPage() {
           <TableBody>
             {orgs.length === 0 && (
               <TableRow>
-                <TableCell colSpan={7} align="center" sx={{ py: 4, color: '#64748B' }}>
+                <TableCell colSpan={6} align="center" sx={{ py: 4, color: '#64748B' }}>
                   No se encontraron organizaciones
                 </TableCell>
               </TableRow>
@@ -373,17 +336,6 @@ export default function OrganizacionesPage() {
                       color={ORG_TYPE_COLORS[org.type] ?? 'default'}
                       sx={{ fontWeight: 600, fontSize: 11 }}
                     />
-                  </TableCell>
-                  <TableCell>
-                    <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
-                      {(org.editions ?? []).length === 0 ? (
-                        <Typography variant="caption" sx={{ color: '#94A3B8' }}>—</Typography>
-                      ) : (
-                        org.editions.map(e => (
-                          <Chip key={e.id} label={e.name} size="small" sx={{ fontSize: 11, fontWeight: 500 }} />
-                        ))
-                      )}
-                    </Box>
                   </TableCell>
                   <TableCell sx={{ color: '#64748B', fontSize: 13 }}>
                     {contact ? `${contact.firstName} ${contact.lastName}` : '—'}
@@ -458,18 +410,6 @@ export default function OrganizacionesPage() {
               <Box>
                 <Typography variant="body2" color="text.secondary">Descripción</Typography>
                 <Typography variant="body1">{detailOrg.description ?? '—'}</Typography>
-              </Box>
-              <Box>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>Ediciones</Typography>
-                <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
-                  {(detailOrg.editions ?? []).length === 0 ? (
-                    <Typography variant="body2" color="text.secondary">Sin ediciones asignadas</Typography>
-                  ) : (
-                    detailOrg.editions.map(e => (
-                      <Chip key={e.id} label={e.name} size="small" sx={{ fontWeight: 500 }} />
-                    ))
-                  )}
-                </Box>
               </Box>
               <Box sx={{ display: 'flex', gap: 4 }}>
                 <Box>

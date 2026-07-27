@@ -394,6 +394,8 @@ export default function EditionManagePage() {
                 milestones={milestones}
                 canManage={isPlanned}
                 onRefreshMilestones={handleRefreshMilestones}
+                editionStartDate={edition.startDate}
+                editionEndDate={edition.endDate}
               />
             );
           case 'Participantes':

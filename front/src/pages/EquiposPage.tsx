@@ -255,7 +255,13 @@ const EquiposPage: React.FC = () => {
         )}
       </Box>
 
-      {!loading && ((isParticipant || isMentor) && myTeams.length === 0) || (!isParticipant && !isMentor && teams.length === 0) && (
+      {!loading && (isParticipant || isMentor) && myTeams.length === 0 && (
+        <Typography color="text.secondary" sx={{ textAlign: 'center', py: 4 }}>
+          Todavía no tenés un equipo asignado. Esperá a que un administrador te asigne a uno.
+        </Typography>
+      )}
+
+      {!loading && !isParticipant && !isMentor && teams.length === 0 && (
         <Typography color="text.secondary" sx={{ textAlign: 'center', py: 4 }}>
           No hay equipos disponibles
         </Typography>

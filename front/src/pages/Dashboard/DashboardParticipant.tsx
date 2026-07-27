@@ -121,7 +121,7 @@ export default function DashboardParticipant() {
         </Paper>
       )}
 
-      {myTeam && (
+      {myTeam ? (
         <Grid container spacing={3} sx={{ mb: 3 }}>
           <Grid item xs={12} md={6}>
             <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 2, borderColor: '#e0e0e0', height: '100%' }}>
@@ -190,6 +190,12 @@ export default function DashboardParticipant() {
             </Paper>
           </Grid>
         </Grid>
+      ) : (
+        <Paper variant="outlined" sx={{ p: 3, borderRadius: 2, borderColor: '#e0e0e0', mb: 3, textAlign: 'center' }}>
+          <Typography color="text.secondary">
+            Todavía no tenés un equipo asignado. Esperá a que un administrador te asigne a uno.
+          </Typography>
+        </Paper>
       )}
 
       {detail ? (

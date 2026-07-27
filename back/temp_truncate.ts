@@ -15,7 +15,6 @@ const ds = new DataSource({
   const tables = [
     'certificates',
     'edition_mentors',
-    'edition_organizations',
     'edition_participants',
     'evaluations',
     'followups',

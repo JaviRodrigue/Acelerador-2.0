@@ -16,7 +16,6 @@ import { TeamParticipant } from '../domain/team/team_participant/entities/team_p
 import { TeamMentor } from '../domain/team/team_mentor/entities/team_mentor.entity';
 import { Milestone } from '../domain/edition/milestone/entities/milestone.entity';
 import { Certificate } from '../domain/evaluation/certificate/entities/certificate.entity';
-import { EditionOrganization } from '../domain/edition/edition_organization/entities/edition_organization.entity';
 import {
   UserRole as UserRoleEnum,
   EditionStatus,
@@ -61,8 +60,6 @@ export class SeedService implements OnApplicationBootstrap {
     private readonly milestoneRepository: Repository<Milestone>,
     @InjectRepository(Certificate)
     private readonly certificateRepository: Repository<Certificate>,
-    @InjectRepository(EditionOrganization)
-    private readonly editionOrgRepository: Repository<EditionOrganization>,
   ) {}
 
   async onApplicationBootstrap() {
@@ -772,24 +769,6 @@ export class SeedService implements OnApplicationBootstrap {
           );
         }
       }
-
-      // edition organizations (link all orgs to the active edition 2026)
-      for (const orgName of Object.keys(orgMap)) {
-        const exists = await this.editionOrgRepository.findOne({
-          where: {
-            editionId: createdEditions[2].id,
-            organizationId: orgMap[orgName].id,
-          },
-        });
-        if (!exists) {
-          await this.editionOrgRepository.save(
-            this.editionOrgRepository.create({
-              editionId: createdEditions[2].id,
-              organizationId: orgMap[orgName].id,
-            }),
-          );
-        }
-      }
     }
 
     // ---- TABLES THAT ALWAYS RUN (additive, check existence) ----
@@ -966,26 +945,6 @@ export class SeedService implements OnApplicationBootstrap {
       }
     }
 
-    // Edition organizations (always run, additive)
-    if (ed2026) {
-      for (const orgName of Object.keys(orgMap)) {
-        const exists = await this.editionOrgRepository.findOne({
-          where: {
-            editionId: ed2026.id,
-            organizationId: orgMap[orgName].id,
-          },
-        });
-        if (!exists) {
-          await this.editionOrgRepository.save(
-            this.editionOrgRepository.create({
-              editionId: ed2026.id,
-              organizationId: orgMap[orgName].id,
-            }),
-          );
-        }
-      }
-    }
-
     // ---- TEAM PARTICIPANTS (fetch saved participants first) ----
     if (ed2026 && Object.keys(createdTeams).length > 0) {
       const allPartEmails = [
@@ -1118,30 +1077,6 @@ export class SeedService implements OnApplicationBootstrap {
 
     // ---- EDICIÓN 2025: participantes, mentores, orgs, equipos, proyectos ----
     if (ed2025) {
-      // Organizations ↔ Edition 2025
-      const orgsFor2025 = [
-        'Fundación Futuro Verde',
-        'Red Solidaria',
-        'InnovaTech',
-        'VerdeCorp',
-        'Universidad del Sur',
-      ];
-      for (const orgName of orgsFor2025) {
-        const org = orgMap[orgName];
-        if (!org) continue;
-        const exists = await this.editionOrgRepository.findOne({
-          where: { editionId: ed2025.id, organizationId: org.id },
-        });
-        if (!exists) {
-          await this.editionOrgRepository.save(
-            this.editionOrgRepository.create({
-              editionId: ed2025.id,
-              organizationId: org.id,
-            }),
-          );
-        }
-      }
-
       // Proyectos extras para edición 2025
       const extraProjects2025 = [
         {
