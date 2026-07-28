@@ -18,14 +18,12 @@ import type { Edition } from '../types/edition';
 const TEAM_STATUS_CFG: Record<TeamStatus, { bg: string; color: string }> = {
   FORMING:     { bg: '#DBEAFE', color: '#1D4ED8' },
   ACTIVE:      { bg: '#DCFCE7', color: '#16A34A' },
-  WITH_ALERTS: { bg: '#FEE2E2', color: '#DC2626' },
   FINISHED:    { bg: '#F1F5F9', color: '#475569' },
 };
 
 const TEAM_ALLOWED_TRANSITIONS: Record<TeamStatus, TeamStatus[]> = {
   FORMING:     ['ACTIVE'],
-  ACTIVE:      ['WITH_ALERTS', 'FINISHED'],
-  WITH_ALERTS: ['ACTIVE', 'FINISHED'],
+  ACTIVE:      ['FINISHED'],
   FINISHED:    [],
 };
 

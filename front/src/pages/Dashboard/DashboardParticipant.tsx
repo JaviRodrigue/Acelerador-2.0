@@ -35,14 +35,12 @@ const PARTICIPANT_STATUS_COLORS: Record<string, 'default' | 'primary' | 'info' |
 const TEAM_STATUS_LABELS: Record<string, string> = {
   FORMING: 'En armado',
   ACTIVE: 'Activo',
-  WITH_ALERTS: 'Con alertas',
   FINISHED: 'Finalizado'
 };
 
 const TEAM_STATUS_COLORS: Record<string, 'default' | 'primary' | 'info' | 'warning' | 'success'> = {
   FORMING: 'info',
   ACTIVE: 'success',
-  WITH_ALERTS: 'warning',
   FINISHED: 'default'
 };
 

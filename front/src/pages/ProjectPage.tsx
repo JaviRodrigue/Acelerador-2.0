@@ -35,7 +35,6 @@ const STATUS_STEPS: { key: ProjectStatus; label: string }[] = [
 const TEAM_STATUS_LABELS: Record<string, string> = {
   FORMING: 'Formándose',
   ACTIVE: 'Activo',
-  WITH_ALERTS: 'Con alertas',
   FINISHED: 'Finalizado',
 };
 

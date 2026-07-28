@@ -129,12 +129,12 @@ export default function EvaluationTab({
                     <TableCell sx={{ fontWeight: 600 }}>{t.name}</TableCell>
                     <TableCell>
                       <Chip
-                        label={t.status === 'FORMING' ? 'Formándose' : t.status === 'ACTIVE' ? 'Activo' : t.status === 'WITH_ALERTS' ? 'Con alertas' : 'Finalizado'}
+                        label={t.status === 'FORMING' ? 'Formándose' : t.status === 'ACTIVE' ? 'Activo' : 'Finalizado'}
                         size="small"
                         sx={{
                           fontWeight: 600,
-                          bgcolor: t.status === 'ACTIVE' ? '#DCFCE7' : t.status === 'WITH_ALERTS' ? '#FEE2E2' : '#F1F5F9',
-                          color: t.status === 'ACTIVE' ? '#16A34A' : t.status === 'WITH_ALERTS' ? '#DC2626' : '#475569',
+                          bgcolor: t.status === 'ACTIVE' ? '#DCFCE7' : '#F1F5F9',
+                          color: t.status === 'ACTIVE' ? '#16A34A' : '#475569',
                         }}
                       />
                     </TableCell>

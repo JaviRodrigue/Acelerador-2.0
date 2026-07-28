@@ -14,14 +14,12 @@ import { TEAM_STATUS_LABELS } from '../../../types/team';
 const TEAM_STATUS_CFG: Record<TeamStatus, { label: string; bg: string; color: string }> = {
   FORMING:     { label: 'Formándose',   bg: '#DBEAFE', color: '#1D4ED8' },
   ACTIVE:      { label: 'Activo',       bg: '#DCFCE7', color: '#16A34A' },
-  WITH_ALERTS: { label: 'Con alertas',  bg: '#FEE2E2', color: '#DC2626' },
   FINISHED:    { label: 'Finalizado',   bg: '#F1F5F9', color: '#475569' },
 };
 
 const TEAM_ALLOWED_TRANSITIONS: Record<TeamStatus, TeamStatus[]> = {
   FORMING:     ['ACTIVE'],
-  ACTIVE:      ['WITH_ALERTS', 'FINISHED'],
-  WITH_ALERTS: ['ACTIVE', 'FINISHED'],
+  ACTIVE:      ['FINISHED'],
   FINISHED:    [],
 };
 

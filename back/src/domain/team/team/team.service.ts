@@ -107,8 +107,7 @@ export class TeamService {
 
       const allowedTransitions: Record<TeamStatus, TeamStatus[]> = {
         [TeamStatus.FORMING]: [TeamStatus.ACTIVE],
-        [TeamStatus.ACTIVE]: [TeamStatus.WITH_ALERTS, TeamStatus.FINISHED],
-        [TeamStatus.WITH_ALERTS]: [TeamStatus.ACTIVE, TeamStatus.FINISHED],
+        [TeamStatus.ACTIVE]: [TeamStatus.FINISHED],
         [TeamStatus.FINISHED]: [],
       };
 
@@ -240,8 +239,7 @@ export class TeamService {
 
     const allowedTransitions: Record<TeamStatus, TeamStatus[]> = {
       [TeamStatus.FORMING]: [TeamStatus.ACTIVE],
-      [TeamStatus.ACTIVE]: [TeamStatus.WITH_ALERTS, TeamStatus.FINISHED],
-      [TeamStatus.WITH_ALERTS]: [TeamStatus.ACTIVE, TeamStatus.FINISHED],
+      [TeamStatus.ACTIVE]: [TeamStatus.FINISHED],
       [TeamStatus.FINISHED]: [],
     };
 

@@ -1,32 +1,24 @@
 import { useState } from 'react';
-import { Box, Typography, Paper, Chip, Grid, Avatar, FormControl, InputLabel, Select, MenuItem, Button, Tooltip } from '@mui/material';
-import { CheckCircle, Block, RestartAlt } from '@mui/icons-material';
+import { Box, Typography, Paper, Chip, Grid, Avatar, Button, Tooltip, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
+import { CheckCircle, Block, RestartAlt, ArrowForward } from '@mui/icons-material';
 import type { TeamMine, MemberResponse } from '../../../types/team';
+import { TEAM_STATUS_LABELS } from '../../../types/team';
 import { PARTICIPANT_STATUS_LABELS, PARTICIPANT_STATUS_COLORS, type ParticipantStatus } from '../../../types/participant';
-import { updateTeam, updateTeamStatus } from '../../../api/teams.service';
+import { PROJECT_STATUS_LABELS, type ProjectStatus } from '../../../types/project';
 import { updateParticipantStatus, getGraduateStatus } from '../../../api/participants.service';
+import { updateProject } from '../../../api/projects.service';
 import MentorFollowups from './MentorFollowups';
 
-const TEAM_STATUS_LABELS: Record<string, string> = {
-  FORMING: 'En armado',
-  ACTIVE: 'Activo',
-  WITH_ALERTS: 'Con alertas',
-  FINISHED: 'Finalizado'
+const TEAM_STATUS_CFG: Record<string, { bg: string; color: string }> = {
+  FORMING:   { bg: '#DBEAFE', color: '#1D4ED8' },
+  ACTIVE:    { bg: '#DCFCE7', color: '#16A34A' },
+  FINISHED:  { bg: '#F1F5F9', color: '#475569' },
 };
 
-const TEAM_ALLOWED_TRANSITIONS: Record<string, string[]> = {
-  FORMING:     ['ACTIVE'],
-  ACTIVE:      ['WITH_ALERTS', 'FINISHED'],
-  WITH_ALERTS: ['ACTIVE', 'FINISHED'],
-  FINISHED:    [],
-};
-
-const PROJECT_STATUS_LABELS: Record<string, string> = {
-  AVAILABLE: 'Disponible',
-  ASSIGNED: 'Asignado',
-  IN_DEVELOPMENT: 'En desarrollo',
-  PRESENTED: 'Presentado',
-  FINISHED: 'Finalizado',
+const PROJECT_NEXT_STATUS: Record<string, { next: ProjectStatus; label: string; buttonLabel: string }> = {
+  ASSIGNED:       { next: 'IN_DEVELOPMENT', label: 'Iniciar Desarrollo',    buttonLabel: 'Iniciar Desarrollo' },
+  IN_DEVELOPMENT: { next: 'PRESENTED',      label: 'Marcar Presentado',    buttonLabel: 'Marcar Presentado' },
+  PRESENTED:      { next: 'FINISHED',       label: 'Finalizar Proyecto',   buttonLabel: 'Finalizar Proyecto' },
 };
 
 interface ParticipantWithStatus extends MemberResponse {
@@ -35,23 +27,9 @@ interface ParticipantWithStatus extends MemberResponse {
 }
 
 export default function MentorTeamView({ team, onUpdate }: { team: TeamMine, onUpdate: () => void }) {
-  const [status, setStatus] = useState(team.status);
-  const [updating, setUpdating] = useState(false);
   const [participantStates, setParticipantStates] = useState<Record<string, { loading: boolean; canGraduate?: boolean; reason?: string }>>({});
-
-  const handleStatusChange = async (newStatus: string) => {
-    setStatus(newStatus as any);
-    setUpdating(true);
-    try {
-      await updateTeamStatus(team.id, newStatus);
-      onUpdate();
-    } catch (e) {
-      console.error(e);
-      setStatus(team.status);
-    } finally {
-      setUpdating(false);
-    }
-  };
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [advancingProject, setAdvancingProject] = useState(false);
 
   const handleParticipantStatus = async (participant: ParticipantWithStatus, newStatus: ParticipantStatus) => {
     if (!participant.participationId) return;
@@ -78,7 +56,25 @@ export default function MentorTeamView({ team, onUpdate }: { team: TeamMine, onU
     }
   };
 
+  const handleAdvanceProject = async () => {
+    if (!team.project) return;
+    const transition = PROJECT_NEXT_STATUS[team.project.status];
+    if (!transition) return;
+    setAdvancingProject(true);
+    try {
+      await updateProject(team.project.id, { status: transition.next });
+      setConfirmOpen(false);
+      onUpdate();
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setAdvancingProject(false);
+    }
+  };
+
   const participants = (team.participants as ParticipantWithStatus[]) ?? [];
+  const projectTransition = team.project ? PROJECT_NEXT_STATUS[team.project.status] : undefined;
+  const statusCfg = TEAM_STATUS_CFG[team.status] ?? { bg: '#F1F5F9', color: '#475569' };
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
@@ -87,25 +83,11 @@ export default function MentorTeamView({ team, onUpdate }: { team: TeamMine, onU
           <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 2, borderColor: '#e0e0e0', height: '100%' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
               <Typography variant="h6" sx={{ fontWeight: 700, color: '#1a237e' }}>Información del Equipo</Typography>
-              <FormControl size="small" sx={{ minWidth: 150 }}>
-                <InputLabel>Estado</InputLabel>
-                <Select
-                  value={status}
-                  label="Estado"
-                  onChange={(e) => handleStatusChange(e.target.value)}
-                  disabled={updating}
-                  sx={{
-                    bgcolor:
-                      status === 'ACTIVE' ? '#e8f5e9' :
-                      status === 'WITH_ALERTS' ? '#fff3e0' :
-                      status === 'FINISHED' ? '#eeeeee' : '#e3f2fd'
-                  }}
-                >
-                  {(TEAM_ALLOWED_TRANSITIONS[status] ?? []).map(key => (
-                    <MenuItem key={key} value={key}>{TEAM_STATUS_LABELS[key]}</MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
+              <Chip
+                label={TEAM_STATUS_LABELS[team.status] ?? team.status}
+                size="small"
+                sx={{ bgcolor: statusCfg.bg, color: statusCfg.color, fontWeight: 600 }}
+              />
             </Box>
 
             <Typography variant="body2" sx={{ fontWeight: 600, color: '#455a64', mb: 1 }}>Participantes</Typography>
@@ -224,7 +206,7 @@ export default function MentorTeamView({ team, onUpdate }: { team: TeamMine, onU
               <Typography variant="h6" sx={{ fontWeight: 700, color: '#1a237e' }}>Proyecto Asignado</Typography>
               {team.project && (
                 <Chip
-                  label={PROJECT_STATUS_LABELS[team.project.status] || team.project.status}
+                  label={PROJECT_STATUS_LABELS[team.project.status as ProjectStatus] || team.project.status}
                   color="info"
                   size="small"
                 />
@@ -233,9 +215,19 @@ export default function MentorTeamView({ team, onUpdate }: { team: TeamMine, onU
             {team.project ? (
               <Box>
                 <Typography variant="h6" sx={{ fontWeight: 600, mb: 1, color: '#2c3e50' }}>{team.project.title}</Typography>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                   Este es el proyecto que el equipo se ha comprometido a implementar. Asegúrate de guiar a los participantes a lo largo del desarrollo del mismo.
                 </Typography>
+                {projectTransition && (
+                  <Button
+                    variant="contained"
+                    startIcon={<ArrowForward />}
+                    onClick={() => setConfirmOpen(true)}
+                    sx={{ bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}
+                  >
+                    {projectTransition.buttonLabel}
+                  </Button>
+                )}
               </Box>
             ) : (
               <Typography variant="body2" color="text.secondary">Aún no tienen un proyecto asignado.</Typography>
@@ -244,7 +236,21 @@ export default function MentorTeamView({ team, onUpdate }: { team: TeamMine, onU
         </Grid>
       </Grid>
 
-      {/* Módulo de Seguimiento */}
+      <Dialog open={confirmOpen} onClose={() => !advancingProject && setConfirmOpen(false)} maxWidth="xs" fullWidth>
+        <DialogTitle sx={{ fontWeight: 700 }}>Avanzar estado del proyecto</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2">
+            ¿Deseas cambiar el estado de <strong>{team.project && PROJECT_STATUS_LABELS[team.project.status as ProjectStatus]}</strong> a <strong>{projectTransition?.label}</strong>?
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setConfirmOpen(false)} disabled={advancingProject}>Cancelar</Button>
+          <Button variant="contained" onClick={handleAdvanceProject} disabled={advancingProject} sx={{ bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}>
+            {advancingProject ? 'Avanzando...' : 'Confirmar'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
       <MentorFollowups team={team} />
     </Box>
   );

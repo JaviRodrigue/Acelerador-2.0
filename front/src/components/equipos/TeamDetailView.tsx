@@ -18,7 +18,6 @@ interface TeamDetailViewProps {
 const TEAM_STATUS_CFG: Record<TeamStatus, { bg: string; color: string }> = {
   FORMING: { bg: '#FEF3C7', color: '#D97706' },
   ACTIVE: { bg: '#DCFCE7', color: '#16A34A' },
-  WITH_ALERTS: { bg: '#FEE2E2', color: '#DC2626' },
   FINISHED: { bg: '#F1F5F9', color: '#475569' },
 };
 

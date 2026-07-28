@@ -1,4 +1,4 @@
-export type TeamStatus = 'FORMING' | 'ACTIVE' | 'WITH_ALERTS' | 'FINISHED';
+export type TeamStatus = 'FORMING' | 'ACTIVE' | 'FINISHED';
 
 export interface MemberResponse {
   id: string;
@@ -110,7 +110,6 @@ export const ROLE_LABELS: Record<string, string> = {
 export const TEAM_STATUS_LABELS: Record<TeamStatus, string> = {
   FORMING: 'Formándose',
   ACTIVE: 'Activo',
-  WITH_ALERTS: 'Con alertas',
   FINISHED: 'Finalizado',
 };
 

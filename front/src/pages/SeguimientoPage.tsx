@@ -60,7 +60,7 @@ const SeguimientoPage: React.FC = () => {
         Seguimiento
       </Typography>
       <Stack spacing={3}>
-        {!isParticipant && <SummaryCard followups={followups} teams={teams} />}
+        {!isParticipant && <SummaryCard followups={followups} />}
         <FollowupTimeline
           followups={followups}
           teams={teams}

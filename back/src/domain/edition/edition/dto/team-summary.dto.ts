@@ -4,7 +4,6 @@ import { TeamStatus } from '../../../../database/enums'; // from enums
 const LABELS: Record<TeamStatus, string> = {
   [TeamStatus.FORMING]: 'Formándose',
   [TeamStatus.ACTIVE]: 'Activo',
-  [TeamStatus.WITH_ALERTS]: 'Con alertas',
   [TeamStatus.FINISHED]: 'Finalizado',
 };
 

@@ -27,7 +27,6 @@ export enum ProjectStatus {
 export enum TeamStatus {
   FORMING = 'FORMING',
   ACTIVE = 'ACTIVE',
-  WITH_ALERTS = 'WITH_ALERTS',
   FINISHED = 'FINISHED',
 }
 
