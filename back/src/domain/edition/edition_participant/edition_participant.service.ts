@@ -10,6 +10,7 @@ import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import {
   EditionStatus,
+  EvaluationResult,
   ParticipantStatus,
   UserRole,
 } from '../../../database/enums';
@@ -22,6 +23,9 @@ import { RegisterParticipantDto } from './dto/register-participant.dto';
 import { MyParticipationStatusResponseDto } from './dto/my-participation-status-response.dto';
 import { ActiveParticipantResponseDto } from './dto/active-participants-response.dto';
 import { UpdateParticipantStatusDto } from './dto/update-participant-status.dto';
+import { TeamParticipant } from '../../team/team_participant/entities/team_participant.entity';
+import { Team } from '../../team/team/entities/team.entity';
+import { Evaluation } from '../../evaluation/evaluation/entities/evaluation.entity';
 
 @Injectable()
 export class EditionParticipantService {
@@ -32,6 +36,12 @@ export class EditionParticipantService {
     private readonly userRepository: Repository<User>,
     @InjectRepository(Edition)
     private readonly editionRepository: Repository<Edition>,
+    @InjectRepository(TeamParticipant)
+    private readonly teamParticipantRepository: Repository<TeamParticipant>,
+    @InjectRepository(Team)
+    private readonly teamRepository: Repository<Team>,
+    @InjectRepository(Evaluation)
+    private readonly evaluationRepository: Repository<Evaluation>,
   ) {}
 
   async create(
@@ -196,13 +206,18 @@ export class EditionParticipantService {
       ParticipantStatus.REJECTED,
       ParticipantStatus.ASSIGNED,
       ParticipantStatus.ACTIVE,
+      ParticipantStatus.INACTIVE,
       ParticipantStatus.FINISHED,
     ];
     const ongTransitions = [
       ParticipantStatus.APPROVED,
       ParticipantStatus.REJECTED,
     ];
-    const mentorTransitions = [ParticipantStatus.FINISHED];
+    const mentorTransitions = [
+      ParticipantStatus.FINISHED,
+      ParticipantStatus.INACTIVE,
+      ParticipantStatus.ACTIVE,
+    ];
 
     let allowed: ParticipantStatus[] = [];
     if (requestUserRole === UserRole.ADMIN) {
@@ -273,5 +288,50 @@ export class EditionParticipantService {
         'Registro exitoso. Tu solicitud está pendiente de validación por tu ONG.',
       participationId: saved.id,
     };
+  }
+
+  async canGraduate(participantId: string): Promise<{ canGraduate: boolean; reason: string }> {
+    const participant = await this.participantRepository.findOne({
+      where: { id: participantId },
+      relations: {
+        teamAssignments: { team: { project: true } },
+      },
+    });
+
+    if (!participant) {
+      throw new NotFoundException('Participante no encontrado');
+    }
+
+    const teamAssignment = participant.teamAssignments?.[0];
+    if (!teamAssignment) {
+      return { canGraduate: false, reason: 'El participante no tiene un equipo asignado' };
+    }
+
+    const team = await this.teamRepository.findOne({
+      where: { id: teamAssignment.teamId },
+      relations: { project: true },
+    });
+
+    if (!team?.project) {
+      return { canGraduate: false, reason: 'El equipo no tiene un proyecto asignado' };
+    }
+
+    const evaluations = await this.evaluationRepository.find({
+      where: { projectId: team.project.id },
+    });
+
+    if (evaluations.length === 0) {
+      return { canGraduate: false, reason: 'El proyecto no tiene evaluaciones de jurado' };
+    }
+
+    const hasNonApproved = evaluations.some(
+      (e) => e.result !== EvaluationResult.APPROVED && e.result !== EvaluationResult.OUTSTANDING,
+    );
+
+    if (hasNonApproved) {
+      return { canGraduate: false, reason: 'El proyecto tiene evaluaciones pendientes o rechazadas' };
+    }
+
+    return { canGraduate: true, reason: 'Elegible para finalizar' };
   }
 }

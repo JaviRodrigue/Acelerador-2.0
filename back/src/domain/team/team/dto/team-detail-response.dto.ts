@@ -1,3 +1,4 @@
+import { ParticipantStatus } from '../../../../database/enums';
 import { TeamStatus } from '../entities/team.entity';
 
 export class MemberResponseDto {
@@ -6,6 +7,8 @@ export class MemberResponseDto {
   lastName: string;
   email: string;
   avatarUrl: string;
+  participantStatus?: ParticipantStatus;
+  participationId?: string;
 }
 
 export class ProjectInTeamResponseDto {
@@ -45,6 +48,8 @@ export class TeamDetailResponseDto {
         lastName: teamParticipant?.participant?.user?.lastName ?? '',
         email: teamParticipant?.participant?.user?.email ?? '',
         avatarUrl: teamParticipant?.participant?.user?.avatarUrl ?? '',
+        participantStatus: teamParticipant?.participant?.status ?? undefined,
+        participationId: teamParticipant?.participant?.id ?? undefined,
       })) ?? [];
 
     response.mentors =

@@ -1,27 +1,45 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { EvaluationResult } from '../../../database/enums';
+import { EditionStatus, EvaluationResult } from '../../../database/enums';
 import { CreateEvaluationDto } from './dto/create-evaluation.dto';
 import { EvaluationResponseDto } from './dto/evaluation-response.dto';
 import { UpdateEvaluationDto } from './dto/update-evaluation.dto';
 import { Evaluation } from './entities/evaluation.entity';
+import { Edition } from '../../edition/edition/entities/edition.entity';
 
 @Injectable()
 export class EvaluationService {
   constructor(
     @InjectRepository(Evaluation)
     private readonly evaluationRepository: Repository<Evaluation>,
+    @InjectRepository(Edition)
+    private readonly editionRepository: Repository<Edition>,
   ) {}
 
   async create(
     dto: CreateEvaluationDto,
     evaluatorId: string,
   ): Promise<EvaluationResponseDto> {
+    const edition = await this.editionRepository.findOne({
+      where: { id: dto.editionId },
+    });
+
+    if (!edition) {
+      throw new NotFoundException('Edición no encontrada');
+    }
+
+    if (edition.status !== EditionStatus.CLOSING) {
+      throw new BadRequestException(
+        'Las evaluaciones solo están disponibles en la fase de evaluación/cierre',
+      );
+    }
+
     const existing = await this.evaluationRepository.findOne({
       where: { projectId: dto.projectId, evaluatorId },
     });

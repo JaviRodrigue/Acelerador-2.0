@@ -5,7 +5,7 @@ import {
   Paper, Button, Chip, CircularProgress, IconButton, Alert, Tooltip,
   Dialog, DialogTitle, DialogContent, DialogActions,
 } from '@mui/material';
-import { Add, ChevronLeft, ChevronRight, Visibility, Edit, Delete } from '@mui/icons-material';
+import { Add, ChevronLeft, ChevronRight, Visibility, Edit, Delete, WorkspacePremium } from '@mui/icons-material';
 import type { UserFilterResponse, UserRole } from '../types/user';
 import type { Edition, EditionInfo } from '../types/edition';
 import type { Organization } from '../types/organization';
@@ -15,6 +15,8 @@ import { getAllOrganizations, associateUserOrganization } from '../api/organizat
 import { createParticipant } from '../api/participants.service';
 import { createMentor } from '../api/mentors.service';
 import { getApiError } from '../api/auth.service';
+import { issueBulkCertificates } from '../api/certificates.service';
+import { CertificateType } from '../types/certificate';
 
 const ROLES = [
   { value: 'PARTICIPANT', label: 'Participante' },
@@ -49,6 +51,7 @@ const STATUS_LABELS: Record<string, string> = {
   REJECTED: 'Rechazado',
   ASSIGNED: 'Asignado',
   ACTIVE: 'Activo',
+  INACTIVE: 'Inactivo',
   FINISHED: 'Finalizado',
 };
 
@@ -65,6 +68,7 @@ const STATUS_COLORS: Record<string, { bg: string; color: string }> = {
   REJECTED:           { bg: '#FEE2E2', color: '#DC2626' },
   ASSIGNED:           { bg: '#EDE9FE', color: '#6D28D9' },
   ACTIVE:             { bg: '#DCFCE7', color: '#16A34A' },
+  INACTIVE:           { bg: '#FEE2E2', color: '#DC2626' },
   FINISHED:           { bg: '#F1F5F9', color: '#475569' },
 };
 
@@ -105,6 +109,9 @@ export default function UsersPage() {
   const [editSubmitting, setEditSubmitting] = useState(false);
   const [deactivateTarget, setDeactivateTarget] = useState<UserFilterResponse | null>(null);
   const [deactivating, setDeactivating] = useState(false);
+
+  const [certLoading, setCertLoading] = useState(false);
+  const [certResult, setCertResult] = useState<{ issued: number; skipped: number } | null>(null);
 
   const loadEditions = useCallback(async () => {
     try {
@@ -196,6 +203,7 @@ export default function UsersPage() {
   );
 
   const canCreateUsers = currentEdition?.status === 'OPEN';
+  const canIssueCertificates = currentEdition?.status === 'CLOSING';
 
   const handleCreateUser = async () => {
     if (!createForm.firstName || !createForm.lastName || !createForm.email) return;
@@ -318,22 +326,58 @@ export default function UsersPage() {
         <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#0F172A' }}>
           Usuarios
         </Typography>
-        <Tooltip title={canCreateUsers ? '' : 'Solo se pueden crear usuarios durante la fase de convocatoria'}>
-          <span>
-            <Button
-              variant="contained"
-              startIcon={<Add />}
-              disabled={!canCreateUsers}
-              onClick={() => { setCreateForm(EMPTY_CREATE_FORM); setCreateOpen(true); }}
-              sx={{ bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}
-            >
-              Crear usuario
-            </Button>
-          </span>
-        </Tooltip>
+        <Box sx={{ display: 'flex', gap: 1 }}>
+          <Tooltip title={canCreateUsers ? '' : 'Solo se pueden crear usuarios durante la fase de convocatoria'}>
+            <span>
+              <Button
+                variant="contained"
+                startIcon={<Add />}
+                disabled={!canCreateUsers}
+                onClick={() => { setCreateForm(EMPTY_CREATE_FORM); setCreateOpen(true); }}
+                sx={{ bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}
+              >
+                Crear usuario
+              </Button>
+            </span>
+          </Tooltip>
+          {canIssueCertificates && (
+            <Tooltip title="Emitir certificados de participación para participantes que finalizaron">
+              <span>
+                <Button
+                  variant="contained"
+                  startIcon={<WorkspacePremium />}
+                  disabled={certLoading}
+                  onClick={async () => {
+                    if (!currentEdition) return;
+                    setCertLoading(true);
+                    setCertResult(null);
+                    try {
+                      const result = await issueBulkCertificates(currentEdition.id, CertificateType.PARTICIPATION);
+                      setCertResult(result);
+                    } catch (err) {
+                      setError(getApiError(err));
+                    } finally {
+                      setCertLoading(false);
+                    }
+                  }}
+                  sx={{ bgcolor: '#059669', '&:hover': { bgcolor: '#047857' } }}
+                >
+                  {certLoading ? 'Emitiendo...' : 'Emitir certificados'}
+                </Button>
+              </span>
+            </Tooltip>
+          )}
+        </Box>
       </Box>
 
       {error && <Typography color="error" sx={{ mb: 2 }}>{error}</Typography>}
+
+      {certResult && (
+        <Alert severity="success" sx={{ mb: 2 }} onClose={() => setCertResult(null)}>
+          Se emitieron <strong>{certResult.issued}</strong> certificado(s).
+          {certResult.skipped > 0 && <> Ya existentes: <strong>{certResult.skipped}</strong> omitido(s).</>}
+        </Alert>
+      )}
 
       <Box sx={{ display: 'flex', gap: 2, mb: 3, flexWrap: 'wrap' }}>
         <TextField

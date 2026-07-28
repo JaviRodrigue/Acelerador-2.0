@@ -38,6 +38,7 @@ export enum ParticipantStatus {
   REJECTED = 'REJECTED',
   ASSIGNED = 'ASSIGNED',
   ACTIVE = 'ACTIVE',
+  INACTIVE = 'INACTIVE',
   FINISHED = 'FINISHED',
 }
 

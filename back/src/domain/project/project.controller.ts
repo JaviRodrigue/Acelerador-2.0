@@ -97,7 +97,7 @@ export class ProjectController {
 
   @Patch(':id')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ADMIN, UserRole.MENTOR)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Actualizar proyecto' })
   @ApiParam({ name: 'id', type: String, description: 'Project ID' })

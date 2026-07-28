@@ -29,12 +29,14 @@ import type { EvaluationResponse } from '../types/evaluation';
 import { getProjects } from '../api/projects.service';
 import type { Project } from '../types/project';
 import { getApiError } from '../api/auth.service';
+import { getCurrentEdition } from '../api/editions.service';
 
 export default function EvaluacionesPage() {
   const [evaluations, setEvaluations] = useState<EvaluationResponse[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isClosing, setIsClosing] = useState(false);
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -53,12 +55,14 @@ export default function EvaluacionesPage() {
     setLoading(true);
     setError(null);
     try {
-      const [evalsData, projectsData] = await Promise.all([
+      const [evalsData, projectsData, currentEdition] = await Promise.all([
         getEvaluations(),
         getProjects(),
+        getCurrentEdition().catch(() => null),
       ]);
       setEvaluations(evalsData);
       setProjects(projectsData);
+      setIsClosing(currentEdition?.status === 'CLOSING');
     } catch (e) {
       setError(getApiError(e));
     } finally {
@@ -159,6 +163,7 @@ export default function EvaluacionesPage() {
         <Button
           variant="contained"
           color="primary"
+          disabled={!isClosing}
           onClick={handleOpenDialog}
           sx={{ borderRadius: 2 }}
         >
@@ -167,6 +172,11 @@ export default function EvaluacionesPage() {
       </Box>
 
       {/* Main Content */}
+      {!isClosing && !loading && (
+        <Alert severity="info" sx={{ mb: 3 }}>
+          La evaluación de proyectos solo está disponible en la fase de evaluación/cierre.
+        </Alert>
+      )}
       {loading ? (
         <Box
           sx={{

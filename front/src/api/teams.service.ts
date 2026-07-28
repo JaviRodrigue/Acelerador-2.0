@@ -34,6 +34,11 @@ export async function updateTeam(id: string, dto: UpdateTeamDto): Promise<Team> 
   return data;
 }
 
+export async function updateTeamStatus(teamId: string, status: string): Promise<{ id: string; name: string; status: string }> {
+  const { data } = await api.patch<{ id: string; name: string; status: string }>(`/team/${teamId}/status`, { status });
+  return data;
+}
+
 export async function deleteTeam(id: string): Promise<void> {
   await api.delete(`/team/${id}`);
 }

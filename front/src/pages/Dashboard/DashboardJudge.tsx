@@ -1,17 +1,43 @@
 import { useState, useEffect } from 'react';
-import { 
-  Box, Typography, Paper, Table, TableBody, TableCell, TableContainer, TableHead, 
+import {
+  Box, Typography, Paper, Table, TableBody, TableCell, TableContainer, TableHead,
   TableRow, Chip, Button, CircularProgress, Dialog, DialogTitle, DialogContent, DialogActions,
-  TextField, FormControl, InputLabel, Select, MenuItem
+  TextField, FormControl, InputLabel, Select, MenuItem, Tooltip, IconButton, Avatar, Divider
 } from '@mui/material';
+import { Visibility } from '@mui/icons-material';
 import MetricCard from '../../components/MetricCard';
 import CertificatesList from '../../components/Perfil/CertificatesList';
 import { getEvaluations, createEvaluation } from '../../api/evaluations.service';
 import { getProjects } from '../../api/projects.service';
 import { getDashboardData } from '../../api/dashboard.service';
+import { getTeam } from '../../api/teams.service';
 import type { EvaluationResponse, CreateEvaluationDto } from '../../types/evaluation';
 import type { Project } from '../../types/project';
 import type { EditionDetail } from '../../types/edition';
+import { PARTICIPANT_STATUS_LABELS, PARTICIPANT_STATUS_COLORS } from '../../types/participant';
+import type { ParticipantStatus } from '../../types/participant';
+
+interface TeamDetailResponse {
+  id: string;
+  name: string;
+  status: string;
+  project?: { id: string; title: string; description: string | null; status: string } | null;
+  participants: {
+    id: string;
+    participant: {
+      id: string;
+      status: string;
+      user: { id: string; firstName: string; lastName: string; email: string; avatarUrl: string | null };
+    };
+  }[];
+  mentors: {
+    id: string;
+    mentor: {
+      id: string;
+      user: { id: string; firstName: string; lastName: string; email: string; avatarUrl: string | null };
+    };
+  }[];
+}
 
 export default function DashboardJudge() {
   const [judgeEvaluations, setJudgeEvaluations] = useState<EvaluationResponse[]>([]);
@@ -25,6 +51,11 @@ export default function DashboardJudge() {
   const [observations, setObservations] = useState('');
   const [result, setResult] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);
+
+  // Team detail modal state
+  const [teamDetailOpen, setTeamDetailOpen] = useState(false);
+  const [teamDetail, setTeamDetail] = useState<TeamDetailResponse | null>(null);
+  const [teamDetailLoading, setTeamDetailLoading] = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -49,6 +80,19 @@ export default function DashboardJudge() {
     if (!submitting) {
       setOpenModal(false);
       setSelectedProject(null);
+    }
+  };
+
+  const handleOpenTeamDetail = async (teamId: string) => {
+    setTeamDetailLoading(true);
+    setTeamDetailOpen(true);
+    try {
+      const data = await getTeam(teamId);
+      setTeamDetail(data as unknown as TeamDetailResponse);
+    } catch {
+      setTeamDetail(null);
+    } finally {
+      setTeamDetailLoading(false);
     }
   };
 
@@ -117,6 +161,7 @@ export default function DashboardJudge() {
               <TableHead>
                 <TableRow>
                   <TableCell>Proyecto</TableCell>
+                  <TableCell>Equipo</TableCell>
                   <TableCell>Estado</TableCell>
                   <TableCell>Edición</TableCell>
                   <TableCell align="center">Acción</TableCell>
@@ -143,17 +188,43 @@ export default function DashboardJudge() {
                         )}
                       </TableCell>
                       <TableCell>
+                        {p.team ? (
+                          <Typography variant="body2" sx={{ fontWeight: 500 }}>{p.team.name}</Typography>
+                        ) : (
+                          <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic' }}>Sin equipo</Typography>
+                        )}
+                      </TableCell>
+                      <TableCell>
                         <Chip label={STATUS_LABELS[p.status] ?? p.status} size="small" color={p.status === 'FINISHED' || p.status === 'PRESENTED' ? 'success' : 'default'} />
                       </TableCell>
                       <TableCell>{p.editionName ?? '—'}</TableCell>
                       <TableCell align="center">
-                        {alreadyEvaluated ? (
-                          <Chip label="Evaluado" size="small" color="success" />
-                        ) : (
-                          <Button size="small" variant="outlined" sx={{ borderColor: '#6366F1', color: '#6366F1' }} onClick={() => handleOpenModal(p)}>
-                            Evaluar
-                          </Button>
-                        )}
+                        <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'center' }}>
+                          {p.teamId && (
+                            <Tooltip title="Ver información del equipo">
+                              <IconButton size="small" onClick={() => handleOpenTeamDetail(p.teamId!)} sx={{ color: '#6366F1' }}>
+                                <Visibility fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                          )}
+                          {alreadyEvaluated ? (
+                            <Chip label="Evaluado" size="small" color="success" />
+                          ) : (
+                            <Tooltip title={isClosing ? '' : 'Solo disponible en fase de evaluación/cierre'}>
+                              <span>
+                                <Button
+                                  size="small"
+                                  variant="outlined"
+                                  disabled={!isClosing}
+                                  sx={{ borderColor: '#6366F1', color: '#6366F1' }}
+                                  onClick={() => handleOpenModal(p)}
+                                >
+                                  Evaluar
+                                </Button>
+                              </span>
+                            </Tooltip>
+                          )}
+                        </Box>
                       </TableCell>
                     </TableRow>
                   );
@@ -179,7 +250,7 @@ export default function DashboardJudge() {
           {selectedProject && (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, py: 1 }}>
               <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>{selectedProject.title}</Typography>
-              
+
               <FormControl fullWidth size="small">
                 <InputLabel>Resultado de la evaluación</InputLabel>
                 <Select
@@ -211,6 +282,88 @@ export default function DashboardJudge() {
           <Button onClick={handleSubmitEvaluation} variant="contained" disabled={!result || submitting}>
             {submitting ? <CircularProgress size={24} /> : 'Guardar Evaluación'}
           </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Team Detail Modal */}
+      <Dialog open={teamDetailOpen} onClose={() => setTeamDetailOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle sx={{ fontWeight: 700 }}>
+          {teamDetail ? `Equipo: ${teamDetail.name}` : 'Detalle del Equipo'}
+        </DialogTitle>
+        <DialogContent dividers>
+          {teamDetailLoading ? (
+            <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+              <CircularProgress />
+            </Box>
+          ) : teamDetail ? (
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, py: 1 }}>
+              {/* Participants */}
+              <Box>
+                <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#1a237e', mb: 1 }}>
+                  Participantes ({teamDetail.participants.length})
+                </Typography>
+                {teamDetail.participants.length === 0 ? (
+                  <Typography variant="body2" color="text.secondary">No hay participantes asignados.</Typography>
+                ) : (
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                    {teamDetail.participants.map((tp) => {
+                      const status = tp.participant?.status as ParticipantStatus | undefined;
+                      const colorCfg = status ? PARTICIPANT_STATUS_COLORS[status] ?? { bg: '#F1F5F9', color: '#475569' } : { bg: '#F1F5F9', color: '#475569' };
+                      return (
+                        <Box key={tp.id} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                          <Avatar sx={{ width: 28, height: 28, fontSize: 12, bgcolor: '#6366F1' }}>
+                            {tp.participant?.user?.firstName?.[0] ?? '?'}
+                          </Avatar>
+                          <Typography variant="body2" sx={{ fontWeight: 500, flex: 1 }}>
+                            {tp.participant?.user?.firstName} {tp.participant?.user?.lastName}
+                          </Typography>
+                          {status && (
+                            <Chip
+                              label={PARTICIPANT_STATUS_LABELS[status] ?? status}
+                              size="small"
+                              sx={{ bgcolor: colorCfg.bg, color: colorCfg.color, fontWeight: 600, fontSize: 11 }}
+                            />
+                          )}
+                        </Box>
+                      );
+                    })}
+                  </Box>
+                )}
+              </Box>
+
+              <Divider />
+
+              {/* Mentors */}
+              <Box>
+                <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#1a237e', mb: 1 }}>
+                  Mentores ({teamDetail.mentors.length})
+                </Typography>
+                {teamDetail.mentors.length === 0 ? (
+                  <Typography variant="body2" color="text.secondary">No hay mentores asignados.</Typography>
+                ) : (
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                    {teamDetail.mentors.map((tm) => (
+                      <Box key={tm.id} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <Avatar sx={{ width: 28, height: 28, fontSize: 12, bgcolor: '#059669' }}>
+                          {tm.mentor?.user?.firstName?.[0] ?? '?'}
+                        </Avatar>
+                        <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                          {tm.mentor?.user?.firstName} {tm.mentor?.user?.lastName}
+                        </Typography>
+                      </Box>
+                    ))}
+                  </Box>
+                )}
+              </Box>
+            </Box>
+          ) : (
+            <Typography variant="body2" color="text.secondary" sx={{ py: 2, textAlign: 'center' }}>
+              No se pudo cargar la información del equipo.
+            </Typography>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setTeamDetailOpen(false)}>Cerrar</Button>
         </DialogActions>
       </Dialog>
     </Box>

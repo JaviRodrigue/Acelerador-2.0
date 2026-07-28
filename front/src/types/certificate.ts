@@ -8,8 +8,9 @@ export interface Edition {
 }
 
 export enum CertificateType {
-  PARTICIPATION = 'participation',
-  COMPLETION = 'completion',
+  PARTICIPATION = 'PARTICIPATION',
+  MENTORSHIP = 'MENTORSHIP',
+  JUDGE = 'JUDGE',
 }
 
 export interface Certificate {

@@ -30,6 +30,7 @@ export class MyParticipationStatusResponseDto {
       [ParticipantStatus.REJECTED]: 'No aprobado para esta edición',
       [ParticipantStatus.ASSIGNED]: 'Asignado a un equipo',
       [ParticipantStatus.ACTIVE]: 'Participando activamente',
+      [ParticipantStatus.INACTIVE]: 'Inactivo',
       [ParticipantStatus.FINISHED]: 'Participación finalizada',
     };
 

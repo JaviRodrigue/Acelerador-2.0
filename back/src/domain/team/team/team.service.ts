@@ -101,6 +101,25 @@ export class TeamService {
   }
 
   async update(id: string, updateTeamDto: UpdateTeamDto): Promise<Team | null> {
+    if (updateTeamDto.status) {
+      const team = await this.teamRepository.findOne({ where: { id } });
+      if (!team) throw new NotFoundException('Equipo no encontrado');
+
+      const allowedTransitions: Record<TeamStatus, TeamStatus[]> = {
+        [TeamStatus.FORMING]: [TeamStatus.ACTIVE],
+        [TeamStatus.ACTIVE]: [TeamStatus.WITH_ALERTS, TeamStatus.FINISHED],
+        [TeamStatus.WITH_ALERTS]: [TeamStatus.ACTIVE, TeamStatus.FINISHED],
+        [TeamStatus.FINISHED]: [],
+      };
+
+      const allowed = allowedTransitions[team.status] ?? [];
+      if (!allowed.includes(updateTeamDto.status)) {
+        throw new BadRequestException(
+          `No se puede cambiar de "${team.status}" a "${updateTeamDto.status}"`,
+        );
+      }
+    }
+
     await this.teamRepository.update(id, updateTeamDto as any);
     return this.teamRepository.findOne({ where: { id } });
   }
@@ -217,6 +236,20 @@ export class TeamService {
 
     if (!team) {
       throw new NotFoundException('Equipo no encontrado');
+    }
+
+    const allowedTransitions: Record<TeamStatus, TeamStatus[]> = {
+      [TeamStatus.FORMING]: [TeamStatus.ACTIVE],
+      [TeamStatus.ACTIVE]: [TeamStatus.WITH_ALERTS, TeamStatus.FINISHED],
+      [TeamStatus.WITH_ALERTS]: [TeamStatus.ACTIVE, TeamStatus.FINISHED],
+      [TeamStatus.FINISHED]: [],
+    };
+
+    const allowed = allowedTransitions[team.status] ?? [];
+    if (!allowed.includes(dto.status)) {
+      throw new BadRequestException(
+        `No se puede cambiar de "${team.status}" a "${dto.status}"`,
+      );
     }
 
     await this.teamRepository.update(teamId, { status: dto.status });

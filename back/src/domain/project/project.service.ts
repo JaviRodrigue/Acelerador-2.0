@@ -2,6 +2,7 @@ import {
   Injectable,
   NotFoundException,
   ConflictException,
+  BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -54,6 +55,26 @@ export class ProjectService {
   }
 
   async update(id: string, dto: UpdateProjectDto): Promise<Project | null> {
+    if (dto.status) {
+      const project = await this.projectRepository.findOne({ where: { id } });
+      if (!project) throw new NotFoundException('Proyecto no encontrado');
+
+      const allowedTransitions: Record<ProjectStatus, ProjectStatus[]> = {
+        [ProjectStatus.AVAILABLE]: [ProjectStatus.ASSIGNED],
+        [ProjectStatus.ASSIGNED]: [ProjectStatus.AVAILABLE, ProjectStatus.IN_DEVELOPMENT],
+        [ProjectStatus.IN_DEVELOPMENT]: [ProjectStatus.PRESENTED],
+        [ProjectStatus.PRESENTED]: [ProjectStatus.FINISHED],
+        [ProjectStatus.FINISHED]: [],
+      };
+
+      const allowed = allowedTransitions[project.status] ?? [];
+      if (!allowed.includes(dto.status)) {
+        throw new BadRequestException(
+          `No se puede cambiar de "${project.status}" a "${dto.status}"`,
+        );
+      }
+    }
+
     await this.projectRepository.update(id, dto as any);
     return this.projectRepository.findOne({
       where: { id },

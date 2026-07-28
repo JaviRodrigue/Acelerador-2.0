@@ -134,6 +134,17 @@ export class EditionParticipantController {
     return this.editionParticipantService.findOne(id);
   }
 
+  @Get(':id/graduate-status')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.MENTOR)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Verifica si un participante puede ser finalizado (evaluaciones aprobadas)',
+  })
+  async getGraduateStatus(@Param('id') id: string) {
+    return this.editionParticipantService.canGraduate(id);
+  }
+
   @Patch(':id/status')
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.NGO_MANAGER, UserRole.MENTOR)

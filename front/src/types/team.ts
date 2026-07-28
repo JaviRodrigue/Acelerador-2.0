@@ -6,6 +6,8 @@ export interface MemberResponse {
   lastName: string;
   email: string;
   avatarUrl: string;
+  participantStatus?: string;
+  participationId?: string;
 }
 
 export interface TeamMine {

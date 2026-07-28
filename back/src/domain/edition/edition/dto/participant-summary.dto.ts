@@ -8,6 +8,7 @@ const LABELS: Record<ParticipantStatus, string> = {
   [ParticipantStatus.REJECTED]: 'Rechazado',
   [ParticipantStatus.ASSIGNED]: 'Asignado',
   [ParticipantStatus.ACTIVE]: 'Activo',
+  [ParticipantStatus.INACTIVE]: 'Inactivo',
   [ParticipantStatus.FINISHED]: 'Finalizado',
 };
 

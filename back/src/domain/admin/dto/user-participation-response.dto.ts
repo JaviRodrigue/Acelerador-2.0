@@ -7,6 +7,7 @@ const STATUS_LABELS: Record<ParticipantStatus, string> = {
   [ParticipantStatus.REJECTED]: 'Rechazado',
   [ParticipantStatus.ASSIGNED]: 'Asignado a equipo',
   [ParticipantStatus.ACTIVE]: 'Participando activamente',
+  [ParticipantStatus.INACTIVE]: 'Inactivo',
   [ParticipantStatus.FINISHED]: 'Finalizado',
 };
 

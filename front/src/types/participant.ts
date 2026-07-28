@@ -1,4 +1,4 @@
-export type ParticipantStatus = 'REGISTERED' | 'PENDING_VALIDATION' | 'APPROVED' | 'REJECTED' | 'ASSIGNED' | 'ACTIVE' | 'FINISHED';
+export type ParticipantStatus = 'REGISTERED' | 'PENDING_VALIDATION' | 'APPROVED' | 'REJECTED' | 'ASSIGNED' | 'ACTIVE' | 'INACTIVE' | 'FINISHED';
 
 export interface EditionParticipant {
   id: string;
@@ -44,6 +44,7 @@ export const PARTICIPANT_STATUS_LABELS: Record<ParticipantStatus, string> = {
   REJECTED: 'Rechazado',
   ASSIGNED: 'Asignado',
   ACTIVE: 'Activo',
+  INACTIVE: 'Inactivo',
   FINISHED: 'Finalizado',
 };
 
@@ -54,5 +55,6 @@ export const PARTICIPANT_STATUS_COLORS: Record<ParticipantStatus, { bg: string; 
   REJECTED:           { bg: '#FEE2E2', color: '#DC2626' },
   ASSIGNED:           { bg: '#EDE9FE', color: '#6D28D9' },
   ACTIVE:             { bg: '#DCFCE7', color: '#16A34A' },
+  INACTIVE:           { bg: '#FEE2E2', color: '#DC2626' },
   FINISHED:           { bg: '#F1F5F9', color: '#475569' },
 };

@@ -16,6 +16,14 @@ const PROJECT_STATUS_CFG: Record<ProjectStatus, { label: string; bg: string; col
   FINISHED:       { label: 'Finalizado',    bg: '#F1F5F9', color: '#475569' },
 };
 
+const PROJECT_ALLOWED_TRANSITIONS: Record<ProjectStatus, ProjectStatus[]> = {
+  AVAILABLE:      ['ASSIGNED'],
+  ASSIGNED:       ['AVAILABLE', 'IN_DEVELOPMENT'],
+  IN_DEVELOPMENT: ['PRESENTED'],
+  PRESENTED:      ['FINISHED'],
+  FINISHED:       [],
+};
+
 interface ProjectsTabProps {
   editionId: string;
   projects: Project[];
@@ -218,8 +226,8 @@ export default function ProjectsTab({
                   label="Estado"
                   onChange={e => setStatus(e.target.value as ProjectStatus)}
                 >
-                  {(Object.entries(PROJECT_STATUS_CFG) as [ProjectStatus, typeof PROJECT_STATUS_CFG[ProjectStatus]][]).map(([key, cfg]) => (
-                    <MenuItem key={key} value={key}>{cfg.label}</MenuItem>
+                  {(editingProject ? PROJECT_ALLOWED_TRANSITIONS[editingProject.status] ?? [] : Object.keys(PROJECT_STATUS_CFG) as ProjectStatus[]).map(key => (
+                    <MenuItem key={key} value={key}>{PROJECT_STATUS_CFG[key].label}</MenuItem>
                   ))}
                 </Select>
               </FormControl>

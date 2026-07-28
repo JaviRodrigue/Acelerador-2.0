@@ -22,6 +22,13 @@ const TEAM_STATUS_CFG: Record<TeamStatus, { bg: string; color: string }> = {
   FINISHED:    { bg: '#F1F5F9', color: '#475569' },
 };
 
+const TEAM_ALLOWED_TRANSITIONS: Record<TeamStatus, TeamStatus[]> = {
+  FORMING:     ['ACTIVE'],
+  ACTIVE:      ['WITH_ALERTS', 'FINISHED'],
+  WITH_ALERTS: ['ACTIVE', 'FINISHED'],
+  FINISHED:    [],
+};
+
 const mapTeamMineToTeam = (tm: TeamMine): Team => ({
   id: tm.id,
   name: tm.name,
@@ -303,8 +310,8 @@ const EquiposPage: React.FC = () => {
                   label="Estado"
                   onChange={e => setTeamStatus(e.target.value as TeamStatus)}
                 >
-                  {Object.entries(TEAM_STATUS_CFG).map(([key]) => (
-                    <MenuItem key={key} value={key}>{TEAM_STATUS_LABELS[key as TeamStatus]}</MenuItem>
+                  {(editingTeam ? TEAM_ALLOWED_TRANSITIONS[editingTeam.status] ?? [] : Object.keys(TEAM_STATUS_CFG) as TeamStatus[]).map(key => (
+                    <MenuItem key={key} value={key}>{TEAM_STATUS_LABELS[key]}</MenuItem>
                   ))}
                 </Select>
               </FormControl>

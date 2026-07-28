@@ -37,3 +37,10 @@ export async function updateParticipantStatus(id: string, status: ParticipantSta
 export async function deleteParticipant(id: string): Promise<void> {
   await api.delete(`/edition-participant/${id}`);
 }
+
+export async function getGraduateStatus(participantId: string): Promise<{ canGraduate: boolean; reason: string }> {
+  const { data } = await api.get<{ canGraduate: boolean; reason: string }>(
+    `/edition-participant/${participantId}/graduate-status`,
+  );
+  return data;
+}

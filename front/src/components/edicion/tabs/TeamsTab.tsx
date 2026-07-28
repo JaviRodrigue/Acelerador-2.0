@@ -18,6 +18,13 @@ const TEAM_STATUS_CFG: Record<TeamStatus, { label: string; bg: string; color: st
   FINISHED:    { label: 'Finalizado',   bg: '#F1F5F9', color: '#475569' },
 };
 
+const TEAM_ALLOWED_TRANSITIONS: Record<TeamStatus, TeamStatus[]> = {
+  FORMING:     ['ACTIVE'],
+  ACTIVE:      ['WITH_ALERTS', 'FINISHED'],
+  WITH_ALERTS: ['ACTIVE', 'FINISHED'],
+  FINISHED:    [],
+};
+
 interface TeamsTabProps {
   editionId: string;
   teams: Team[];
@@ -293,10 +300,9 @@ export default function TeamsTab({
                   label="Estado"
                   onChange={e => setTeamStatus(e.target.value as TeamStatus)}
                 >
-                  <MenuItem value="FORMING">Formándose</MenuItem>
-                  <MenuItem value="ACTIVE">Activo</MenuItem>
-                  <MenuItem value="WITH_ALERTS">Con alertas</MenuItem>
-                  <MenuItem value="FINISHED">Finalizado</MenuItem>
+                  {(editingTeam ? TEAM_ALLOWED_TRANSITIONS[editingTeam.status] ?? [] : Object.keys(TEAM_STATUS_CFG) as TeamStatus[]).map(key => (
+                    <MenuItem key={key} value={key}>{TEAM_STATUS_CFG[key].label}</MenuItem>
+                  ))}
                 </Select>
               </FormControl>
             )}

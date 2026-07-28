@@ -95,6 +95,7 @@ export default function ParticipantsTab({
     'REJECTED',
     'ASSIGNED',
     'ACTIVE',
+    'INACTIVE',
     'FINISHED',
   ];
 
