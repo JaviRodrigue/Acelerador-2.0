@@ -23,6 +23,7 @@ export enum ProjectStatus {
   IN_DEVELOPMENT = 'IN_DEVELOPMENT',
   PRESENTED = 'PRESENTED',
   FINISHED = 'FINISHED',
+  REJECTED = 'REJECTED',
 }
 
 export enum TeamStatus {

@@ -21,8 +21,9 @@ const STATUS_COLORS: Record<ProjectStatus, { bg: string; color: string }> = {
   AVAILABLE:         { bg: '#F1F5F9', color: '#475569' },
   ASSIGNED:          { bg: '#DBEAFE', color: '#1D4ED8' },
   IN_DEVELOPMENT:    { bg: '#FEF3C7', color: '#D97706' },
-  PRESENTED:         { bg: '#EDE9FE', color: '#6D28D9' },
+  PRESENTED:         { bg: '#DBEAFE', color: '#1D4ED8' },
   FINISHED:          { bg: '#DCFCE7', color: '#16A34A' },
+  REJECTED:          { bg: '#FEE2E2', color: '#DC2626' },
 };
 
 const STATUS_STEPS: { key: ProjectStatus; label: string }[] = [

@@ -63,8 +63,9 @@ export class ProjectService {
         [ProjectStatus.AVAILABLE]: [ProjectStatus.ASSIGNED],
         [ProjectStatus.ASSIGNED]: [ProjectStatus.AVAILABLE, ProjectStatus.IN_DEVELOPMENT],
         [ProjectStatus.IN_DEVELOPMENT]: [ProjectStatus.PRESENTED],
-        [ProjectStatus.PRESENTED]: [ProjectStatus.FINISHED],
+        [ProjectStatus.PRESENTED]: [ProjectStatus.FINISHED, ProjectStatus.REJECTED],
         [ProjectStatus.FINISHED]: [],
+        [ProjectStatus.REJECTED]: [],
       };
 
       const allowed = allowedTransitions[project.status] ?? [];

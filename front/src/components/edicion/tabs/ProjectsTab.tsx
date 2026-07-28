@@ -12,16 +12,18 @@ const PROJECT_STATUS_CFG: Record<ProjectStatus, { label: string; bg: string; col
   AVAILABLE:      { label: 'Disponible',    bg: '#DBEAFE', color: '#1D4ED8' },
   ASSIGNED:       { label: 'Asignado',      bg: '#EDE9FE', color: '#6D28D9' },
   IN_DEVELOPMENT: { label: 'En desarrollo', bg: '#FEF3C7', color: '#D97706' },
-  PRESENTED:      { label: 'Presentado',    bg: '#DCFCE7', color: '#16A34A' },
+  PRESENTED:      { label: 'Presentado',    bg: '#DBEAFE', color: '#1D4ED8' },
   FINISHED:       { label: 'Finalizado',    bg: '#F1F5F9', color: '#475569' },
+  REJECTED:       { label: 'Desaprobado',   bg: '#FEE2E2', color: '#DC2626' },
 };
 
 const PROJECT_ALLOWED_TRANSITIONS: Record<ProjectStatus, ProjectStatus[]> = {
   AVAILABLE:      ['ASSIGNED'],
   ASSIGNED:       ['AVAILABLE', 'IN_DEVELOPMENT'],
   IN_DEVELOPMENT: ['PRESENTED'],
-  PRESENTED:      ['FINISHED'],
+  PRESENTED:      ['FINISHED', 'REJECTED'],
   FINISHED:       [],
+  REJECTED:       [],
 };
 
 interface ProjectsTabProps {

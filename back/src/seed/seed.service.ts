@@ -721,6 +721,15 @@ export class SeedService implements OnApplicationBootstrap {
         'lucia.hernandez@test.com': 'InnovaEduca',
         'santiago.diaz@test.com': 'EcoVida',
       };
+      const basePartStatus: Record<string, ParticipantStatus> = {
+        'juan.perez@test.com': ParticipantStatus.ACTIVE,
+        'maria.garcia@test.com': ParticipantStatus.ACTIVE,
+        'carlos.lopez@test.com': ParticipantStatus.ACTIVE,
+        'ana.martinez@test.com': ParticipantStatus.ACTIVE,
+        'pedro.rodriguez@test.com': ParticipantStatus.ACTIVE,
+        'lucia.hernandez@test.com': ParticipantStatus.ACTIVE,
+        'santiago.diaz@test.com': ParticipantStatus.ACTIVE,
+      };
       for (const email of basePartEmails) {
         const existing = await this.editionParticipantRepository.findOne({
           where: {
@@ -734,7 +743,7 @@ export class SeedService implements OnApplicationBootstrap {
               editionId: createdEditions[2].id,
               userId: createdUsers[email].id,
               organizationId: orgMap[basePartOrg[email]].id,
-              status: ParticipantStatus.APPROVED,
+              status: basePartStatus[email],
             }),
           );
         }
@@ -903,6 +912,15 @@ export class SeedService implements OnApplicationBootstrap {
         'benjamin.rivas@test.com': 'TechSolidaria',
         'antonella.vega@test.com': 'EcoVida',
       };
+      const newPartStatus: Record<string, ParticipantStatus> = {
+        'camila.torres@test.com': ParticipantStatus.ACTIVE,
+        'matias.ramirez@test.com': ParticipantStatus.ACTIVE,
+        'valentina.castro@test.com': ParticipantStatus.ACTIVE,
+        'nicolas.morales@test.com': ParticipantStatus.ACTIVE,
+        'florencia.aguilar@test.com': ParticipantStatus.ACTIVE,
+        'benjamin.rivas@test.com': ParticipantStatus.APPROVED,
+        'antonella.vega@test.com': ParticipantStatus.APPROVED,
+      };
       for (const email of newPartEmails) {
         const user = createdUsers[email];
         if (!user) continue;
@@ -915,7 +933,7 @@ export class SeedService implements OnApplicationBootstrap {
               editionId: ed2026.id,
               userId: user.id,
               organizationId: orgMap[newPartOrg[email]].id,
-              status: ParticipantStatus.APPROVED,
+              status: newPartStatus[email],
             }),
           );
         }

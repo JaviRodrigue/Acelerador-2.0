@@ -36,6 +36,7 @@ export interface TeamMember {
   id: string;
   participantId?: string;
   mentorId?: string;
+  status?: string;
   user: { id: string; firstName: string; lastName: string; email: string };
   organization?: { id: string; name: string } | null;
 }

@@ -6,12 +6,13 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { EditionStatus, EvaluationResult } from '../../../database/enums';
+import { EditionStatus, EvaluationResult, ProjectStatus } from '../../../database/enums';
 import { CreateEvaluationDto } from './dto/create-evaluation.dto';
 import { EvaluationResponseDto } from './dto/evaluation-response.dto';
 import { UpdateEvaluationDto } from './dto/update-evaluation.dto';
 import { Evaluation } from './entities/evaluation.entity';
 import { Edition } from '../../edition/edition/entities/edition.entity';
+import { Project } from '../../project/entities/project.entity';
 
 @Injectable()
 export class EvaluationService {
@@ -20,6 +21,8 @@ export class EvaluationService {
     private readonly evaluationRepository: Repository<Evaluation>,
     @InjectRepository(Edition)
     private readonly editionRepository: Repository<Edition>,
+    @InjectRepository(Project)
+    private readonly projectRepository: Repository<Project>,
   ) {}
 
   async create(
@@ -40,6 +43,18 @@ export class EvaluationService {
       );
     }
 
+    const project = await this.projectRepository.findOne({
+      where: { id: dto.projectId },
+    });
+    if (!project) {
+      throw new NotFoundException('Proyecto no encontrado');
+    }
+    if (project.status !== ProjectStatus.PRESENTED) {
+      throw new BadRequestException(
+        'Solo se pueden evaluar proyectos en estado "Presentado"',
+      );
+    }
+
     const existing = await this.evaluationRepository.findOne({
       where: { projectId: dto.projectId, evaluatorId },
     });
@@ -57,6 +72,12 @@ export class EvaluationService {
     });
 
     const saved = await this.evaluationRepository.save(evaluation);
+
+    if (dto.result === EvaluationResult.APPROVED || dto.result === EvaluationResult.OUTSTANDING) {
+      await this.projectRepository.update(dto.projectId, { status: ProjectStatus.FINISHED });
+    } else if (dto.result === EvaluationResult.REJECTED) {
+      await this.projectRepository.update(dto.projectId, { status: ProjectStatus.REJECTED });
+    }
 
     const full = await this.evaluationRepository
       .createQueryBuilder('ev')

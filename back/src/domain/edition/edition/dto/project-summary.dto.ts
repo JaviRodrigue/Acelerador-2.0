@@ -7,6 +7,7 @@ const LABELS: Record<ProjectStatus, string> = {
   [ProjectStatus.IN_DEVELOPMENT]: 'En desarrollo',
   [ProjectStatus.PRESENTED]: 'Presentado',
   [ProjectStatus.FINISHED]: 'Finalizado',
+  [ProjectStatus.REJECTED]: 'Desaprobado',
 };
 
 export class ProjectSummaryDto {

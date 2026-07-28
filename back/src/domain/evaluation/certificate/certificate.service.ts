@@ -12,6 +12,7 @@ import {
   CertificateType,
   ParticipantStatus,
   MentorStatus,
+  ProjectStatus,
 } from '../../../database/enums';
 
 @Injectable()
@@ -63,12 +64,15 @@ export class CertificateService {
     let userIdsToProcess: string[] = [];
 
     if (dto.type === CertificateType.PARTICIPATION) {
-      const participants = await this.epRepository.find({
-        where: {
-          editionId: dto.editionId,
-          status: ParticipantStatus.FINISHED,
-        },
-      });
+      const participants = await this.epRepository
+        .createQueryBuilder('ep')
+        .innerJoin('ep.teamAssignments', 'tp')
+        .innerJoin('tp.team', 't')
+        .innerJoin('t.project', 'p')
+        .where('ep.editionId = :editionId', { editionId: dto.editionId })
+        .andWhere('ep.status = :epStatus', { epStatus: ParticipantStatus.ACTIVE })
+        .andWhere('p.status = :projectStatus', { projectStatus: ProjectStatus.FINISHED })
+        .getMany();
       userIdsToProcess = participants.map((p) => p.userId);
     } else if (dto.type === CertificateType.MENTORSHIP) {
       const mentors = await this.emRepository.find({

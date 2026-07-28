@@ -50,14 +50,16 @@ const PROJECT_STATUS_LABELS: Record<string, string> = {
   IN_DEVELOPMENT: 'En desarrollo',
   PRESENTED: 'Presentado',
   FINISHED: 'Finalizado',
+  REJECTED: 'Desaprobado',
 };
 
-const PROJECT_STATUS_COLORS: Record<string, 'default' | 'primary' | 'info' | 'warning' | 'success'> = {
+const PROJECT_STATUS_COLORS: Record<string, 'default' | 'primary' | 'info' | 'warning' | 'success' | 'error'> = {
   AVAILABLE: 'default',
   ASSIGNED: 'info',
   IN_DEVELOPMENT: 'primary',
-  PRESENTED: 'warning',
+  PRESENTED: 'primary',
   FINISHED: 'success',
+  REJECTED: 'error',
 };
 
 export default function DashboardParticipant() {

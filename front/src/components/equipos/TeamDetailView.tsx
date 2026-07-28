@@ -26,8 +26,9 @@ function projectStatusCfg(status: string) {
     AVAILABLE: { bg: '#F1F5F9', color: '#475569' },
     ASSIGNED: { bg: '#DBEAFE', color: '#2563EB' },
     IN_DEVELOPMENT: { bg: '#FEF3C7', color: '#D97706' },
-    PRESENTED: { bg: '#DCFCE7', color: '#16A34A' },
+    PRESENTED: { bg: '#DBEAFE', color: '#2563EB' },
     FINISHED: { bg: '#DCFCE7', color: '#16A34A' },
+    REJECTED: { bg: '#FEE2E2', color: '#DC2626' },
   };
   return cfg[status] || { bg: '#F1F5F9', color: '#475569' };
 }

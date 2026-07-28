@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Not, In } from 'typeorm';
-import { EditionStatus } from '../../../database/enums';
+import { EditionStatus, ParticipantStatus, TeamStatus } from '../../../database/enums';
 import { CreateEditionDto } from './dto/create-edition.dto';
 import { UpdateEditionDto } from './dto/update-edition.dto';
 import { EditionListQueryDto } from './dto/edition-list-query.dto';
@@ -17,12 +17,18 @@ import { Edition } from './entities/edition.entity';
 import { EditionInfoResponseDto } from './dto/edition-info-response.dto';
 import { EditionDetailResponseDto } from './dto/edition-detail-response.dto';
 import { UpdateEditionStatusDto } from './dto/update-edition-status.dto';
+import { EditionParticipant } from '../edition_participant/entities/edition_participant.entity';
+import { Team } from '../../team/team/entities/team.entity';
 
 @Injectable()
 export class EditionService {
   constructor(
     @InjectRepository(Edition)
     private readonly editionRepository: Repository<Edition>,
+    @InjectRepository(EditionParticipant)
+    private readonly participantRepository: Repository<EditionParticipant>,
+    @InjectRepository(Team)
+    private readonly teamRepository: Repository<Team>,
   ) {}
   async create(createEditionDto: CreateEditionDto): Promise<Edition> {
     this.validateDates(createEditionDto.startDate, createEditionDto.endDate);
@@ -236,6 +242,21 @@ export class EditionService {
     }
 
     await this.editionRepository.update(id, { status: dto.status });
+
+    if (dto.status === EditionStatus.EXECUTION) {
+      await this.participantRepository.update(
+        { editionId: id, status: ParticipantStatus.ASSIGNED },
+        { status: ParticipantStatus.ACTIVE },
+      );
+    }
+
+    if (dto.status === EditionStatus.CLOSING) {
+      await this.teamRepository.update(
+        { editionId: id, status: TeamStatus.ACTIVE },
+        { status: TeamStatus.FINISHED },
+      );
+    }
+
     return { id: edition.id, name: edition.name, status: dto.status };
   }
 }

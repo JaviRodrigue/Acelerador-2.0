@@ -106,8 +106,10 @@ export default function DashboardJudge() {
         observations,
         result: result as any,
       };
-      const newEval = await createEvaluation(dto);
-      setJudgeEvaluations([...judgeEvaluations, newEval]);
+      await createEvaluation(dto);
+      const updatedProjects = await getProjects();
+      setJudgeProjects(updatedProjects);
+      setJudgeEvaluations(await getEvaluations());
       setOpenModal(false);
     } catch (error) {
       console.error(error);
@@ -145,7 +147,7 @@ export default function DashboardJudge() {
       )}
 
       <Box sx={{ display: 'flex', gap: 2, flexWrap: 'nowrap', mb: 3 }}>
-        <MetricCard label="Proyectos disponibles" value={judgeProjects.length} footer="Para evaluar" />
+        <MetricCard label="Proyectos disponibles" value={judgeProjects.filter(p => p.status === 'PRESENTED').length} footer="Para evaluar" />
         <MetricCard label="Evaluaciones realizadas" value={judgeEvaluations.length} footer="Por vos" />
       </Box>
 
@@ -168,7 +170,7 @@ export default function DashboardJudge() {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {judgeProjects.map((p) => {
+                {judgeProjects.filter(p => p.status === 'PRESENTED').map((p) => {
                   const alreadyEvaluated = judgeEvaluations.some((e) => e.projectId === p.id);
                   const STATUS_LABELS: Record<string, string> = {
                     AVAILABLE: 'Disponible',
@@ -176,6 +178,7 @@ export default function DashboardJudge() {
                     IN_DEVELOPMENT: 'En desarrollo',
                     PRESENTED: 'Presentado',
                     FINISHED: 'Finalizado',
+                    REJECTED: 'Desaprobado',
                   };
                   return (
                     <TableRow key={p.id}>
@@ -195,7 +198,7 @@ export default function DashboardJudge() {
                         )}
                       </TableCell>
                       <TableCell>
-                        <Chip label={STATUS_LABELS[p.status] ?? p.status} size="small" color={p.status === 'FINISHED' || p.status === 'PRESENTED' ? 'success' : 'default'} />
+                        <Chip label={STATUS_LABELS[p.status] ?? p.status} size="small" color={p.status === 'FINISHED' ? 'success' : p.status === 'REJECTED' ? 'error' : 'primary'} />
                       </TableCell>
                       <TableCell>{p.editionName ?? '—'}</TableCell>
                       <TableCell align="center">

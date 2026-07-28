@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Box, Typography, Paper, Chip, Grid, Avatar, Button, Tooltip, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
-import { CheckCircle, Block, RestartAlt, ArrowForward } from '@mui/icons-material';
+import { ArrowForward } from '@mui/icons-material';
 import type { TeamMine, MemberResponse } from '../../../types/team';
 import { TEAM_STATUS_LABELS } from '../../../types/team';
 import { PARTICIPANT_STATUS_LABELS, PARTICIPANT_STATUS_COLORS, type ParticipantStatus } from '../../../types/participant';
 import { PROJECT_STATUS_LABELS, type ProjectStatus } from '../../../types/project';
-import { updateParticipantStatus, getGraduateStatus } from '../../../api/participants.service';
+import { updateParticipantStatus } from '../../../api/participants.service';
 import { updateProject } from '../../../api/projects.service';
 import MentorFollowups from './MentorFollowups';
 
@@ -27,7 +27,7 @@ interface ParticipantWithStatus extends MemberResponse {
 }
 
 export default function MentorTeamView({ team, onUpdate }: { team: TeamMine, onUpdate: () => void }) {
-  const [participantStates, setParticipantStates] = useState<Record<string, { loading: boolean; canGraduate?: boolean; reason?: string }>>({});
+  const [participantStates, setParticipantStates] = useState<Record<string, { loading: boolean }>>({});
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [advancingProject, setAdvancingProject] = useState(false);
 
@@ -40,18 +40,6 @@ export default function MentorTeamView({ team, onUpdate }: { team: TeamMine, onU
     } catch (e) {
       console.error(e);
     } finally {
-      setParticipantStates(prev => ({ ...prev, [participant.id]: { loading: false } }));
-    }
-  };
-
-  const handleCheckGraduate = async (participant: ParticipantWithStatus) => {
-    if (!participant.participationId) return;
-    setParticipantStates(prev => ({ ...prev, [participant.id]: { loading: true } }));
-    try {
-      const result = await getGraduateStatus(participant.participationId);
-      setParticipantStates(prev => ({ ...prev, [participant.id]: { loading: false, canGraduate: result.canGraduate, reason: result.reason } }));
-    } catch (e) {
-      console.error(e);
       setParticipantStates(prev => ({ ...prev, [participant.id]: { loading: false } }));
     }
   };
@@ -111,63 +99,6 @@ export default function MentorTeamView({ team, onUpdate }: { team: TeamMine, onU
                         size="small"
                         sx={{ bgcolor: colorCfg.bg, color: colorCfg.color, fontWeight: 600, fontSize: 11 }}
                       />
-                    )}
-                    {ps === 'ACTIVE' && (
-                      <>
-                        <Tooltip title={state?.canGraduate === false ? state.reason : 'Marcar como finalizado'}>
-                          <span>
-                            <Button
-                              size="small"
-                              variant="outlined"
-                              color="success"
-                              startIcon={<CheckCircle />}
-                              disabled={state?.loading}
-                              onClick={() => {
-                                if (state?.canGraduate) {
-                                  handleParticipantStatus(p, 'FINISHED');
-                                } else {
-                                  handleCheckGraduate(p);
-                                }
-                              }}
-                              sx={{ minWidth: 0, py: 0.3 }}
-                            >
-                              Finalizar
-                            </Button>
-                          </span>
-                        </Tooltip>
-                        <Tooltip title="Marcar como inactivo">
-                          <span>
-                            <Button
-                              size="small"
-                              variant="outlined"
-                              color="warning"
-                              startIcon={<Block />}
-                              disabled={state?.loading}
-                              onClick={() => handleParticipantStatus(p, 'INACTIVE')}
-                              sx={{ minWidth: 0, py: 0.3 }}
-                            >
-                              Inactivo
-                            </Button>
-                          </span>
-                        </Tooltip>
-                      </>
-                    )}
-                    {ps === 'INACTIVE' && (
-                      <Tooltip title="Reactivar participante">
-                        <span>
-                          <Button
-                            size="small"
-                            variant="outlined"
-                            color="primary"
-                            startIcon={<RestartAlt />}
-                            disabled={state?.loading}
-                            onClick={() => handleParticipantStatus(p, 'ACTIVE')}
-                            sx={{ minWidth: 0, py: 0.3 }}
-                          >
-                            Reactivar
-                          </Button>
-                        </span>
-                      </Tooltip>
                     )}
                     {ps === 'FINISHED' && (
                       <Typography variant="caption" color="text.secondary" sx={{ fontStyle: 'italic' }}>

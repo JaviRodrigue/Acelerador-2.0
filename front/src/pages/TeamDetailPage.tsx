@@ -2,21 +2,21 @@ import { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   Box, Typography, Button, Paper, Chip, Avatar, Stack, Divider, CircularProgress,
-  Dialog, DialogTitle, DialogContent, DialogActions,
+  Dialog, DialogTitle, DialogContent, DialogActions, Tooltip,
   FormControl, InputLabel, Select, MenuItem, IconButton,
 } from '@mui/material';
-import { ArrowBack, PersonAdd, Close } from '@mui/icons-material';
+import { ArrowBack, PersonAdd, Close, Block, RestartAlt } from '@mui/icons-material';
 import { useAuth } from '../hooks/useAuth';
 import { getTeam, assignParticipant, removeParticipant, assignMentor, removeMentor } from '../api/teams.service';
-import { getParticipants } from '../api/participants.service';
+import { getParticipants, updateParticipantStatus } from '../api/participants.service';
 import { getMentors } from '../api/mentors.service';
 import { getProjects, assignProjectToTeam } from '../api/projects.service';
 import TeamForum from '../components/equipos/TeamForum';
 import { getApiError } from '../api/auth.service';
 import type { TeamDetail, TeamStatus } from '../types/team';
 import type { ProjectStatus, Project } from '../types/project';
-import type { EditionParticipant } from '../types/participant';
-import { PARTICIPANT_STATUS_LABELS } from '../types/participant';
+import type { EditionParticipant, ParticipantStatus } from '../types/participant';
+import { PARTICIPANT_STATUS_LABELS, PARTICIPANT_STATUS_COLORS } from '../types/participant';
 import type { EditionMentor } from '../types/mentor';
 import { TEAM_STATUS_LABELS } from '../types/team';
 import { PROJECT_STATUS_LABELS } from '../types/project';
@@ -32,8 +32,9 @@ function projectStatusCfg(status: string) {
     AVAILABLE: { bg: '#F1F5F9', color: '#475569' },
     ASSIGNED: { bg: '#DBEAFE', color: '#2563EB' },
     IN_DEVELOPMENT: { bg: '#FEF3C7', color: '#D97706' },
-    PRESENTED: { bg: '#DCFCE7', color: '#16A34A' },
+    PRESENTED: { bg: '#DBEAFE', color: '#2563EB' },
     FINISHED: { bg: '#DCFCE7', color: '#16A34A' },
+    REJECTED: { bg: '#FEE2E2', color: '#DC2626' },
   };
   return cfg[status] || { bg: '#F1F5F9', color: '#475569' };
 }
@@ -54,6 +55,8 @@ export default function TeamDetailPage() {
   const [allParticipants, setAllParticipants] = useState<EditionParticipant[]>([]);
   const [allMentors, setAllMentors] = useState<EditionMentor[]>([]);
   const [allProjects, setAllProjects] = useState<Project[]>([]);
+
+  const [participantLoading, setParticipantLoading] = useState<Record<string, boolean>>({});
 
   // Project assignment
   const [assignOpen, setAssignOpen] = useState(false);
@@ -90,6 +93,18 @@ export default function TeamDetailPage() {
     const data = await getTeam(id);
     setTeam(data);
     return data;
+  };
+
+  const handleToggleParticipantStatus = async (participationId: string, newStatus: ParticipantStatus) => {
+    setParticipantLoading(prev => ({ ...prev, [participationId]: true }));
+    try {
+      await updateParticipantStatus(participationId, newStatus);
+      await refreshTeam();
+    } catch (e) {
+      setError(getApiError(e));
+    } finally {
+      setParticipantLoading(prev => ({ ...prev, [participationId]: false }));
+    }
   };
 
   // ─── Handlers ───
@@ -299,14 +314,17 @@ export default function TeamDetailPage() {
             <Typography variant="subtitle2" sx={{ color: 'text.secondary', mb: 1.5, textTransform: 'uppercase', fontWeight: 600, letterSpacing: 0.5 }}>
               Participantes ({members.length})
             </Typography>
-            {members.length === 0 ? (
+              {members.length === 0 ? (
               <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Sin participantes</Typography>
             ) : (
               <Stack spacing={1} sx={{ mb: 1 }}>
                 {members.map(tp => {
                   const p = tp.participant;
+                  const ps = p.status as ParticipantStatus;
+                  const colorCfg = PARTICIPANT_STATUS_COLORS[ps] ?? { bg: '#F1F5F9', color: '#475569' };
+                  const loading = participantLoading[p.id];
                   return (
-                    <Box key={tp.id} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                    <Box key={tp.id} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
                       <Avatar sx={{ width: 32, height: 32, fontSize: '0.8rem', bgcolor: 'grey.400' }}>
                         {p.user.firstName.charAt(0)}{p.user.lastName.charAt(0)}
                       </Avatar>
@@ -318,6 +336,38 @@ export default function TeamDetailPage() {
                           {p.user.email}{p.organization ? ` · ${p.organization.name}` : ''}
                         </Typography>
                       </Box>
+                      <Chip
+                        label={PARTICIPANT_STATUS_LABELS[ps] ?? ps}
+                        size="small"
+                        sx={{ bgcolor: colorCfg.bg, color: colorCfg.color, fontWeight: 600, fontSize: 11 }}
+                      />
+                      {canManage && ps === 'ACTIVE' && (
+                        <Tooltip title="Dar de baja al participante">
+                          <span>
+                            <Button size="small" variant="outlined" color="warning" startIcon={<Block />}
+                              disabled={loading} onClick={() => handleToggleParticipantStatus(p.id, 'INACTIVE')}
+                              sx={{ minWidth: 0, py: 0.3 }}>
+                              Dar de baja
+                            </Button>
+                          </span>
+                        </Tooltip>
+                      )}
+                      {canManage && ps === 'INACTIVE' && (
+                        <Tooltip title="Reactivar participante">
+                          <span>
+                            <Button size="small" variant="outlined" color="primary" startIcon={<RestartAlt />}
+                              disabled={loading} onClick={() => handleToggleParticipantStatus(p.id, 'ACTIVE')}
+                              sx={{ minWidth: 0, py: 0.3 }}>
+                              Reactivar
+                            </Button>
+                          </span>
+                        </Tooltip>
+                      )}
+                      {ps === 'FINISHED' && (
+                        <Typography variant="caption" color="text.secondary" sx={{ fontStyle: 'italic' }}>
+                          Finalizado
+                        </Typography>
+                      )}
                       {isAdmin && (
                         <IconButton size="small" color="error" onClick={() => handleRemoveParticipant(p.id)} title="Quitar participante">
                           <Close fontSize="small" />

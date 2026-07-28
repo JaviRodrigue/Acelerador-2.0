@@ -1,4 +1,4 @@
-export type ProjectStatus = 'AVAILABLE' | 'ASSIGNED' | 'IN_DEVELOPMENT' | 'PRESENTED' | 'FINISHED';
+export type ProjectStatus = 'AVAILABLE' | 'ASSIGNED' | 'IN_DEVELOPMENT' | 'PRESENTED' | 'FINISHED' | 'REJECTED';
 
 export interface Project {
   id: string;
@@ -29,4 +29,5 @@ export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
   IN_DEVELOPMENT: 'En desarrollo',
   PRESENTED: 'Presentado',
   FINISHED: 'Finalizado',
+  REJECTED: 'Desaprobado',
 };
