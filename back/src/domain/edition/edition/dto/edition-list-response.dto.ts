@@ -12,7 +12,7 @@ export class EditionListItemDto {
   @ApiProperty({
     description: 'Edition status',
     enum: EditionStatus,
-    example: EditionStatus.ACTIVE,
+    example: EditionStatus.EXECUTION,
   })
   status: EditionStatus;
 

@@ -10,7 +10,8 @@ export enum UserRole {
 export enum EditionStatus {
   PLANNED = 'PLANNED',
   OPEN = 'OPEN',
-  ACTIVE = 'ACTIVE',
+  TEAM_FORMING = 'TEAM_FORMING',
+  EXECUTION = 'EXECUTION',
   CLOSING = 'CLOSING',
   FINISHED = 'FINISHED',
   ARCHIVED = 'ARCHIVED',

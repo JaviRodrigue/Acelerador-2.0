@@ -104,7 +104,8 @@ export class EditionMentorService {
       .where('edition.status IN (:...statuses)', {
         statuses: [
           EditionStatus.OPEN,
-          EditionStatus.ACTIVE,
+          EditionStatus.TEAM_FORMING,
+          EditionStatus.EXECUTION,
           EditionStatus.CLOSING,
         ],
       })

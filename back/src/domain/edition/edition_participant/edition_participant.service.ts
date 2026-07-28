@@ -129,7 +129,8 @@ export class EditionParticipantService {
       .andWhere('edition.status IN (:...statuses)', {
         statuses: [
           EditionStatus.OPEN,
-          EditionStatus.ACTIVE,
+          EditionStatus.TEAM_FORMING,
+          EditionStatus.EXECUTION,
           EditionStatus.CLOSING,
         ],
       })
@@ -167,7 +168,8 @@ export class EditionParticipantService {
         statuses: [
           EditionStatus.PLANNED,
           EditionStatus.OPEN,
-          EditionStatus.ACTIVE,
+          EditionStatus.TEAM_FORMING,
+          EditionStatus.EXECUTION,
           EditionStatus.CLOSING,
         ],
       });

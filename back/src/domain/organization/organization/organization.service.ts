@@ -178,7 +178,8 @@ export class OrganizationService {
       .getRepository(Edition)
       .findOne({
         where: [
-          { status: EditionStatus.ACTIVE },
+          { status: EditionStatus.TEAM_FORMING },
+          { status: EditionStatus.EXECUTION },
           { status: EditionStatus.OPEN },
         ],
         order: { createdAt: 'DESC' },

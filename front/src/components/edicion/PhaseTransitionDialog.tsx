@@ -50,19 +50,25 @@ export default function PhaseTransitionDialog({
 
           {currentStatus === 'PLANNED' && (
             <Alert severity="warning">
-              <strong>Atención:</strong> Al pasar a Convocatoria, los datos generales de la edición (nombre, descripción y fechas) quedarás <strong>estrictamente congelados</strong> y se abrirá el registro/validación de participantes y mentores.
+              <strong>Atención:</strong> Al pasar a Convocatoria, los datos generales de la edición (nombre, descripción y fechas) quedarán <strong>estrictamente congelados</strong> y se abrirá el registro/validación de participantes y mentores.
             </Alert>
           )}
 
           {currentStatus === 'OPEN' && (
             <Alert severity="warning">
-              <strong>Atención:</strong> Al cerrar la convocatoria y pasar al Armado de Equipos, se habilitará la creación de equipos y asignación manual de participantes aprobados, mentores y proyectos.
+              <strong>Atención:</strong> Al cerrar la convocatoria y pasar al Armado de Equipos, se habilitará la creación de equipos y la asignación de participantes aprobados, mentores y proyectos.
             </Alert>
           )}
 
-          {currentStatus === 'ACTIVE' && (
+          {currentStatus === 'TEAM_FORMING' && (
             <Alert severity="warning">
-              <strong>Atención:</strong> Al pasar a la fase de Evaluación y Cierre, se abrirá la vista para Jurados y Veedores externos. La asignación de equipos se dará por completada.
+              <strong>Atención:</strong> Al pasar a Ejecución, se habilitará la asignación de proyectos a los equipos y el seguimiento del desarrollo. Los equipos quedarán definidos.
+            </Alert>
+          )}
+
+          {currentStatus === 'EXECUTION' && (
+            <Alert severity="warning">
+              <strong>Atención:</strong> Al pasar a la fase de Evaluación y Cierre, se abrirá la vista para Jurados y Veedores externos. La asignación de equipos y proyectos se dará por completada.
             </Alert>
           )}
 

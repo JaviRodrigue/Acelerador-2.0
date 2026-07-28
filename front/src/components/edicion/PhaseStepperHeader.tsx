@@ -2,7 +2,7 @@ import React from 'react';
 import {
   Box, Paper, Typography, Button, Stepper, Step, StepLabel, Chip,
 } from '@mui/material';
-import { ArrowForward, Lock, CheckCircle, HourglassEmpty, Flag, FolderSpecial } from '@mui/icons-material';
+import { ArrowForward, Lock, CheckCircle, HourglassEmpty, Flag, FolderSpecial, Group, Rocket } from '@mui/icons-material';
 import type { EditionStatus } from '../../types/edition';
 
 export interface PhaseInfo {
@@ -50,32 +50,51 @@ export const PHASES_CONFIG: Record<EditionStatus, PhaseInfo> = {
       'Datos generales de la edición CONGELADOS (nombre, descripción, fechas).',
       'No se arman equipos todavía.',
     ],
-    nextStatus: 'ACTIVE',
+    nextStatus: 'TEAM_FORMING',
     nextButtonText: 'Cerrar Convocatoria y Pasar a Armado de Equipos',
     icon: <Flag />,
   },
-  ACTIVE: {
-    status: 'ACTIVE',
-    label: 'Armado de Equipos & Ejecución',
+  TEAM_FORMING: {
+    status: 'TEAM_FORMING',
+    label: 'Armado de Equipos',
     stepIndex: 2,
-    description: 'Organización manual de equipos, asignación de proyectos y seguimiento del desarrollo.',
+    description: 'Creación de equipos, asignación de participantes aprobados, mentores y proyectos.',
     allowed: [
       'Crear equipos y asignar participantes aprobados.',
-      'Asignar mentores y proyectos a los equipos.',
-      'Monitorear avances y actualizar estados manuales (p. ej. "Con alertas").',
+      'Asignar mentores a los equipos.',
+      'Gestionar hitos y consultas.',
     ],
     restricted: [
       'Datos generales de la edición CONGELADOS.',
       'Participante asignado a máximo 1 equipo por edición.',
+      'No se asignan proyectos a equipos todavía.',
+    ],
+    nextStatus: 'EXECUTION',
+    nextButtonText: 'Pasar a Ejecución',
+    icon: <Group />,
+  },
+  EXECUTION: {
+    status: 'EXECUTION',
+    label: 'Ejecución',
+    stepIndex: 3,
+    description: 'Asignación de proyectos a equipos y seguimiento del desarrollo.',
+    allowed: [
+      'Asignar proyectos a los equipos.',
+      'Monitorear avances y actualizar estados.',
+      'Registrar seguimiento y observaciones.',
+    ],
+    restricted: [
+      'Datos generales de la edición CONGELADOS.',
+      'No se modifican equipos ni participantes.',
     ],
     nextStatus: 'CLOSING',
     nextButtonText: 'Pasar a Evaluación y Cierre',
-    icon: <CheckCircle />,
+    icon: <Rocket />,
   },
   CLOSING: {
     status: 'CLOSING',
     label: 'En Evaluación / Cierre',
-    stepIndex: 3,
+    stepIndex: 4,
     description: 'Finaliza el desarrollo. Jurados y Veedores externos evalúan los proyectos.',
     allowed: [
       'Facilitar la participación de Jurados y Veedores.',
@@ -92,7 +111,7 @@ export const PHASES_CONFIG: Record<EditionStatus, PhaseInfo> = {
   FINISHED: {
     status: 'FINISHED',
     label: 'Finalizada',
-    stepIndex: 4,
+    stepIndex: 5,
     description: 'Ciclo operativo concluido. Consolidación de resultados y acceso a talento.',
     allowed: [
       'Consolidar resultados finales y habilitar emisión de diplomas.',
@@ -108,7 +127,7 @@ export const PHASES_CONFIG: Record<EditionStatus, PhaseInfo> = {
   ARCHIVED: {
     status: 'ARCHIVED',
     label: 'Archivada',
-    stepIndex: 5,
+    stepIndex: 6,
     description: 'Registro histórico definitivo de consulta.',
     allowed: [
       'Consulta de solo lectura de toda la información.',
@@ -125,7 +144,8 @@ export const PHASES_CONFIG: Record<EditionStatus, PhaseInfo> = {
 const STEPS_LIST = [
   'Planificación',
   'Convocatoria',
-  'Armado & Ejecución',
+  'Armado',
+  'Ejecución',
   'Evaluación / Cierre',
   'Finalizada',
   'Archivada',
@@ -145,7 +165,6 @@ export default function PhaseStepperHeader({
 
   return (
     <Paper sx={{ p: 3, mb: 3, borderRadius: 2, border: '1px solid #E2E8F0', bgcolor: '#FFFFFF' }}>
-      {/* Stepper horizontal */}
       <Stepper activeStep={currentPhase.stepIndex} alternativeLabel sx={{ mb: 3 }}>
         {STEPS_LIST.map((label, idx) => {
           const isCompleted = idx < currentPhase.stepIndex;
@@ -176,21 +195,22 @@ export default function PhaseStepperHeader({
         })}
       </Stepper>
 
-      {/* Banner de Estado de Fase Actual */}
       <Box
         sx={{
           p: 2.5,
           borderRadius: 2,
           bgcolor: status === 'PLANNED' ? '#FEF3C7'
             : status === 'OPEN' ? '#DBEAFE'
-            : status === 'ACTIVE' ? '#EDE9FE'
+            : status === 'TEAM_FORMING' ? '#EDE9FE'
+            : status === 'EXECUTION' ? '#FEF3C7'
             : status === 'CLOSING' ? '#FEF3C7'
             : status === 'FINISHED' ? '#F1F5F9'
             : '#F8FAFC',
           border: '1px solid',
           borderColor: status === 'PLANNED' ? '#F59E0B'
             : status === 'OPEN' ? '#3B82F6'
-            : status === 'ACTIVE' ? '#8B5CF6'
+            : status === 'TEAM_FORMING' ? '#8B5CF6'
+            : status === 'EXECUTION' ? '#D97706'
             : status === 'CLOSING' ? '#F59E0B'
             : status === 'FINISHED' ? '#94A3B8'
             : '#CBD5E1',
@@ -243,7 +263,6 @@ export default function PhaseStepperHeader({
           </Box>
         </Box>
 
-        {/* Botón Acción Principal de Transición de Fase */}
         {currentPhase.nextStatus && currentPhase.nextButtonText && (
           <Button
             variant="contained"

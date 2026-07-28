@@ -495,7 +495,7 @@ export class SeedService implements OnApplicationBootstrap {
           name: 'Acelerador 2026',
           startDate: '2026-01-01',
           endDate: '2026-12-31',
-          status: EditionStatus.ACTIVE,
+          status: EditionStatus.EXECUTION,
         },
       ];
       const createdEditions: Edition[] = [];

@@ -28,7 +28,7 @@ export class EditionService {
     this.validateDates(createEditionDto.startDate, createEditionDto.endDate);
 
     const activeEdition = await this.editionRepository.findOne({
-      where: { status: EditionStatus.ACTIVE },
+      where: { status: In([EditionStatus.TEAM_FORMING, EditionStatus.EXECUTION]) },
     });
     if (activeEdition) {
       throw new BadRequestException(
@@ -38,7 +38,7 @@ export class EditionService {
 
     const nonFinishedCount = await this.editionRepository.count({
       where: {
-        status: Not(In([EditionStatus.FINISHED, EditionStatus.ARCHIVED])),
+        status: Not(In([EditionStatus.FINISHED, EditionStatus.ARCHIVED, EditionStatus.TEAM_FORMING, EditionStatus.EXECUTION])),
       },
     });
     if (nonFinishedCount > 0) {
@@ -196,7 +196,8 @@ export class EditionService {
         status: In([
           EditionStatus.PLANNED,
           EditionStatus.OPEN,
-          EditionStatus.ACTIVE,
+          EditionStatus.TEAM_FORMING,
+          EditionStatus.EXECUTION,
           EditionStatus.CLOSING,
         ]),
       },
@@ -220,8 +221,9 @@ export class EditionService {
 
     const validTransitions: Record<EditionStatus, EditionStatus[]> = {
       [EditionStatus.PLANNED]: [EditionStatus.OPEN],
-      [EditionStatus.OPEN]: [EditionStatus.ACTIVE, EditionStatus.PLANNED],
-      [EditionStatus.ACTIVE]: [EditionStatus.CLOSING],
+      [EditionStatus.OPEN]: [EditionStatus.TEAM_FORMING, EditionStatus.PLANNED],
+      [EditionStatus.TEAM_FORMING]: [EditionStatus.EXECUTION, EditionStatus.OPEN],
+      [EditionStatus.EXECUTION]: [EditionStatus.CLOSING],
       [EditionStatus.CLOSING]: [EditionStatus.FINISHED],
       [EditionStatus.FINISHED]: [EditionStatus.ARCHIVED],
       [EditionStatus.ARCHIVED]: [],

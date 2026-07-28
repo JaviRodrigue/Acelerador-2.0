@@ -121,8 +121,9 @@ export default function EditionManagePage() {
       const currentPhase = edition.status;
       const nextStatusMap: Record<EditionStatus, EditionStatus> = {
         PLANNED: 'OPEN',
-        OPEN: 'ACTIVE',
-        ACTIVE: 'CLOSING',
+        OPEN: 'TEAM_FORMING',
+        TEAM_FORMING: 'EXECUTION',
+        EXECUTION: 'CLOSING',
         CLOSING: 'FINISHED',
         FINISHED: 'ARCHIVED',
         ARCHIVED: 'ARCHIVED',
@@ -255,24 +256,28 @@ export default function EditionManagePage() {
   const handleAssignParticipantToTeam = async (teamId: string, participantId: string) => {
     try {
       await assignParticipant({ teamId, participantId });
+      await fetchAll();
     } catch (e) { setError(getApiError(e)); }
   };
 
   const handleRemoveParticipantFromTeam = async (teamId: string, participantId: string) => {
     try {
       await removeParticipant({ teamId, participantId });
+      await fetchAll();
     } catch (e) { setError(getApiError(e)); }
   };
 
   const handleAssignMentorToTeam = async (teamId: string, mentorId: string) => {
     try {
       await assignMentor({ teamId, mentorId });
+      await fetchAll();
     } catch (e) { setError(getApiError(e)); }
   };
 
   const handleRemoveMentorFromTeam = async (teamId: string, mentorId: string) => {
     try {
       await removeMentor({ teamId, mentorId });
+      await fetchAll();
     } catch (e) { setError(getApiError(e)); }
   };
 
@@ -293,7 +298,8 @@ export default function EditionManagePage() {
   const isReadOnly = status === 'ARCHIVED';
   const isPlanned = status === 'PLANNED';
   const isOpen = status === 'OPEN';
-  const isActive = status === 'ACTIVE';
+  const isTeamForming = status === 'TEAM_FORMING';
+  const isExecution = status === 'EXECUTION';
   const isClosing = status === 'CLOSING';
   const isFinished = status === 'FINISHED';
 
@@ -301,10 +307,10 @@ export default function EditionManagePage() {
   const tabs = [
     { label: 'General', show: true },
     { label: 'Proyectos', show: true },
-    { label: 'Hitos', show: isPlanned || isOpen },
-    { label: 'Participantes', show: isOpen || isActive || isClosing || isFinished || isReadOnly },
-    { label: 'Mentores', show: isOpen || isActive || isClosing || isFinished || isReadOnly },
-    { label: 'Equipos', show: isActive || isClosing || isFinished || isReadOnly },
+    { label: 'Hitos', show: isPlanned || isOpen || isTeamForming },
+    { label: 'Participantes', show: isOpen || isTeamForming || isExecution || isClosing || isFinished || isReadOnly },
+    { label: 'Mentores', show: isOpen || isTeamForming || isExecution || isClosing || isFinished || isReadOnly },
+    { label: 'Equipos', show: isTeamForming || isExecution || isClosing || isFinished || isReadOnly },
     { label: 'Evaluación', show: isClosing || isFinished || isReadOnly },
   ];
 
@@ -380,7 +386,7 @@ export default function EditionManagePage() {
                 teams={teams}
                 isReadOnly={isReadOnly}
                 canManage={isPlanned}
-                canAssignToTeam={isActive}
+                canAssignToTeam={isExecution}
                 onCreateProject={handleCreateProject}
                 onUpdateProject={handleUpdateProject}
                 onDeleteProject={handleDeleteProject}
@@ -405,8 +411,8 @@ export default function EditionManagePage() {
                 participants={participants}
                 users={users}
                 orgs={orgs}
-                canManage={isOpen}
-                canValidate={isOpen}
+                canManage={isOpen || isTeamForming}
+                canValidate={isOpen || isTeamForming}
                 onCreateParticipant={handleCreateParticipant}
                 onUpdateParticipant={handleUpdateParticipant}
                 onDeleteParticipant={handleDeleteParticipant}
@@ -419,8 +425,8 @@ export default function EditionManagePage() {
                 mentors={mentorsList}
                 users={users}
                 orgs={orgs}
-                canManage={isOpen}
-                canValidate={isOpen}
+                canManage={isTeamForming}
+                canValidate={isTeamForming}
                 onAddMentor={handleAddMentor}
                 onUpdateMentor={handleUpdateMentor}
                 onDeleteMentor={handleDeleteMentor}
@@ -433,9 +439,9 @@ export default function EditionManagePage() {
                 teams={teams}
                 participants={participants}
                 mentors={mentorsList}
-                canManage={isActive}
-                canAssignParticipants={isActive}
-                canAssignMentors={isActive}
+                canManage={isTeamForming}
+                canAssignParticipants={isTeamForming}
+                canAssignMentors={isTeamForming}
                 onCreateTeam={handleCreateTeam}
                 onUpdateTeam={handleUpdateTeam}
                 onDeleteTeam={handleDeleteTeam}

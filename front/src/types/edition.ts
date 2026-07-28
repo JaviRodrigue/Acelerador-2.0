@@ -1,4 +1,4 @@
-export type EditionStatus = 'PLANNED' | 'OPEN' | 'ACTIVE' | 'CLOSING' | 'FINISHED' | 'ARCHIVED';
+export type EditionStatus = 'PLANNED' | 'OPEN' | 'TEAM_FORMING' | 'EXECUTION' | 'CLOSING' | 'FINISHED' | 'ARCHIVED';
 
 export interface Edition {
   id: string;

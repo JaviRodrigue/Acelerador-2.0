@@ -24,7 +24,8 @@ export class EditionInfoResponseDto {
     const statusLabels: Record<EditionStatus, string> = {
       [EditionStatus.PLANNED]: 'Planificada',
       [EditionStatus.OPEN]: 'Convocatoria abierta',
-      [EditionStatus.ACTIVE]: 'En curso',
+      [EditionStatus.TEAM_FORMING]: 'Armado de Equipos',
+      [EditionStatus.EXECUTION]: 'Ejecución',
       [EditionStatus.CLOSING]: 'En cierre',
       [EditionStatus.FINISHED]: 'Finalizada',
       [EditionStatus.ARCHIVED]: 'Archivada',

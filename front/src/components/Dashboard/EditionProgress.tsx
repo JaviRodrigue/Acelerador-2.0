@@ -4,20 +4,23 @@ import type { EditionDetail } from '../../types/edition';
 const STEPS = [
   { label: 'Planificación', key: 'PLANNED' },
   { label: 'Convocatoria', key: 'OPEN' },
-  { label: 'Armado equipos', key: 'TEAMS' },
-  { label: 'Ejecución', key: 'ACTIVE' },
+  { label: 'Armado', key: 'TEAM_FORMING' },
+  { label: 'Ejecución', key: 'EXECUTION' },
   { label: 'Evaluación', key: 'CLOSING' },
   { label: 'Cierre', key: 'FINISHED' },
 ];
 
 function getStepIndex(detail: EditionDetail): number {
-  const m: Record<string, number> = { PLANNED: 0, OPEN: 1, ACTIVE: 3, CLOSING: 4, FINISHED: 5, ARCHIVED: 5 };
-  const base = m[detail.status] ?? 0;
-  if (detail.status === 'ACTIVE') {
-    const tf = detail.milestones.find((ms) => ms.name === 'Formación de equipos');
-    return tf?.status === 'COMPLETED' ? 3 : 2;
-  }
-  return base;
+  const m: Record<string, number> = {
+    PLANNED: 0,
+    OPEN: 1,
+    TEAM_FORMING: 2,
+    EXECUTION: 3,
+    CLOSING: 4,
+    FINISHED: 5,
+    ARCHIVED: 5,
+  };
+  return m[detail.status] ?? 0;
 }
 
 function getProgress(detail: EditionDetail): number {

@@ -60,7 +60,8 @@ export class AuthService {
           status: In([
             EditionStatus.PLANNED,
             EditionStatus.OPEN,
-            EditionStatus.ACTIVE,
+            EditionStatus.TEAM_FORMING,
+            EditionStatus.EXECUTION,
             EditionStatus.CLOSING,
           ]),
         },

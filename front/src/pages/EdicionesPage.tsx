@@ -13,12 +13,13 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs from 'dayjs';
 
 const STATUS_CFG: Record<EditionStatus, { label: string; bg: string; color: string }> = {
-  PLANNED:  { label: 'Planificación', bg: '#FEF3C7', color: '#D97706' },
-  OPEN:     { label: 'Convocatoria',  bg: '#DBEAFE', color: '#1D4ED8' },
-  ACTIVE:   { label: 'Ejecución',     bg: '#EDE9FE', color: '#6D28D9' },
-  CLOSING:  { label: 'Cerrando',      bg: '#FEF3C7', color: '#D97706' },
-  FINISHED: { label: 'Finalizada',    bg: '#F1F5F9', color: '#475569' },
-  ARCHIVED: { label: 'Archivada',     bg: '#F8FAFC', color: '#64748B' },
+  PLANNED:      { label: 'Planificación',    bg: '#FEF3C7', color: '#D97706' },
+  OPEN:         { label: 'Convocatoria',     bg: '#DBEAFE', color: '#1D4ED8' },
+  TEAM_FORMING: { label: 'Armado de Equipos', bg: '#EDE9FE', color: '#6D28D9' },
+  EXECUTION:    { label: 'Ejecución',        bg: '#FEF3C7', color: '#D97706' },
+  CLOSING:      { label: 'Evaluación/Cierre', bg: '#FEF3C7', color: '#D97706' },
+  FINISHED:     { label: 'Finalizada',       bg: '#F1F5F9', color: '#475569' },
+  ARCHIVED:     { label: 'Archivada',        bg: '#F8FAFC', color: '#64748B' },
 };
 
 function formatDate(iso: string) {

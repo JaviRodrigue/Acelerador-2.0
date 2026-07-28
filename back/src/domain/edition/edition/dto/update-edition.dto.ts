@@ -6,7 +6,7 @@ import { CreateEditionDto } from './create-edition.dto';
 export class UpdateEditionDto extends PartialType(CreateEditionDto) {
   @ApiProperty({
     description: 'The status of the edition',
-    example: EditionStatus.ACTIVE,
+    example: EditionStatus.EXECUTION,
     required: false,
   })
   @IsOptional()
