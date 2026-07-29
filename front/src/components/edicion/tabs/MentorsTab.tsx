@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Box, Paper, Typography, Button, Table, TableBody, TableCell, TableContainer,
   TableHead, TableRow, Chip, IconButton, Dialog, DialogTitle, DialogContent,
@@ -27,6 +28,7 @@ interface MentorsTabProps {
   orgs: Organization[];
   canManage: boolean;
   canValidate: boolean;
+  isConvocatoria?: boolean;
   onAddMentor: (userId: string, organizationId: string) => Promise<void>;
   onUpdateMentor: (id: string, dto: UpdateMentorDto) => Promise<void>;
   onDeleteMentor: (id: string) => Promise<void>;
@@ -38,10 +40,12 @@ export default function MentorsTab({
   orgs,
   canManage,
   canValidate,
+  isConvocatoria,
   onAddMentor,
   onUpdateMentor,
   onDeleteMentor,
 }: MentorsTabProps) {
+  const navigate = useNavigate();
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState('');
   const [selectedOrgId, setSelectedOrgId] = useState('');
@@ -118,7 +122,15 @@ export default function MentorsTab({
           <Button
             variant="contained"
             startIcon={<PersonAdd />}
-            onClick={() => { setSelectedUserId(''); setSelectedOrgId(''); setAddDialogOpen(true); }}
+            onClick={() => {
+              if (isConvocatoria) {
+                navigate('/usuarios?action=create&role=MENTOR');
+              } else {
+                setSelectedUserId('');
+                setSelectedOrgId('');
+                setAddDialogOpen(true);
+              }
+            }}
             sx={{ bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}
           >
             Agregar Mentor

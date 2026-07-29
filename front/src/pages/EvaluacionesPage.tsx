@@ -15,15 +15,12 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  TextField,
-  Select,
-  MenuItem,
-  FormControl,
-  InputLabel,
   CircularProgress,
   Alert,
+  IconButton,
 } from '@mui/material';
-import { createEvaluation, getEvaluations } from '../api/evaluations.service';
+import { Visibility } from '@mui/icons-material';
+import { getEvaluations } from '../api/evaluations.service';
 import { EvaluationResult } from '../types/evaluation';
 import type { EvaluationResponse } from '../types/evaluation';
 import { getProjects } from '../api/projects.service';
@@ -38,18 +35,8 @@ export default function EvaluacionesPage() {
   const [error, setError] = useState<string | null>(null);
   const [isClosing, setIsClosing] = useState(false);
 
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [form, setForm] = useState<{
-    projectId: string;
-    result: EvaluationResult;
-    observations: string;
-  }>({
-    projectId: '',
-    result: EvaluationResult.APPROVED,
-    observations: '',
-  });
+  const [viewObservationOpen, setViewObservationOpen] = useState(false);
+  const [selectedObservation, setSelectedObservation] = useState('');
 
   const fetchData = async () => {
     setLoading(true);
@@ -74,55 +61,9 @@ export default function EvaluacionesPage() {
     fetchData();
   }, []);
 
-  const handleOpenDialog = () => {
-    setForm({
-      projectId: '',
-      result: EvaluationResult.APPROVED,
-      observations: '',
-    });
-    setFormError(null);
-    setDialogOpen(true);
-  };
-
-  const handleCloseDialog = () => {
-    if (!submitting) {
-      setDialogOpen(false);
-      setFormError(null);
-    }
-  };
-
-  const handleSubmit = async () => {
-    if (!form.projectId) {
-      setFormError('Por favor selecciona un proyecto');
-      return;
-    }
-    if (!form.result) {
-      setFormError('Por favor selecciona un resultado');
-      return;
-    }
-
-    const selectedProject = projects.find((p) => p.id === form.projectId);
-    if (!selectedProject) {
-      setFormError('Proyecto no encontrado');
-      return;
-    }
-
-    setSubmitting(true);
-    setFormError(null);
-    try {
-      await createEvaluation({
-        projectId: form.projectId,
-        editionId: selectedProject.editionId,
-        result: form.result,
-        observations: form.observations || undefined,
-      });
-      setDialogOpen(false);
-      await fetchData();
-    } catch (e) {
-      setFormError(getApiError(e));
-    } finally {
-      setSubmitting(false);
-    }
+  const handleViewObservation = (obs: string) => {
+    setSelectedObservation(obs);
+    setViewObservationOpen(true);
   };
 
   const getChipColor = (
@@ -160,15 +101,6 @@ export default function EvaluacionesPage() {
             Registra y consulta las evaluaciones asignadas a los proyectos de cada edición.
           </Typography>
         </Box>
-        <Button
-          variant="contained"
-          color="primary"
-          disabled={!isClosing}
-          onClick={handleOpenDialog}
-          sx={{ borderRadius: 2 }}
-        >
-          Nueva evaluación
-        </Button>
       </Box>
 
       {/* Main Content */}
@@ -230,7 +162,23 @@ export default function EvaluacionesPage() {
                   </TableCell>
                   <TableCell>
                     {ev.observations ? (
-                      <Typography variant="body2">{ev.observations}</Typography>
+                      ev.observations.length > 50 ? (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                          <Typography variant="body2">
+                            {ev.observations.substring(0, 50)}...
+                          </Typography>
+                          <IconButton
+                            size="small"
+                            onClick={() => handleViewObservation(ev.observations)}
+                            title="Ver más"
+                            sx={{ color: '#64748B' }}
+                          >
+                            <Visibility fontSize="small" />
+                          </IconButton>
+                        </Box>
+                      ) : (
+                        <Typography variant="body2">{ev.observations}</Typography>
+                      )
                     ) : (
                       <Typography variant="caption" color="text.secondary">
                         Sin observaciones
@@ -250,83 +198,21 @@ export default function EvaluacionesPage() {
         </TableContainer>
       )}
 
-      {/* Evaluation Dialog */}
+      {/* View Observation Dialog */}
       <Dialog
-        open={dialogOpen}
-        onClose={handleCloseDialog}
-        fullWidth
+        open={viewObservationOpen}
+        onClose={() => setViewObservationOpen(false)}
         maxWidth="sm"
+        fullWidth
       >
-        <DialogTitle>Evaluar proyecto</DialogTitle>
+        <DialogTitle>Observaciones de Evaluación</DialogTitle>
         <DialogContent dividers>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
-            {formError && <Alert severity="error">{formError}</Alert>}
-
-            <FormControl fullWidth required>
-              <InputLabel id="select-project-label">Proyecto</InputLabel>
-              <Select
-                labelId="select-project-label"
-                label="Proyecto"
-                value={form.projectId}
-                onChange={(e) =>
-                  setForm({ ...form, projectId: e.target.value })
-                }
-              >
-                {projects.map((proj) => (
-                  <MenuItem key={proj.id} value={proj.id}>
-                    {proj.title}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-
-            <FormControl fullWidth required>
-              <InputLabel id="select-result-label">Resultado</InputLabel>
-              <Select
-                labelId="select-result-label"
-                label="Resultado"
-                value={form.result}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    result: e.target.value as EvaluationResult,
-                  })
-                }
-              >
-                <MenuItem value={EvaluationResult.APPROVED}>Aprobado</MenuItem>
-                <MenuItem value={EvaluationResult.REJECTED}>Rechazado</MenuItem>
-                <MenuItem value={EvaluationResult.OUTSTANDING}>
-                  Destacado
-                </MenuItem>
-                <MenuItem value={EvaluationResult.PENDING}>Pendiente</MenuItem>
-              </Select>
-            </FormControl>
-
-            <TextField
-              label="Observaciones"
-              multiline
-              rows={3}
-              fullWidth
-              value={form.observations}
-              onChange={(e) =>
-                setForm({ ...form, observations: e.target.value })
-              }
-              placeholder="Escribe comentarios u observaciones sobre la evaluación..."
-            />
-          </Box>
+          <Typography variant="body1" sx={{ whiteSpace: 'pre-wrap' }}>
+            {selectedObservation}
+          </Typography>
         </DialogContent>
-        <DialogActions sx={{ p: 2 }}>
-          <Button onClick={handleCloseDialog} disabled={submitting}>
-            Cancelar
-          </Button>
-          <Button
-            variant="contained"
-            color="primary"
-            onClick={handleSubmit}
-            disabled={submitting}
-          >
-            {submitting ? <CircularProgress size={24} /> : 'Guardar'}
-          </Button>
+        <DialogActions>
+          <Button onClick={() => setViewObservationOpen(false)}>Cerrar</Button>
         </DialogActions>
       </Dialog>
     </Box>

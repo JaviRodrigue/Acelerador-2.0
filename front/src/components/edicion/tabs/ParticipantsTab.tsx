@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Box, Paper, Typography, Button, Table, TableBody, TableCell, TableContainer,
   TableHead, TableRow, Chip, IconButton, Dialog, DialogTitle, DialogContent,
@@ -17,6 +18,7 @@ interface ParticipantsTabProps {
   orgs: Organization[];
   canManage: boolean;
   canValidate: boolean;
+  isConvocatoria?: boolean;
   onCreateParticipant: (dto: CreateParticipantDto) => Promise<void>;
   onUpdateParticipant: (id: string, dto: UpdateParticipantDto) => Promise<void>;
   onDeleteParticipant: (id: string) => Promise<void>;
@@ -29,10 +31,12 @@ export default function ParticipantsTab({
   orgs,
   canManage,
   canValidate,
+  isConvocatoria,
   onCreateParticipant,
   onUpdateParticipant,
   onDeleteParticipant,
 }: ParticipantsTabProps) {
+  const navigate = useNavigate();
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState('');
   const [selectedOrgId, setSelectedOrgId] = useState('');
@@ -114,7 +118,15 @@ export default function ParticipantsTab({
           <Button
             variant="contained"
             startIcon={<PersonAdd />}
-            onClick={() => { setSelectedUserId(''); setSelectedOrgId(''); setAddDialogOpen(true); }}
+            onClick={() => {
+              if (isConvocatoria) {
+                navigate('/usuarios?action=create&role=PARTICIPANT');
+              } else {
+                setSelectedUserId('');
+                setSelectedOrgId('');
+                setAddDialogOpen(true);
+              }
+            }}
             sx={{ bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}
           >
             Agregar Participante

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Card, CardContent, Typography, Box, Stack, Button, IconButton } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import { Edit, Delete } from '@mui/icons-material';
+import { Edit, Delete, Visibility } from '@mui/icons-material';
 import StatusChip from '../shared/StatusChip';
 import MemberCircles from './MemberCircles';
 import { Team, TEAM_STATUS_LABELS } from '../../types/team';
@@ -22,7 +22,7 @@ const TeamCard: React.FC<TeamCardProps> = ({ team, onEdit, onDelete }) => {
         <Box sx={{ position: 'absolute', top: 16, right: 16 }}>
           <StatusChip status={TEAM_STATUS_LABELS[team.status] as any} />
         </Box>
-        
+
         <Stack spacing={2} sx={{ flexGrow: 1 }}>
           {/* Team Name */}
           <Typography variant="h6" component="div" sx={{ fontWeight: 'bold', pr: '120px' }}>
@@ -42,16 +42,16 @@ const TeamCard: React.FC<TeamCardProps> = ({ team, onEdit, onDelete }) => {
           {/* Footer Section */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, pt: 2 }}>
             <MemberCircles count={team.participantCount || 0} />
-            <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>
-              {team.participantCount || 0} miembros
-            </Typography>
-            <Button
+
+            <Box sx={{ flexGrow: 1 }} />
+            <IconButton
               size="small"
-              variant="outlined"
               onClick={() => navigate(`/equipos/${team.id}`)}
+              title="Ver más"
+              sx={{ color: '#64748B' }}
             >
-              Ver más
-            </Button>
+              <Visibility fontSize="small" />
+            </IconButton>
             {onEdit && (
               <IconButton size="small" onClick={onEdit} color="primary" title="Editar equipo">
                 <Edit fontSize="small" />

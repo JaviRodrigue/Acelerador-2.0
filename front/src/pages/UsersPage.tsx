@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   Box, Typography, TextField, Select, MenuItem, FormControl, InputLabel,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
@@ -188,6 +189,18 @@ export default function UsersPage() {
       loadUsers(1);
     }
   }, [loadUsers]);
+
+  const location = useLocation();
+  useEffect(() => {
+    const searchParams = new URLSearchParams(location.search);
+    const actionParam = searchParams.get('action');
+    const roleParam = searchParams.get('role');
+
+    if (actionParam === 'create' && roleParam) {
+      setCreateForm(f => ({ ...f, role: roleParam }));
+      setCreateOpen(true);
+    }
+  }, [location.search]);
 
   const handleSearchKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {

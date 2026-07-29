@@ -6,7 +6,7 @@ import {
   TextField, Select, MenuItem, FormControl, InputLabel, IconButton, Switch, FormControlLabel,
   Tabs, Tab, TablePagination, LinearProgress,
 } from '@mui/material';
-import { Add, Edit, Delete } from '@mui/icons-material';
+import { Add, Edit, Delete, Visibility } from '@mui/icons-material';
 import type { Organization, OrganizationType, CreateOrganizationDto, CreateOrganizationReferentDto } from '../types/organization';
 import { ORG_TYPE_LABELS, ORG_TYPE_COLORS, ORG_MEMBER_ROLE_LABELS } from '../types/organization';
 import { getOrganizations, getOrganization, createOrganization, updateOrganization, deleteOrganization, associateUserOrganization, removeOrganizationMember } from '../api/organizations.service';
@@ -362,14 +362,9 @@ export default function OrganizacionesPage() {
                   </TableCell>
                   <TableCell>
                     <Box sx={{ display: 'flex', gap: 0.5 }}>
-                      <Typography
-                        component="a"
-                        href="#"
-                        sx={{ color: '#6366F1', fontWeight: 600, fontSize: 13, textDecoration: 'none', cursor: 'pointer' }}
-                        onClick={e => { e.preventDefault(); handleOpenDetail(org); }}
-                      >
-                        Ver detalle
-                      </Typography>
+                      <IconButton size="small" onClick={() => handleOpenDetail(org)} title="Ver detalle" sx={{ color: '#64748B' }}>
+                        <Visibility fontSize="small" />
+                      </IconButton>
                       <IconButton size="small" onClick={() => handleOpenEdit(org)}><Edit fontSize="small" /></IconButton>
                       <IconButton size="small" onClick={() => handleOpenDelete(org)}><Delete fontSize="small" /></IconButton>
                     </Box>

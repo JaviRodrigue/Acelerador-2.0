@@ -413,6 +413,7 @@ export default function EditionManagePage() {
                 orgs={orgs}
                 canManage={isOpen || isTeamForming}
                 canValidate={isOpen || isTeamForming}
+                isConvocatoria={isOpen}
                 onCreateParticipant={handleCreateParticipant}
                 onUpdateParticipant={handleUpdateParticipant}
                 onDeleteParticipant={handleDeleteParticipant}
@@ -425,8 +426,9 @@ export default function EditionManagePage() {
                 mentors={mentorsList}
                 users={users}
                 orgs={orgs}
-                canManage={isTeamForming}
-                canValidate={isTeamForming}
+                canManage={isOpen || isTeamForming}
+                canValidate={isOpen || isTeamForming}
+                isConvocatoria={isOpen}
                 onAddMentor={handleAddMentor}
                 onUpdateMentor={handleUpdateMentor}
                 onDeleteMentor={handleDeleteMentor}
