@@ -21,9 +21,9 @@ import {
   getProjects, createProject, updateProject, deleteProject, assignProjectToTeam,
 } from '../api/projects.service';
 import {
-  getParticipants, createParticipant, updateParticipant, deleteParticipant,
+  getParticipants, createParticipant, updateParticipant, deleteParticipant, updateParticipantStatus
 } from '../api/participants.service';
-import { getMentors, createMentor, updateMentor, deleteMentor } from '../api/mentors.service';
+import { getMentors, createMentor, updateMentor, deleteMentor, updateMentorStatus } from '../api/mentors.service';
 import { getMilestones } from '../api/milestones.service';
 import { getUsers } from '../api/users.service';
 import { getAllOrganizations } from '../api/organizations.service';
@@ -65,9 +65,9 @@ export default function EditionManagePage() {
   const [transitionSubmitting, setTransitionSubmitting] = useState(false);
 
   // ─── Fetch all data ───
-  const fetchAll = useCallback(async () => {
+  const fetchAll = useCallback(async (silent = false) => {
     if (!id) return;
-    setLoading(true);
+    if (!silent) setLoading(true);
     setError('');
     try {
       const [ed, tsRes, ps, parts, ments, mils, us, os] = await Promise.all([
@@ -91,7 +91,7 @@ export default function EditionManagePage() {
     } catch (e) {
       setError(getApiError(e));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [id, isMentor, user?.organizationId]);
 
@@ -189,7 +189,11 @@ export default function EditionManagePage() {
 
   const handleUpdateParticipant = async (partId: string, dto: UpdateParticipantDto) => {
     try {
-      await updateParticipant(partId, dto);
+      if (dto.status && Object.keys(dto).length === 1) {
+        await updateParticipantStatus(partId, dto.status);
+      } else {
+        await updateParticipant(partId, dto);
+      }
       const data = await getParticipants(id!);
       setParticipants(data);
     } catch (e) { setError(getApiError(e)); }
@@ -214,7 +218,11 @@ export default function EditionManagePage() {
 
   const handleUpdateMentor = async (mentorId: string, dto: UpdateMentorDto) => {
     try {
-      await updateMentor(mentorId, dto);
+      if (dto.status && Object.keys(dto).length === 1) {
+        await updateMentorStatus(mentorId, dto.status);
+      } else {
+        await updateMentor(mentorId, dto);
+      }
       const data = await getMentors(id!);
       setMentorsList(data);
     } catch (e) { setError(getApiError(e)); }
@@ -256,28 +264,28 @@ export default function EditionManagePage() {
   const handleAssignParticipantToTeam = async (teamId: string, participantId: string) => {
     try {
       await assignParticipant({ teamId, participantId });
-      await fetchAll();
+      await fetchAll(true);
     } catch (e) { setError(getApiError(e)); }
   };
 
   const handleRemoveParticipantFromTeam = async (teamId: string, participantId: string) => {
     try {
       await removeParticipant({ teamId, participantId });
-      await fetchAll();
+      await fetchAll(true);
     } catch (e) { setError(getApiError(e)); }
   };
 
   const handleAssignMentorToTeam = async (teamId: string, mentorId: string) => {
     try {
       await assignMentor({ teamId, mentorId });
-      await fetchAll();
+      await fetchAll(true);
     } catch (e) { setError(getApiError(e)); }
   };
 
   const handleRemoveMentorFromTeam = async (teamId: string, mentorId: string) => {
     try {
       await removeMentor({ teamId, mentorId });
-      await fetchAll();
+      await fetchAll(true);
     } catch (e) { setError(getApiError(e)); }
   };
 

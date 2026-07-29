@@ -191,8 +191,8 @@ export default function DashboardJudge() {
                         )}
                       </TableCell>
                       <TableCell>
-                        {p.team ? (
-                          <Typography variant="body2" sx={{ fontWeight: 500 }}>{p.team.name}</Typography>
+                        {(p.teamName || p.team?.name) ? (
+                          <Typography variant="body2" sx={{ fontWeight: 500 }}>{p.teamName || p.team?.name}</Typography>
                         ) : (
                           <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic' }}>Sin equipo</Typography>
                         )}
@@ -203,9 +203,9 @@ export default function DashboardJudge() {
                       <TableCell>{p.editionName ?? '—'}</TableCell>
                       <TableCell align="center">
                         <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'center' }}>
-                          {p.teamId && (
+                          {(p.teamId || p.team?.id) && (
                             <Tooltip title="Ver información del equipo">
-                              <IconButton size="small" onClick={() => handleOpenTeamDetail(p.teamId!)} sx={{ color: '#6366F1' }}>
+                              <IconButton size="small" onClick={() => handleOpenTeamDetail((p.teamId || p.team?.id)!)} sx={{ color: '#6366F1' }}>
                                 <Visibility fontSize="small" />
                               </IconButton>
                             </Tooltip>

@@ -8,6 +8,8 @@ export interface Project {
   editionId: string;
   editionName: string;
   createdAt: string;
+  teamId?: string | null;
+  teamName?: string | null;
   team?: { id: string; name: string } | null;
 }
 
