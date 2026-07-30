@@ -11,6 +11,7 @@ const ROLE_ACCESS: Record<string, string[]> = {
   ONGs:         ['ADMIN'],
   usuariosAdmin: ['ADMIN'],
   usuariosNGO:  ['NGO_MANAGER'],
+  Mentores:     ['COMPANY_MANAGER'],
   Equipos:      ['ADMIN', 'PARTICIPANT', 'MENTOR'],
   Seguimiento:  ['ADMIN', 'PARTICIPANT', 'MENTOR'],
   Evaluaciones: ['JUDGE', 'ADMIN'],
@@ -25,6 +26,7 @@ const Sidebar: React.FC = () => {
   const navItems = [
     { name: 'Dashboard', key: 'Dashboard', path: '/dashboard' },
     { name: 'Ediciones', key: 'Ediciones', path: '/ediciones' },
+    { name: 'Mentores', key: 'Mentores', path: '/mentores' },
     { name: 'Usuarios', key: 'usuariosAdmin', path: '/usuarios' },
     { name: 'Organizaciones', key: 'ONGs', path: '/ongs' },
     { name: 'Usuarios', key: 'usuariosNGO', path: '/validar-participantes' },

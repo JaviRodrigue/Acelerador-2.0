@@ -2,8 +2,10 @@ import api from './auth.service';
 import type { EditionMentor, CreateMentorDto, UpdateMentorDto, EnrollMentorDto, MentorStatus } from '../types/mentor';
 import type { UserProfile } from '../types/user';
 
-export async function getMentors(editionId?: string): Promise<EditionMentor[]> {
-  const params = editionId ? { editionId } : {};
+export async function getMentors(editionId?: string, organizationId?: string): Promise<EditionMentor[]> {
+  const params: Record<string, string> = {};
+  if (editionId) params.editionId = editionId;
+  if (organizationId) params.organizationId = organizationId;
   const { data } = await api.get<EditionMentor[]>('/edition-mentor', { params });
   return data;
 }

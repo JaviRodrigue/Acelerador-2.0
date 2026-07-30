@@ -5,8 +5,8 @@ import {
   TableHead, TableRow, Chip, IconButton, Dialog, DialogTitle, DialogContent,
   DialogActions, FormControl, InputLabel, Select, MenuItem, Alert,
 } from '@mui/material';
-import { Edit, Delete, PersonAdd } from '@mui/icons-material';
-import type { EditionMentor, MentorStatus, UpdateMentorDto } from '../../../types/mentor';
+import { CheckCircle, Cancel, Delete, PersonAdd } from '@mui/icons-material';
+import type { EditionMentor, UpdateMentorDto } from '../../../types/mentor';
 import { MENTOR_STATUS_LABELS } from '../../../types/mentor';
 import type { UserProfile } from '../../../types/user';
 import type { Organization } from '../../../types/organization';
@@ -51,9 +51,6 @@ export default function MentorsTab({
   const [selectedOrgId, setSelectedOrgId] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const [editTarget, setEditTarget] = useState<EditionMentor | null>(null);
-  const [editStatus, setEditStatus] = useState<MentorStatus>('REGISTERED');
-
   const [deleteTarget, setDeleteTarget] = useState<EditionMentor | null>(null);
 
   // Users with COMPANY_MANAGER role not already in this edition
@@ -77,16 +74,6 @@ export default function MentorsTab({
     }
   };
 
-  const handleEditStatus = async () => {
-    if (!editTarget) return;
-    try {
-      await onUpdateMentor(editTarget.id, { status: editStatus });
-      setEditTarget(null);
-    } catch (e) {
-      // handled
-    }
-  };
-
   const handleDelete = async () => {
     if (!deleteTarget) return;
     try {
@@ -96,16 +83,6 @@ export default function MentorsTab({
       // handled
     }
   };
-
-  const availableStatuses: MentorStatus[] = [
-    'REGISTERED',
-    'PENDING_VALIDATION',
-    'APPROVED',
-    'REJECTED',
-    'ASSIGNED',
-    'ACTIVE',
-    'FINISHED',
-  ];
 
   return (
     <Paper sx={{ p: 3, borderRadius: 2, border: '1px solid #E2E8F0', bgcolor: '#FFFFFF' }}>
@@ -173,12 +150,24 @@ export default function MentorsTab({
                     </TableCell>
                     {(canManage || canValidate) && (
                       <TableCell>
-                        {(canManage || canValidate) && (
+                        {(canManage || canValidate) && (m.status === 'REGISTERED' || m.status === 'REJECTED') && (
                           <IconButton
                             size="small"
-                            onClick={() => { setEditTarget(m); setEditStatus(m.status); }}
+                            onClick={() => onUpdateMentor(m.id, { status: 'APPROVED' })}
+                            title="Aprobar"
+                            sx={{ color: '#16A34A' }}
                           >
-                            <Edit fontSize="small" />
+                            <CheckCircle fontSize="small" />
+                          </IconButton>
+                        )}
+                        {canManage && m.status === 'REGISTERED' && (
+                          <IconButton
+                            size="small"
+                            onClick={() => onUpdateMentor(m.id, { status: 'REJECTED' })}
+                            title="Rechazar"
+                            sx={{ color: '#DC2626' }}
+                          >
+                            <Cancel fontSize="small" />
                           </IconButton>
                         )}
                         {canManage && (
@@ -240,34 +229,6 @@ export default function MentorsTab({
           <Button variant="contained" onClick={handleAddMentor} disabled={submitting || !selectedUserId}>
             {submitting ? 'Agregando...' : 'Agregar'}
           </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Dialogo Editar Estado */}
-      <Dialog open={!!editTarget} onClose={() => setEditTarget(null)} maxWidth="sm" fullWidth>
-        <DialogTitle>Cambiar Estado del Mentor</DialogTitle>
-        <DialogContent>
-          <Typography variant="body2" sx={{ mb: 2, pt: 1 }}>
-            Cambiar estado de <strong>{editTarget?.user?.firstName} {editTarget?.user?.lastName}</strong>:
-          </Typography>
-          <FormControl fullWidth>
-            <InputLabel>Estado</InputLabel>
-            <Select
-              value={editStatus}
-              label="Estado"
-              onChange={e => setEditStatus(e.target.value as MentorStatus)}
-            >
-              {availableStatuses.map(status => (
-                <MenuItem key={status} value={status}>
-                  {MENTOR_STATUS_LABELS[status]}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setEditTarget(null)}>Cancelar</Button>
-          <Button variant="contained" onClick={handleEditStatus}>Guardar</Button>
         </DialogActions>
       </Dialog>
 

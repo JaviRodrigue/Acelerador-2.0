@@ -5,6 +5,7 @@ const LABELS: Record<MentorStatus, string> = {
   [MentorStatus.REGISTERED]: 'Registrado',
   [MentorStatus.PENDING_VALIDATION]: 'Pendiente de validación',
   [MentorStatus.APPROVED]: 'Aprobado',
+  [MentorStatus.REJECTED]: 'Rechazado',
   [MentorStatus.ASSIGNED]: 'Asignado',
   [MentorStatus.ACTIVE]: 'Activo',
   [MentorStatus.FINISHED]: 'Finalizado',

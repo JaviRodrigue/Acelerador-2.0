@@ -43,9 +43,20 @@ export class EditionMentorService {
     return this.mentorRepository.save(mentor);
   }
 
-  findAll(editionId?: string): Promise<EditionMentor[]> {
+  findAll(
+    editionId?: string,
+    organizationId?: string,
+    requestUser?: { roles: string[]; organizationId?: string },
+  ): Promise<EditionMentor[]> {
     const where: any = {};
     if (editionId) where.editionId = editionId;
+
+    if (requestUser?.roles?.includes(UserRole.COMPANY_MANAGER)) {
+      where.organizationId = requestUser.organizationId;
+    } else if (organizationId) {
+      where.organizationId = organizationId;
+    }
+
     return this.mentorRepository.find({
       where,
       relations: {
@@ -132,7 +143,7 @@ export class EditionMentorService {
       MentorStatus.ACTIVE,
       MentorStatus.FINISHED,
     ];
-    const companyTransitions = [MentorStatus.PENDING_VALIDATION];
+    const companyTransitions = [MentorStatus.APPROVED, MentorStatus.REJECTED];
 
     let allowed: MentorStatus[] = [];
     if (requestUserRole === UserRole.ADMIN) {

@@ -3,16 +3,17 @@ import {
   Box, Typography, Button, TextField, Select, MenuItem, FormControl, InputLabel,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   Paper, Chip, IconButton, Dialog, DialogTitle, DialogContent, DialogActions,
-  CircularProgress,
+  CircularProgress, Tooltip,
 } from '@mui/material';
-import { Add, Edit, Delete } from '@mui/icons-material';
-import type { EditionMentor, MentorStatus, EnrollMentorDto } from '../types/mentor';
+import { Add, CheckCircle, Cancel, Delete } from '@mui/icons-material';
+import type { EditionMentor, EnrollMentorDto } from '../types/mentor';
 import type { Edition } from '../types/edition';
 import type { Organization } from '../types/organization';
 import { getMentors, enrollMentor, updateMentorStatus, deleteMentor } from '../api/mentors.service';
 import { getEditions } from '../api/editions.service';
 import { getAllOrganizations } from '../api/organizations.service';
 import { getApiError } from '../api/auth.service';
+import { useAuth } from '../hooks/useAuth';
 
 const MENTOR_STATUS_CFG: Record<string, { label: string; bg: string; color: string }> = {
   REGISTERED:         { label: 'Registrado',           bg: '#DBEAFE', color: '#1D4ED8' },
@@ -27,18 +28,20 @@ const MENTOR_STATUS_CFG: Record<string, { label: string; bg: string; color: stri
 const EMPTY_FORM = { firstName: '', lastName: '', email: '', organizationId: '', editionId: '' };
 
 export default function MentoresPage() {
+  const { user } = useAuth();
+  const isCompanyManager = user?.roles?.includes('COMPANY_MANAGER') ?? false;
+  const orgId = user?.organizationId ?? undefined;
+
   const [mentors, setMentors] = useState<EditionMentor[]>([]);
   const [editions, setEditions] = useState<Edition[]>([]);
   const [orgs, setOrgs] = useState<Organization[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingAction, setLoadingAction] = useState(false);
   const [error, setError] = useState('');
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [submitting, setSubmitting] = useState(false);
-
-  const [editTarget, setEditTarget] = useState<EditionMentor | null>(null);
-  const [editStatus, setEditStatus] = useState<MentorStatus>('REGISTERED');
 
   const [deleteTarget, setDeleteTarget] = useState<EditionMentor | null>(null);
 
@@ -46,7 +49,7 @@ export default function MentoresPage() {
     try {
       setError('');
       const [m, e, o] = await Promise.all([
-        getMentors(),
+        getMentors(undefined, isCompanyManager ? orgId : undefined),
         getEditions(),
         getAllOrganizations(),
       ]);
@@ -61,8 +64,9 @@ export default function MentoresPage() {
   };
 
   useEffect(() => {
+    if (!user) return;
     loadData();
-  }, []);
+  }, [user]);
 
   const editionMap = new Map(editions.map(e => [e.id, e.name]));
 
@@ -89,14 +93,27 @@ export default function MentoresPage() {
     }
   };
 
-  const handleEditStatus = async () => {
-    if (!editTarget) return;
+  const handleApprove = async (id: string) => {
+    setLoadingAction(true);
     try {
-      await updateMentorStatus(editTarget.id, editStatus);
-      setEditTarget(null);
+      await updateMentorStatus(id, 'APPROVED');
       await loadData();
     } catch (err) {
       setError(getApiError(err));
+    } finally {
+      setLoadingAction(false);
+    }
+  };
+
+  const handleReject = async (id: string) => {
+    setLoadingAction(true);
+    try {
+      await updateMentorStatus(id, 'REJECTED');
+      await loadData();
+    } catch (err) {
+      setError(getApiError(err));
+    } finally {
+      setLoadingAction(false);
     }
   };
 
@@ -122,15 +139,19 @@ export default function MentoresPage() {
   return (
     <Box sx={{ bgcolor: '#F8FAFC', minHeight: '100vh', p: 3 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#0F172A' }}>Mentores</Typography>
-        <Button
-          variant="contained"
-          startIcon={<Add />}
-          onClick={() => { setForm(EMPTY_FORM); setDialogOpen(true); }}
-          sx={{ bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}
-        >
-          Registrar mentor
-        </Button>
+        <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#0F172A' }}>
+          {isCompanyManager ? 'Mentores de mi organización' : 'Mentores'}
+        </Typography>
+        {!isCompanyManager && (
+          <Button
+            variant="contained"
+            startIcon={<Add />}
+            onClick={() => { setForm(EMPTY_FORM); setDialogOpen(true); }}
+            sx={{ bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}
+          >
+            Registrar mentor
+          </Button>
+        )}
       </Box>
 
       {error && <Typography color="error" sx={{ mb: 2 }}>{error}</Typography>}
@@ -167,8 +188,42 @@ export default function MentoresPage() {
                     />
                   </TableCell>
                   <TableCell>
-                    <IconButton size="small" onClick={() => { setEditTarget(m); setEditStatus(m.status); }}><Edit fontSize="small" /></IconButton>
-                    <IconButton size="small" onClick={() => setDeleteTarget(m)}><Delete fontSize="small" /></IconButton>
+                    {isCompanyManager ? (
+                      <>
+                        {(m.status === 'REGISTERED' || m.status === 'REJECTED') && (
+                          <Tooltip title="Aprobar">
+                            <IconButton size="small" onClick={() => handleApprove(m.id)} disabled={loadingAction} sx={{ color: '#16A34A' }}>
+                              <CheckCircle fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                        )}
+                        {m.status === 'REGISTERED' && (
+                          <Tooltip title="Rechazar">
+                            <IconButton size="small" onClick={() => handleReject(m.id)} disabled={loadingAction} sx={{ color: '#DC2626' }}>
+                              <Cancel fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        {(m.status === 'REGISTERED' || m.status === 'REJECTED') && (
+                          <Tooltip title="Aprobar">
+                            <IconButton size="small" onClick={() => handleApprove(m.id)} disabled={loadingAction} sx={{ color: '#16A34A' }}>
+                              <CheckCircle fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                        )}
+                        {m.status === 'REGISTERED' && (
+                          <Tooltip title="Rechazar">
+                            <IconButton size="small" onClick={() => handleReject(m.id)} disabled={loadingAction} sx={{ color: '#DC2626' }}>
+                              <Cancel fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                        )}
+                        <IconButton size="small" onClick={() => setDeleteTarget(m)}><Delete fontSize="small" /></IconButton>
+                      </>
+                    )}
                   </TableCell>
                 </TableRow>
               ))}
@@ -211,25 +266,6 @@ export default function MentoresPage() {
           <Button variant="contained" onClick={handleCreate} disabled={submitting || !form.firstName || !form.lastName || !form.email || !form.editionId}>
             {submitting ? 'Registrando...' : 'Registrar'}
           </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Edit status */}
-      <Dialog open={!!editTarget} onClose={() => setEditTarget(null)} maxWidth="sm" fullWidth>
-        <DialogTitle>Cambiar estado del mentor</DialogTitle>
-        <DialogContent>
-          <FormControl fullWidth sx={{ mt: 1 }}>
-            <InputLabel>Estado</InputLabel>
-            <Select value={editStatus} label="Estado" onChange={e => setEditStatus(e.target.value as MentorStatus)}>
-              {(Object.entries(MENTOR_STATUS_CFG) as [string, typeof MENTOR_STATUS_CFG[string]][]).map(([key, cfg]) => (
-                <MenuItem key={key} value={key}>{cfg.label}</MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setEditTarget(null)}>Cancelar</Button>
-          <Button variant="contained" onClick={handleEditStatus}>Guardar</Button>
         </DialogActions>
       </Dialog>
 

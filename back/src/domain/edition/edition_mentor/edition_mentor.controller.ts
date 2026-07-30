@@ -52,16 +52,27 @@ export class EditionMentorController {
   }
 
   @Get()
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.COMPANY_MANAGER)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Find all edition mentors' })
   @ApiQuery({ name: 'editionId', required: false, type: String })
+  @ApiQuery({ name: 'organizationId', required: false, type: String })
   @ApiResponse({
     status: 200,
     description: 'Edition mentors returned successfully',
   })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  findAll(@Query('editionId') editionId?: string) {
-    return this.editionMentorService.findAll(editionId);
+  findAll(
+    @Query('editionId') editionId?: string,
+    @Query('organizationId') organizationId?: string,
+    @Request() req?,
+  ) {
+    return this.editionMentorService.findAll(
+      editionId,
+      organizationId,
+      req?.user,
+    );
   }
 
   @Get('active-edition')

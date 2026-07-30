@@ -169,7 +169,7 @@ export default function ParticipantsTab({
                     </TableCell>
                     {(canManage || canValidate) && (
                       <TableCell>
-                        {(canManage || canValidate) && (
+                        {!isConvocatoria && (canManage || canValidate) && (
                           <IconButton
                             size="small"
                             onClick={() => { setEditTarget(p); setEditStatus(p.status); }}
