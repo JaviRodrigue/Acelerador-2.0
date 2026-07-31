@@ -626,19 +626,19 @@ export class SeedService implements OnApplicationBootstrap {
           title: 'App de reciclaje inteligente',
           description: 'Aplicación móvil con IA para clasificación de residuos',
           editionId: createdEditions[1].id,
-          status: ProjectStatus.ASSIGNED,
+          status: ProjectStatus.AVAILABLE,
         },
         {
           title: 'Plataforma de mentorías virtuales',
           description: 'Sistema de emparejamiento y seguimiento de mentorías',
           editionId: createdEditions[1].id,
-          status: ProjectStatus.ASSIGNED,
+          status: ProjectStatus.AVAILABLE,
         },
         {
           title: 'Sistema de gestión de huertos urbanos',
           description: 'Dashboard para monitorear huertos y cosechas',
           editionId: createdEditions[1].id,
-          status: ProjectStatus.IN_DEVELOPMENT,
+          status: ProjectStatus.AVAILABLE,
         },
         {
           title: 'App de voluntariado corporativo',

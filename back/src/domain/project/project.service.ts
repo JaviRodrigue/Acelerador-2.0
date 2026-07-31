@@ -10,8 +10,9 @@ import { Project } from './entities/project.entity';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { ProjectResponseDto } from './dto/project-response.dto';
-import { ProjectStatus } from '../../database/enums';
+import { ProjectStatus, EditionStatus } from '../../database/enums';
 import { Team } from '../team/team/entities/team.entity';
+import { Edition } from '../edition/edition/entities/edition.entity';
 
 @Injectable()
 export class ProjectService {
@@ -20,6 +21,8 @@ export class ProjectService {
     private readonly projectRepository: Repository<Project>,
     @InjectRepository(Team)
     private readonly teamRepository: Repository<Team>,
+    @InjectRepository(Edition)
+    private readonly editionRepository: Repository<Edition>,
   ) {}
 
   async create(dto: CreateProjectDto): Promise<Project> {
@@ -107,6 +110,17 @@ export class ProjectService {
       where: { id: projectId },
     });
     if (!project) throw new NotFoundException('Proyecto no encontrado');
+
+    const edition = await this.editionRepository.findOne({
+      where: { id: project.editionId },
+    });
+    if (!edition) throw new NotFoundException('Edición no encontrada');
+
+    if (edition.status !== EditionStatus.TEAM_FORMING) {
+      throw new BadRequestException(
+        'Solo se pueden asignar proyectos a equipos durante la fase de armado de equipos',
+      );
+    }
 
     const team = await this.teamRepository.findOne({ where: { id: teamId } });
     if (!team) throw new NotFoundException('Equipo no encontrado');
