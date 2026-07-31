@@ -54,6 +54,7 @@ const EquiposPage: React.FC = () => {
 
   const [editions, setEditions] = useState<Edition[]>([]);
   const [selectedEditionId, setSelectedEditionId] = useState<string>('');
+  const selectedEdition = editions.find(e => e.id === selectedEditionId);
 
   // Create/Edit team dialog
   const [teamDialogOpen, setTeamDialogOpen] = useState<'create' | 'edit' | null>(null);
@@ -202,7 +203,7 @@ const EquiposPage: React.FC = () => {
         <Typography variant="h4" component="h1" sx={{ fontWeight: 'bold' }}>
           {(isParticipant || isMentor) ? 'Mis Equipos' : 'Equipos'}
         </Typography>
-        {isAdmin && (
+        {isAdmin && selectedEdition?.status === 'TEAM_FORMING' && (
           <Button
             variant="contained"
             startIcon={<Add />}

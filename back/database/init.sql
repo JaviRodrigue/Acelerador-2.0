@@ -189,4 +189,8 @@ CREATE TABLE migrations (
 );
 
 INSERT INTO migrations (timestamp, name)
-VALUES (1780444800000, 'UpdateSystemEnums1780444800000');
+VALUES 
+  (1770000000000, 'InitialSchema1770000000000'),
+  (1780444800000, 'UpdateSystemEnums1780444800000'),
+  (1782213784093, 'CreateMilestones1782213784093'),
+  (1782606100000, 'AddRefreshTokenToUser1782606100000');

@@ -8,8 +8,18 @@ export class UpdateEditionStatus1785295780268 implements MigrationInterface {
         await queryRunner.query(`ALTER TABLE "followups" DROP CONSTRAINT "followups_author_id_fkey"`);
         await queryRunner.query(`DROP INDEX "public"."milestones_edition_id_date_idx"`);
         await queryRunner.query(`DROP INDEX "public"."team_messages_team_id_idx"`);
-        await queryRunner.query(`ALTER TYPE "public"."project_status" ADD VALUE 'REJECTED'`);
-        await queryRunner.query(`ALTER TYPE "public"."participant_status" ADD VALUE 'INACTIVE'`);
+        await queryRunner.query(`
+          DO $$ BEGIN
+            ALTER TYPE "public"."project_status" ADD VALUE 'REJECTED';
+          EXCEPTION WHEN duplicate_object THEN NULL;
+          END $$;
+        `);
+        await queryRunner.query(`
+          DO $$ BEGIN
+            ALTER TYPE "public"."participant_status" ADD VALUE 'INACTIVE';
+          EXCEPTION WHEN duplicate_object THEN NULL;
+          END $$;
+        `);
         await queryRunner.query(`ALTER TYPE "public"."edition_status" RENAME TO "edition_status_old"`);
         await queryRunner.query(`CREATE TYPE "public"."edition_status" AS ENUM('PLANNED', 'OPEN', 'TEAM_FORMING', 'EXECUTION', 'CLOSING', 'FINISHED', 'ARCHIVED')`);
         await queryRunner.query(`ALTER TABLE "editions" ALTER COLUMN "status" DROP DEFAULT`);
@@ -19,7 +29,7 @@ export class UpdateEditionStatus1785295780268 implements MigrationInterface {
         await queryRunner.query(`ALTER TYPE "public"."team_status" RENAME TO "team_status_old"`);
         await queryRunner.query(`CREATE TYPE "public"."team_status" AS ENUM('FORMING', 'ACTIVE', 'FINISHED')`);
         await queryRunner.query(`ALTER TABLE "teams" ALTER COLUMN "status" DROP DEFAULT`);
-        await queryRunner.query(`ALTER TABLE "teams" ALTER COLUMN "status" TYPE "public"."team_status" USING "status"::"text"::"public"."team_status"`);
+        await queryRunner.query(`ALTER TABLE "teams" ALTER COLUMN "status" TYPE "public"."team_status" USING (CASE WHEN "status"::text = 'WITH_ALERTS' THEN 'ACTIVE' ELSE "status"::text END)::"public"."team_status"`);
         await queryRunner.query(`ALTER TABLE "teams" ALTER COLUMN "status" SET DEFAULT 'FORMING'`);
         await queryRunner.query(`DROP TYPE "public"."team_status_old"`);
         await queryRunner.query(`ALTER TABLE "followups" DROP COLUMN "category"`);

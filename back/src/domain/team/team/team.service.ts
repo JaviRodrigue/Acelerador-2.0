@@ -7,8 +7,9 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, In } from 'typeorm';
-import { TeamStatus, UserRole, ParticipantStatus } from '../../../database/enums';
+import { TeamStatus, UserRole, ParticipantStatus, EditionStatus } from '../../../database/enums';
 import { Team } from './entities/team.entity';
+import { Edition } from '../../edition/edition/entities/edition.entity';
 import { CreateTeamDto } from './dto/create-team.dto';
 import { UpdateTeamDto } from './dto/update-team.dto';
 import { TeamDetailResponseDto } from './dto/team-detail-response.dto';
@@ -41,6 +42,8 @@ export class TeamService {
     private readonly editionParticipantRepository: Repository<EditionParticipant>,
     @InjectRepository(EditionMentor)
     private readonly editionMentorRepository: Repository<EditionMentor>,
+    @InjectRepository(Edition)
+    private readonly editionRepository: Repository<Edition>,
   ) {}
 
   create(createTeamDto: CreateTeamDto) {
@@ -256,6 +259,20 @@ export class TeamService {
   }
 
   async createTeam(dto: CreateTeamAdminDto): Promise<CreateTeamResponseDto> {
+    const edition = await this.editionRepository.findOne({
+      where: { id: dto.editionId },
+    });
+
+    if (!edition) {
+      throw new NotFoundException('Edición no encontrada');
+    }
+
+    if (edition.status !== EditionStatus.TEAM_FORMING) {
+      throw new BadRequestException(
+        'Solo se pueden crear equipos durante la fase de armado de equipos',
+      );
+    }
+
     const existing = await this.teamRepository.findOne({
       where: { name: dto.name, editionId: dto.editionId },
     });
