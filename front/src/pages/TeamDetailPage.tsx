@@ -11,6 +11,8 @@ import { getTeam, assignParticipant, removeParticipant, assignMentor, removeMent
 import { getParticipants, updateParticipantStatus } from '../api/participants.service';
 import { getMentors } from '../api/mentors.service';
 import { getProjects, assignProjectToTeam } from '../api/projects.service';
+import { getEdition } from '../api/editions.service';
+import type { EditionStatus } from '../types/edition';
 import TeamForum from '../components/equipos/TeamForum';
 import { getApiError } from '../api/auth.service';
 import type { TeamDetail, TeamStatus } from '../types/team';
@@ -58,6 +60,9 @@ export default function TeamDetailPage() {
 
   const [participantLoading, setParticipantLoading] = useState<Record<string, boolean>>({});
 
+  // Edition phase
+  const [editionStatus, setEditionStatus] = useState<EditionStatus | null>(null);
+
   // Project assignment
   const [assignOpen, setAssignOpen] = useState(false);
   const [assignProjectId, setAssignProjectId] = useState('');
@@ -74,14 +79,16 @@ export default function TeamDetailPage() {
         setTeam(data);
         const editionId = data.editionId;
         if (editionId) {
-          const [parts, ments, projs] = await Promise.all([
+          const [parts, ments, projs, editionData] = await Promise.all([
             getParticipants(editionId, isMentor ? user?.organizationId ?? undefined : undefined).catch(() => []),
             getMentors(editionId).catch(() => []),
             getProjects(editionId).catch(() => []),
+            getEdition(editionId).catch(() => null),
           ]);
           setAllParticipants(parts);
           setAllMentors(ments);
           setAllProjects(projs);
+          if (editionData) setEditionStatus(editionData.status);
         }
       })
       .catch(e => setError(getApiError(e)))
@@ -246,9 +253,13 @@ export default function TeamDetailPage() {
                     Ver proyecto
                   </Button>
                   {canManage && (
-                    <Button size="small" variant="outlined" onClick={() => { setAssignOpen(true); setAssignProjectId(''); }}>
-                      Cambiar proyecto
-                    </Button>
+                    <Tooltip title={editionStatus !== 'TEAM_FORMING' ? 'Solo se pueden asignar proyectos durante la fase de armado de equipos' : ''} arrow>
+                      <span>
+                        <Button size="small" variant="outlined" onClick={() => { setAssignOpen(true); setAssignProjectId(''); }} disabled={editionStatus !== 'TEAM_FORMING'}>
+                          Cambiar proyecto
+                        </Button>
+                      </span>
+                    </Tooltip>
                   )}
                 </Box>
               </Box>
@@ -256,9 +267,13 @@ export default function TeamDetailPage() {
               <Box>
                 <Typography variant="body1" color="text.secondary" sx={{ mb: 1 }}>Sin proyecto asignado</Typography>
                 {canManage && (
-                  <Button size="small" variant="outlined" onClick={() => { setAssignOpen(true); setAssignProjectId(''); }}>
-                    Asignar proyecto
-                  </Button>
+                  <Tooltip title={editionStatus !== 'TEAM_FORMING' ? 'Solo se pueden asignar proyectos durante la fase de armado de equipos' : ''} arrow>
+                    <span>
+                      <Button size="small" variant="outlined" onClick={() => { setAssignOpen(true); setAssignProjectId(''); }} disabled={editionStatus !== 'TEAM_FORMING'}>
+                        Asignar proyecto
+                      </Button>
+                    </span>
+                  </Tooltip>
                 )}
               </Box>
             )}

@@ -30,9 +30,14 @@ const StatusChip: React.FC<StatusChipProps> = ({ status, active }) => {
   
   const finalStatus = resolveStatus(status, active);
   
-  // Mapeo directo del estado a los colores del tema
-  const statusKey = finalStatus.toLowerCase() as keyof typeof theme.palette.status;
-  const statusStyle = theme.palette.status[statusKey] || theme.palette.status.planificación;
+  // Normalizar el estado para la búsqueda en la paleta del tema
+  const rawKey = finalStatus.toLowerCase();
+  const normalizedKey = rawKey.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+  const statusStyle =
+    theme.palette.status[rawKey] ||
+    theme.palette.status[normalizedKey] ||
+    theme.palette.status.inactivo;
 
   return (
     <Chip
