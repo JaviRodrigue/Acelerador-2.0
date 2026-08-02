@@ -356,7 +356,7 @@ export default function TeamDetailPage() {
                         size="small"
                         sx={{ bgcolor: colorCfg.bg, color: colorCfg.color, fontWeight: 600, fontSize: 11 }}
                       />
-                      {canManage && ps === 'ACTIVE' && (
+                      {isMentor && (ps === 'ACTIVE' || ps === 'ASSIGNED' || ps === 'APPROVED') && (
                         <Tooltip title="Dar de baja al participante">
                           <span>
                             <Button size="small" variant="outlined" color="warning" startIcon={<Block />}
@@ -367,7 +367,7 @@ export default function TeamDetailPage() {
                           </span>
                         </Tooltip>
                       )}
-                      {canManage && ps === 'INACTIVE' && (
+                      {isMentor && ps === 'INACTIVE' && (
                         <Tooltip title="Reactivar participante">
                           <span>
                             <Button size="small" variant="outlined" color="primary" startIcon={<RestartAlt />}
@@ -383,11 +383,7 @@ export default function TeamDetailPage() {
                           Finalizado
                         </Typography>
                       )}
-                      {isAdmin && (
-                        <IconButton size="small" color="error" onClick={() => handleRemoveParticipant(p.id)} title="Quitar participante">
-                          <Close fontSize="small" />
-                        </IconButton>
-                      )}
+
                     </Box>
                   );
                 })}
