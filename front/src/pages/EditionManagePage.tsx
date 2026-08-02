@@ -315,7 +315,7 @@ export default function EditionManagePage() {
   const tabs = [
     { label: 'General', show: true },
     { label: 'Proyectos', show: true },
-    { label: 'Hitos', show: isPlanned || isOpen || isTeamForming },
+    { label: 'Hitos', show: true },
     { label: 'Participantes', show: isOpen || isTeamForming || isExecution || isClosing || isFinished || isReadOnly },
     { label: 'Mentores', show: isOpen || isTeamForming || isExecution || isClosing || isFinished || isReadOnly },
     { label: 'Equipos', show: isTeamForming || isExecution || isClosing || isFinished || isReadOnly },
@@ -406,7 +406,7 @@ export default function EditionManagePage() {
               <MilestonesTab
                 editionId={id!}
                 milestones={milestones}
-                canManage={isPlanned}
+                canManage={!isReadOnly}
                 onRefreshMilestones={handleRefreshMilestones}
                 editionStartDate={edition.startDate}
                 editionEndDate={edition.endDate}
