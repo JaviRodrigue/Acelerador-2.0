@@ -29,8 +29,12 @@ function formatDate(iso: string) {
 
 const EMPTY_FORM = { name: '', description: '', startDate: '', endDate: '' };
 
+import { useAuth } from '../hooks/useAuth';
+
 export default function EdicionesPage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const isAdmin = user?.roles?.includes('ADMIN') ?? false;
   const [items, setItems] = useState<EditionHistoryItem[]>([]);
   const [currentEdition, setCurrentEdition] = useState<EditionInfo | null>(null);
   const [loading, setLoading] = useState(true);
@@ -176,14 +180,16 @@ export default function EdicionesPage() {
     <Box sx={{ bgcolor: '#F8FAFC', minHeight: '100vh', p: 3 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#0F172A' }}>Ediciones</Typography>
-        <Button
-          variant="contained"
-          startIcon={<Add />}
-          onClick={() => setDialogOpen(true)}
-          sx={{ bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}
-        >
-          Nueva edición
-        </Button>
+        {isAdmin && (
+          <Button
+            variant="contained"
+            startIcon={<Add />}
+            onClick={() => setDialogOpen(true)}
+            sx={{ bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}
+          >
+            Nueva edición
+          </Button>
+        )}
       </Box>
 
       {error && <Typography color="error" sx={{ mb: 2 }}>{error}</Typography>}

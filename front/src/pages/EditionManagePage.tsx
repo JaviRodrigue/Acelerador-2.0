@@ -44,6 +44,7 @@ export default function EditionManagePage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const isAdmin = user?.roles?.includes('ADMIN') ?? false;
   const isMentor = user?.roles?.includes('MENTOR');
 
   const [loading, setLoading] = useState(true);
@@ -361,6 +362,7 @@ export default function EditionManagePage() {
       <PhaseStepperHeader
         status={status}
         onOpenTransitionDialog={handleOpenTransitionDialog}
+        isAdmin={isAdmin}
       />
 
       {/* Tabs with phase-based visibility */}
@@ -382,7 +384,7 @@ export default function EditionManagePage() {
             return (
               <GeneralTab
                 edition={edition}
-                isReadOnly={!isPlanned || isReadOnly}
+                isReadOnly={!isAdmin || !isPlanned || isReadOnly}
                 onSaveEdition={handleSaveEdition}
               />
             );
@@ -392,9 +394,9 @@ export default function EditionManagePage() {
                 editionId={id!}
                 projects={projects}
                 teams={teams}
-                isReadOnly={isReadOnly}
-                canManage={isPlanned}
-                canAssignToTeam={isTeamForming}
+                isReadOnly={!isAdmin || isReadOnly}
+                canManage={isAdmin && isPlanned}
+                canAssignToTeam={isAdmin && isTeamForming}
                 onCreateProject={handleCreateProject}
                 onUpdateProject={handleUpdateProject}
                 onDeleteProject={handleDeleteProject}
@@ -406,7 +408,7 @@ export default function EditionManagePage() {
               <MilestonesTab
                 editionId={id!}
                 milestones={milestones}
-                canManage={isPlanned}
+                canManage={isAdmin && isPlanned}
                 onRefreshMilestones={handleRefreshMilestones}
                 editionStartDate={edition.startDate}
                 editionEndDate={edition.endDate}
@@ -419,8 +421,8 @@ export default function EditionManagePage() {
                 participants={participants}
                 users={users}
                 orgs={orgs}
-                canManage={isOpen || isTeamForming}
-                canValidate={isOpen || isTeamForming}
+                canManage={isAdmin && (isOpen || isTeamForming)}
+                canValidate={isAdmin && (isOpen || isTeamForming)}
                 isConvocatoria={isOpen}
                 onCreateParticipant={handleCreateParticipant}
                 onUpdateParticipant={handleUpdateParticipant}
@@ -434,8 +436,8 @@ export default function EditionManagePage() {
                 mentors={mentorsList}
                 users={users}
                 orgs={orgs}
-                canManage={isOpen || isTeamForming}
-                canValidate={isOpen || isTeamForming}
+                canManage={isAdmin && (isOpen || isTeamForming)}
+                canValidate={isAdmin && (isOpen || isTeamForming)}
                 isConvocatoria={isOpen}
                 onAddMentor={handleAddMentor}
                 onUpdateMentor={handleUpdateMentor}
@@ -449,9 +451,9 @@ export default function EditionManagePage() {
                 teams={teams}
                 participants={participants}
                 mentors={mentorsList}
-                canManage={isTeamForming}
-                canAssignParticipants={isTeamForming}
-                canAssignMentors={isTeamForming}
+                canManage={isAdmin && isTeamForming}
+                canAssignParticipants={isAdmin && isTeamForming}
+                canAssignMentors={isAdmin && isTeamForming}
                 onCreateTeam={handleCreateTeam}
                 onUpdateTeam={handleUpdateTeam}
                 onDeleteTeam={handleDeleteTeam}

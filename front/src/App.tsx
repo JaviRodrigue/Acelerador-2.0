@@ -48,7 +48,7 @@ const DashboardLayout = () => (
 
 const ROUTE_ROLES: Record<string, string[]> = {
   '/participantes': ['MENTOR'],
-  '/ediciones': ['ADMIN'],
+  '/ediciones': ['ADMIN', 'COMPANY_MANAGER', 'NGO_MANAGER'],
   '/ongs': ['ADMIN', 'NGO_MANAGER'],
   '/validar-participantes': ['NGO_MANAGER'],
   '/usuarios': ['ADMIN'],

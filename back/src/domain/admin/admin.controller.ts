@@ -59,8 +59,9 @@ export class AdminController {
   }
 
   @Post('enroll-mentor')
+  @Roles(UserRole.ADMIN, UserRole.NGO_MANAGER, UserRole.COMPANY_MANAGER)
   @ApiOperation({
-    summary: 'Inscribe a un nuevo mentor a través de una ONG o Admin',
+    summary: 'Inscribe a un nuevo mentor a través de una Empresa, ONG o Admin',
   })
   enrollMentor(
     @Body() dto: EnrollMentorDto,

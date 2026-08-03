@@ -7,7 +7,7 @@ const drawerWidth = 240;
 
 const ROLE_ACCESS: Record<string, string[]> = {
   Dashboard:    ['ADMIN', 'PARTICIPANT', 'MENTOR', 'NGO_MANAGER', 'COMPANY_MANAGER', 'JUDGE'],
-  Ediciones:    ['ADMIN'],
+  Ediciones:    ['ADMIN', 'COMPANY_MANAGER', 'NGO_MANAGER'],
   ONGs:         ['ADMIN'],
   usuariosAdmin: ['ADMIN'],
   usuariosNGO:  ['NGO_MANAGER'],
