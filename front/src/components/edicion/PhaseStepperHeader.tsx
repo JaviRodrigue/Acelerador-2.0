@@ -155,11 +155,13 @@ interface PhaseStepperHeaderProps {
   status: EditionStatus;
   onOpenTransitionDialog: () => void;
   isSavingGeneral?: boolean;
+  isAdmin?: boolean;
 }
 
 export default function PhaseStepperHeader({
   status,
   onOpenTransitionDialog,
+  isAdmin = true,
 }: PhaseStepperHeaderProps) {
   const currentPhase = PHASES_CONFIG[status] ?? PHASES_CONFIG.PLANNED;
 
@@ -263,7 +265,7 @@ export default function PhaseStepperHeader({
           </Box>
         </Box>
 
-        {currentPhase.nextStatus && currentPhase.nextButtonText && (
+        {isAdmin && currentPhase.nextStatus && currentPhase.nextButtonText && (
           <Button
             variant="contained"
             size="large"

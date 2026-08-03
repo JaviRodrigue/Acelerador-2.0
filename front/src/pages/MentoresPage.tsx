@@ -71,14 +71,15 @@ export default function MentoresPage() {
   const editionMap = new Map(editions.map(e => [e.id, e.name]));
 
   const handleCreate = async () => {
-    if (!form.firstName || !form.lastName || !form.email || !form.editionId) return;
+    const targetOrgId = isCompanyManager ? (orgId || form.organizationId) : form.organizationId;
+    if (!form.firstName || !form.lastName || !form.email || !form.editionId || !targetOrgId) return;
     setSubmitting(true);
     try {
       const dto: EnrollMentorDto = {
         firstName: form.firstName,
         lastName: form.lastName,
         email: form.email,
-        organizationId: form.organizationId || form.editionId,
+        organizationId: targetOrgId,
         editionId: form.editionId,
         password: '12345678',
       };
@@ -142,16 +143,14 @@ export default function MentoresPage() {
         <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#0F172A' }}>
           {isCompanyManager ? 'Mentores de mi organización' : 'Mentores'}
         </Typography>
-        {!isCompanyManager && (
-          <Button
-            variant="contained"
-            startIcon={<Add />}
-            onClick={() => { setForm(EMPTY_FORM); setDialogOpen(true); }}
-            sx={{ bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}
-          >
-            Registrar mentor
-          </Button>
-        )}
+        <Button
+          variant="contained"
+          startIcon={<Add />}
+          onClick={() => { setForm({ ...EMPTY_FORM, organizationId: orgId ?? '' }); setDialogOpen(true); }}
+          sx={{ bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}
+        >
+          Inscribir mentor
+        </Button>
       </Box>
 
       {error && <Typography color="error" sx={{ mb: 2 }}>{error}</Typography>}
@@ -170,63 +169,54 @@ export default function MentoresPage() {
                 <TableCell>Organización</TableCell>
                 <TableCell>Edición</TableCell>
                 <TableCell>Estado</TableCell>
-                <TableCell>Acciones</TableCell>
+                <TableCell align="center">Acciones</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {mentors.map(m => (
-                <TableRow key={m.id}>
-                  <TableCell>{m.user ? `${m.user.firstName} ${m.user.lastName}` : '—'}</TableCell>
-                  <TableCell>{m.user?.email ?? '—'}</TableCell>
-                  <TableCell>{m.organization?.name ?? '—'}</TableCell>
-                  <TableCell>{editionMap.get(m.editionId) ?? m.editionId.slice(0, 8)}</TableCell>
-                  <TableCell>
-                    <Chip
-                      label={MENTOR_STATUS_CFG[m.status]?.label ?? m.status}
-                      size="small"
-                      sx={{ bgcolor: MENTOR_STATUS_CFG[m.status]?.bg ?? '#F1F5F9', color: MENTOR_STATUS_CFG[m.status]?.color ?? '#475569', fontWeight: 600 }}
-                    />
-                  </TableCell>
-                  <TableCell>
-                    {isCompanyManager ? (
-                      <>
-                        {(m.status === 'REGISTERED' || m.status === 'REJECTED') && (
-                          <Tooltip title="Aprobar">
+              {mentors.map(m => {
+                const canApprove = m.status === 'REGISTERED' || m.status === 'PENDING_VALIDATION' || m.status === 'REJECTED';
+                const canReject = m.status === 'REGISTERED' || m.status === 'PENDING_VALIDATION' || m.status === 'APPROVED';
+                return (
+                  <TableRow key={m.id}>
+                    <TableCell>{m.user ? `${m.user.firstName} ${m.user.lastName}` : '—'}</TableCell>
+                    <TableCell>{m.user?.email ?? '—'}</TableCell>
+                    <TableCell>{m.organization?.name ?? '—'}</TableCell>
+                    <TableCell>{editionMap.get(m.editionId) ?? m.editionId.slice(0, 8)}</TableCell>
+                    <TableCell>
+                      <Chip
+                        label={MENTOR_STATUS_CFG[m.status]?.label ?? m.status}
+                        size="small"
+                        sx={{ bgcolor: MENTOR_STATUS_CFG[m.status]?.bg ?? '#F1F5F9', color: MENTOR_STATUS_CFG[m.status]?.color ?? '#475569', fontWeight: 600 }}
+                      />
+                    </TableCell>
+                    <TableCell align="center">
+                      <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'center', alignItems: 'center' }}>
+                        {canApprove && (
+                          <Tooltip title="Aprobar mentor">
                             <IconButton size="small" onClick={() => handleApprove(m.id)} disabled={loadingAction} sx={{ color: '#16A34A' }}>
                               <CheckCircle fontSize="small" />
                             </IconButton>
                           </Tooltip>
                         )}
-                        {m.status === 'REGISTERED' && (
-                          <Tooltip title="Rechazar">
+                        {canReject && (
+                          <Tooltip title="Rechazar / Revocar mentor">
                             <IconButton size="small" onClick={() => handleReject(m.id)} disabled={loadingAction} sx={{ color: '#DC2626' }}>
                               <Cancel fontSize="small" />
                             </IconButton>
                           </Tooltip>
                         )}
-                      </>
-                    ) : (
-                      <>
-                        {(m.status === 'REGISTERED' || m.status === 'REJECTED') && (
-                          <Tooltip title="Aprobar">
-                            <IconButton size="small" onClick={() => handleApprove(m.id)} disabled={loadingAction} sx={{ color: '#16A34A' }}>
-                              <CheckCircle fontSize="small" />
+                        {!isCompanyManager && (
+                          <Tooltip title="Eliminar de edición">
+                            <IconButton size="small" onClick={() => setDeleteTarget(m)}>
+                              <Delete fontSize="small" />
                             </IconButton>
                           </Tooltip>
                         )}
-                        {m.status === 'REGISTERED' && (
-                          <Tooltip title="Rechazar">
-                            <IconButton size="small" onClick={() => handleReject(m.id)} disabled={loadingAction} sx={{ color: '#DC2626' }}>
-                              <Cancel fontSize="small" />
-                            </IconButton>
-                          </Tooltip>
-                        )}
-                        <IconButton size="small" onClick={() => setDeleteTarget(m)}><Delete fontSize="small" /></IconButton>
-                      </>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
+                      </Box>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </TableContainer>
@@ -242,7 +232,7 @@ export default function MentoresPage() {
             <TextField label="Email" type="email" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} fullWidth required />
             <FormControl fullWidth>
               <InputLabel>Organización</InputLabel>
-              <Select value={form.organizationId} label="Organización" onChange={e => setForm(f => ({ ...f, organizationId: e.target.value }))}>
+              <Select value={form.organizationId || orgId || ''} label="Organización" disabled={isCompanyManager} onChange={e => setForm(f => ({ ...f, organizationId: e.target.value }))}>
                 {orgs.map(o => (
                   <MenuItem key={o.id} value={o.id}>{o.name}</MenuItem>
                 ))}
