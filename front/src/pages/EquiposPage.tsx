@@ -11,21 +11,10 @@ import TeamCard from '../components/equipos/TeamCard';
 import { getTeams, getMyTeams, createTeam, updateTeam, deleteTeam } from '../api/teams.service';
 import { getCurrentEdition, getEditions } from '../api/editions.service';
 import { getApiError } from '../api/auth.service';
-import type { Team, TeamMine, TeamStatus, CreateTeamDto, UpdateTeamDto as UpdateTeamDtoType } from '../types/team';
-import { TEAM_STATUS_LABELS } from '../types/team';
+import type { Team, TeamMine, CreateTeamDto, UpdateTeamDto as UpdateTeamDtoType } from '../types/team';
 import type { Edition } from '../types/edition';
 
-const TEAM_STATUS_CFG: Record<TeamStatus, { bg: string; color: string }> = {
-  FORMING:     { bg: '#DBEAFE', color: '#1D4ED8' },
-  ACTIVE:      { bg: '#DCFCE7', color: '#16A34A' },
-  FINISHED:    { bg: '#F1F5F9', color: '#475569' },
-};
 
-const TEAM_ALLOWED_TRANSITIONS: Record<TeamStatus, TeamStatus[]> = {
-  FORMING:     ['ACTIVE'],
-  ACTIVE:      ['FINISHED'],
-  FINISHED:    [],
-};
 
 const mapTeamMineToTeam = (tm: TeamMine): Team => ({
   id: tm.id,
@@ -60,7 +49,6 @@ const EquiposPage: React.FC = () => {
   const [teamDialogOpen, setTeamDialogOpen] = useState<'create' | 'edit' | null>(null);
   const [editingTeam, setEditingTeam] = useState<Team | null>(null);
   const [teamForm, setTeamForm] = useState({ name: '' });
-  const [teamStatus, setTeamStatus] = useState<TeamStatus>('FORMING');
   const [teamSubmitting, setTeamSubmitting] = useState(false);
 
   // Delete team
@@ -145,7 +133,6 @@ const EquiposPage: React.FC = () => {
   const openEditTeam = (t: Team) => {
     setEditingTeam(t);
     setTeamForm({ name: t.name });
-    setTeamStatus(t.status);
     setTeamDialogOpen('edit');
   };
 
@@ -157,7 +144,7 @@ const EquiposPage: React.FC = () => {
         const dto: CreateTeamDto = { name: teamForm.name, editionId: selectedEditionId };
         await createTeam(dto);
       } else if (teamDialogOpen === 'edit' && editingTeam) {
-        const dto: UpdateTeamDtoType = { name: teamForm.name, status: teamStatus };
+        const dto: UpdateTeamDtoType = { name: teamForm.name };
         await updateTeam(editingTeam.id, dto);
       }
       setTeamDialogOpen(null);
@@ -301,20 +288,6 @@ const EquiposPage: React.FC = () => {
               required
               autoFocus
             />
-            {teamDialogOpen === 'edit' && (
-              <FormControl fullWidth>
-                <InputLabel>Estado</InputLabel>
-                <Select
-                  value={teamStatus}
-                  label="Estado"
-                  onChange={e => setTeamStatus(e.target.value as TeamStatus)}
-                >
-                  {(editingTeam ? TEAM_ALLOWED_TRANSITIONS[editingTeam.status] ?? [] : Object.keys(TEAM_STATUS_CFG) as TeamStatus[]).map(key => (
-                    <MenuItem key={key} value={key}>{TEAM_STATUS_LABELS[key]}</MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            )}
           </Box>
         </DialogContent>
         <DialogActions>

@@ -4,8 +4,10 @@ import {
   TableHead, TableRow, Paper, Button, Chip, CircularProgress,
   Dialog, DialogTitle, DialogContent, DialogActions,
   TextField, Select, MenuItem, FormControl, InputLabel, IconButton, Switch, FormControlLabel,
-  Tabs, Tab, TablePagination, LinearProgress,
+  Tabs, Tab, TablePagination, LinearProgress, Tooltip,
 } from '@mui/material';
+import { getCurrentEdition } from '../api/editions.service';
+import type { EditionStatus } from '../types/edition';
 import { Add, Edit, Delete, Visibility } from '@mui/icons-material';
 import type { Organization, OrganizationType, CreateOrganizationDto, CreateOrganizationReferentDto } from '../types/organization';
 import { ORG_TYPE_LABELS, ORG_TYPE_COLORS, ORG_MEMBER_ROLE_LABELS } from '../types/organization';
@@ -34,6 +36,7 @@ export default function OrganizacionesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  const [currentEditionStatus, setCurrentEditionStatus] = useState<EditionStatus | null>(null);
   const [activeTab, setActiveTab] = useState(0);
 
   const [page, setPage] = useState(0);
@@ -85,6 +88,9 @@ export default function OrganizacionesPage() {
 
   useEffect(() => {
     fetchOrgs();
+    getCurrentEdition()
+      .then(ed => setCurrentEditionStatus(ed.status))
+      .catch(() => setCurrentEditionStatus(null));
   }, [fetchOrgs]);
 
   const handleChangePage = (_: unknown, newPage: number) => {
@@ -269,14 +275,19 @@ export default function OrganizacionesPage() {
         <Typography variant="h4" sx={{ fontWeight: 700, color: '#0F172A' }}>
           Organizaciones
         </Typography>
-        <Button
-          variant="contained"
-          startIcon={<Add />}
-          onClick={handleOpenCreate}
-          sx={{ bgcolor: '#6366F1', borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
-        >
-          + Registrar organización
-        </Button>
+        <Tooltip title={currentEditionStatus === 'EXECUTION' || currentEditionStatus === 'CLOSING' || currentEditionStatus === 'FINISHED' || currentEditionStatus === 'ARCHIVED' ? 'No se pueden registrar organizaciones durante la fase de ejecución de la edición' : ''} arrow>
+          <span>
+            <Button
+              variant="contained"
+              startIcon={<Add />}
+              onClick={handleOpenCreate}
+              disabled={currentEditionStatus === 'EXECUTION' || currentEditionStatus === 'CLOSING' || currentEditionStatus === 'FINISHED' || currentEditionStatus === 'ARCHIVED'}
+              sx={{ bgcolor: '#6366F1', borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
+            >
+              + Registrar organización
+            </Button>
+          </span>
+        </Tooltip>
       </Box>
 
       {error && <Typography color="error" sx={{ mb: 2 }}>{error}</Typography>}

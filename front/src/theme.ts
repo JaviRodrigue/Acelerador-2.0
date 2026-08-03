@@ -39,32 +39,68 @@ const theme = createTheme({
     },
     status: {
       activo: {
-        background: '#E0F2F1', // Verde agua muy claro
-        text: '#00796B', // Verde esmeralda
+        background: '#DCFCE7', // Verde esmeralda claro
+        text: '#15803D', // Verde esmeralda oscuro
+      },
+      activa: {
+        background: '#DCFCE7',
+        text: '#15803D',
+      },
+      formándose: {
+        background: '#FEF3C7', // Naranja/Ámbar claro
+        text: '#D97706', // Naranja cálido
+      },
+      formandose: {
+        background: '#FEF3C7',
+        text: '#D97706',
+      },
+      finalizado: {
+        background: '#F1F5F9', // Gris Slate claro
+        text: '#475569', // Gris Slate oscuro
+      },
+      finalizada: {
+        background: '#F1F5F9',
+        text: '#475569',
       },
       pausado: {
         background: '#FFF3E0', // Durazno claro
-        text: '#FB8C00', // Naranja cálido
+        text: '#FB8C00', // Naranja medio
+      },
+      pausada: {
+        background: '#FFF3E0',
+        text: '#FB8C00',
       },
       rechazada: {
-        background: '#FFEBEE', // Rosa pálido
-        text: '#D32F2F', // Rojo rosáceo
+        background: '#FEE2E2', // Rojo claro
+        text: '#DC2626', // Rojo
+      },
+      rechazado: {
+        background: '#FEE2E2',
+        text: '#DC2626',
       },
       planificación: {
-        background: '#FFF9C4', // Beige claro
-        text: '#F57C00', // Naranja medio
+        background: '#E0E7FF', // Indigo claro
+        text: '#3730A3', // Indigo oscuro
       },
-      finalizada: {
-        background: '#ECEFF1', // Gris claro
-        text: '#546E7A', // Gris azulado oscuro
+      planificacion: {
+        background: '#E0E7FF',
+        text: '#3730A3',
       },
       ejecución: {
-        background: '#EDE7F6', // Lavanda (violeta claro)
-        text: '#5E35B1', // Azul violáceo
+        background: '#EDE7F6', // Lavanda / Violeta claro
+        text: '#5E35B1', // Violeta
+      },
+      ejecucion: {
+        background: '#EDE7F6',
+        text: '#5E35B1',
       },
       inactivo: {
-        background: '#F5F5F5', // Gris muy claro
-        text: '#757575', // Gris oscuro
+        background: '#F5F5F5', // Gris neutro
+        text: '#757575',
+      },
+      inactiva: {
+        background: '#F5F5F5',
+        text: '#757575',
       },
     },
   },
