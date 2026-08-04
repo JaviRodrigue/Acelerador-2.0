@@ -44,3 +44,11 @@ export async function getGraduateStatus(participantId: string): Promise<{ canGra
   );
   return data;
 }
+
+export async function updateParticipantMetrics(
+  id: string,
+  dto: { attendance?: string; participation?: string; observations?: string }
+): Promise<any> {
+  const { data } = await api.patch(`/edition-participant/${id}/metrics`, dto);
+  return data;
+}

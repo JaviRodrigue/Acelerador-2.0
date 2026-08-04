@@ -12,7 +12,12 @@ export class ActiveParticipantResponseDto {
   organizationId: string | null;
   organizationName: string | null;
   teamName: string | null;
+  editionId: string | null;
   editionName: string | null;
+  projectName: string | null;
+  observations: string | null;
+  attendance: string | null;
+  participation: string | null;
 
   static from(ep: any): ActiveParticipantResponseDto {
     const dto = new ActiveParticipantResponseDto();
@@ -56,7 +61,12 @@ export class ActiveParticipantResponseDto {
     dto.organizationId = ep.organization?.id ?? null;
     dto.organizationName = ep.organization?.name ?? null;
     dto.teamName = ep.teamAssignments?.[0]?.team?.name ?? null;
+    dto.editionId = ep.edition?.id ?? null;
     dto.editionName = ep.edition?.name ?? null;
+    dto.projectName = ep.teamAssignments?.[0]?.team?.project?.title ?? ep.teamAssignments?.[0]?.team?.project?.name ?? null;
+    dto.observations = ep.observations ?? null;
+    dto.attendance = ep.attendance ?? null;
+    dto.participation = ep.participation ?? null;
 
     return dto;
   }

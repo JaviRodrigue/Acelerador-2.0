@@ -46,6 +46,8 @@ export default function EditionManagePage() {
   const { user } = useAuth();
   const isAdmin = user?.roles?.includes('ADMIN') ?? false;
   const isMentor = user?.roles?.includes('MENTOR');
+  const isNGOManager = user?.roles?.includes('NGO_MANAGER');
+  const orgFilter = (isNGOManager || isMentor) ? user?.organizationId ?? undefined : undefined;
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -75,8 +77,8 @@ export default function EditionManagePage() {
         getEdition(id),
         getTeams({ editionId: id }),
         getProjects(id),
-        getParticipants(id, isMentor ? user?.organizationId ?? undefined : undefined),
-        getMentors(id),
+        getParticipants(id, orgFilter),
+        getMentors(id).catch(() => [] as EditionMentor[]),
         getMilestones(id),
         getUsers().catch(() => [] as UserProfile[]),
         getAllOrganizations().catch(() => [] as Organization[]),
@@ -94,7 +96,7 @@ export default function EditionManagePage() {
     } finally {
       if (!silent) setLoading(false);
     }
-  }, [id, isMentor, user?.organizationId]);
+  }, [id, orgFilter]);
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
@@ -183,7 +185,7 @@ export default function EditionManagePage() {
   const handleCreateParticipant = async (dto: CreateParticipantDto) => {
     try {
       await createParticipant(dto);
-      const data = await getParticipants(id!);
+      const data = await getParticipants(id!, orgFilter);
       setParticipants(data);
     } catch (e) { setError(getApiError(e)); }
   };
@@ -195,7 +197,7 @@ export default function EditionManagePage() {
       } else {
         await updateParticipant(partId, dto);
       }
-      const data = await getParticipants(id!);
+      const data = await getParticipants(id!, orgFilter);
       setParticipants(data);
     } catch (e) { setError(getApiError(e)); }
   };
@@ -203,7 +205,7 @@ export default function EditionManagePage() {
   const handleDeleteParticipant = async (partId: string) => {
     try {
       await deleteParticipant(partId);
-      const data = await getParticipants(id!);
+      const data = await getParticipants(id!, orgFilter);
       setParticipants(data);
     } catch (e) { setError(getApiError(e)); }
   };
@@ -318,9 +320,9 @@ export default function EditionManagePage() {
     { label: 'Proyectos', show: true },
     { label: 'Hitos', show: true },
     { label: 'Participantes', show: isOpen || isTeamForming || isExecution || isClosing || isFinished || isReadOnly },
-    { label: 'Mentores', show: isOpen || isTeamForming || isExecution || isClosing || isFinished || isReadOnly },
+    { label: 'Mentores', show: !isNGOManager && (isOpen || isTeamForming || isExecution || isClosing || isFinished || isReadOnly) },
     { label: 'Equipos', show: isTeamForming || isExecution || isClosing || isFinished || isReadOnly },
-    { label: 'Evaluación', show: isClosing || isFinished || isReadOnly },
+    { label: 'Evaluación', show: !isNGOManager && (isClosing || isFinished || isReadOnly) },
   ];
 
   const filteredTabs = tabs.filter(t => t.show);
@@ -444,11 +446,17 @@ export default function EditionManagePage() {
                 onDeleteMentor={handleDeleteMentor}
               />
             );
-          case 'Equipos':
+          case 'Equipos': {
+            const ngoTeamNames = isNGOManager
+              ? new Set(participants.map((p: any) => p.teamAssignments?.[0]?.team?.name || p.teamName).filter(Boolean))
+              : null;
+            const displayedTeams = (isNGOManager && ngoTeamNames)
+              ? teams.filter(t => ngoTeamNames.has(t.name))
+              : teams;
             return (
               <TeamsTab
                 editionId={id!}
-                teams={teams}
+                teams={displayedTeams}
                 participants={participants}
                 mentors={mentorsList}
                 canManage={isAdmin && isTeamForming}
@@ -464,6 +472,7 @@ export default function EditionManagePage() {
                 onGetTeamDetail={handleGetTeamDetail}
               />
             );
+          }
           case 'Evaluación':
             return (
               <EvaluationTab

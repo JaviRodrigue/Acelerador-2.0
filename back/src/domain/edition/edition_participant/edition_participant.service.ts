@@ -23,6 +23,7 @@ import { RegisterParticipantDto } from './dto/register-participant.dto';
 import { MyParticipationStatusResponseDto } from './dto/my-participation-status-response.dto';
 import { ActiveParticipantResponseDto } from './dto/active-participants-response.dto';
 import { UpdateParticipantStatusDto } from './dto/update-participant-status.dto';
+import { UpdateParticipantMetricsDto } from './dto/update-participant-metrics.dto';
 import { TeamParticipant } from '../../team/team_participant/entities/team_participant.entity';
 import { Team } from '../../team/team/entities/team.entity';
 import { Evaluation } from '../../evaluation/evaluation/entities/evaluation.entity';
@@ -76,6 +77,7 @@ export class EditionParticipantService {
         user: true,
         organization: true,
         edition: true,
+        teamAssignments: { team: true },
       },
     });
   }
@@ -164,6 +166,7 @@ export class EditionParticipantService {
       .leftJoinAndSelect('ep.organization', 'organization')
       .leftJoinAndSelect('ep.teamAssignments', 'teamAssignments')
       .leftJoinAndSelect('teamAssignments.team', 'team')
+      .leftJoinAndSelect('team.project', 'project')
       .where('edition.status IN (:...statuses)', {
         statuses: [
           EditionStatus.PLANNED,
@@ -242,6 +245,32 @@ export class EditionParticipantService {
 
     await this.participantRepository.update(id, { status: dto.status });
     return { id: participation.id, status: dto.status };
+  }
+
+  async updateMetrics(
+    id: string,
+    dto: UpdateParticipantMetricsDto,
+  ): Promise<EditionParticipant> {
+    let participant = await this.participantRepository.findOne({
+      where: { id },
+    });
+
+    if (!participant) {
+      participant = await this.participantRepository.findOne({
+        where: { userId: id },
+        order: { createdAt: 'DESC' },
+      });
+    }
+
+    if (!participant) {
+      throw new NotFoundException('Participante no encontrado');
+    }
+
+    if (dto.attendance !== undefined) participant.attendance = dto.attendance;
+    if (dto.participation !== undefined) participant.participation = dto.participation;
+    if (dto.observations !== undefined) participant.observations = dto.observations;
+
+    return this.participantRepository.save(participant);
   }
 
   async registerPublic(

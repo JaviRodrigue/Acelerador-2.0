@@ -37,6 +37,15 @@ export class EditionParticipant {
   })
   status: ParticipantStatus;
 
+  @Column({ name: 'observations', type: 'text', nullable: true })
+  observations?: string | null;
+
+  @Column({ name: 'attendance', type: 'varchar', nullable: true })
+  attendance?: string | null;
+
+  @Column({ name: 'participation', type: 'varchar', nullable: true })
+  participation?: string | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 
