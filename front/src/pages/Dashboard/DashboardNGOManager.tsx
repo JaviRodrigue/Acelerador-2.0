@@ -7,12 +7,14 @@ import {
 } from '@mui/material';
 import {
   Search as SearchIcon, FilterList as FilterIcon, CheckCircle, Cancel,
-  Visibility, Edit as EditIcon, Notes as NotesIcon,
+  Visibility, Edit as EditIcon, Notes as NotesIcon, History as HistoryIcon,
 } from '@mui/icons-material';
 import MetricCard from '../../components/MetricCard';
 import { getActiveParticipants, updateParticipantStatus, updateParticipantMetrics } from '../../api/participants.service';
 import { getDashboardData } from '../../api/dashboard.service';
 import { getEditions } from '../../api/editions.service';
+import { getFollowups } from '../../api/followups.service';
+import type { Followup } from '../../types/followup';
 import { getApiError } from '../../api/auth.service';
 import type { ActiveParticipantResponse } from '../../types/participant';
 import { PARTICIPANT_STATUS_LABELS, PARTICIPANT_STATUS_COLORS } from '../../types/participant';
@@ -35,6 +37,8 @@ export default function DashboardNGOManager() {
   const [selectedParticipant, setSelectedParticipant] = useState<ActiveParticipantResponse | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingObs, setEditingObs] = useState('');
+  const [participantFollowups, setParticipantFollowups] = useState<Followup[]>([]);
+  const [loadingFollowups, setLoadingFollowups] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false, message: '', severity: 'success',
@@ -121,10 +125,22 @@ export default function DashboardNGOManager() {
   };
 
   // Open Detail / Observation Modal (Paso 4)
-  const handleOpenDetailModal = (p: ActiveParticipantResponse) => {
+  const handleOpenDetailModal = async (p: ActiveParticipantResponse) => {
     setSelectedParticipant(p);
     setEditingObs(p.observations ?? '');
     setModalOpen(true);
+    setLoadingFollowups(true);
+    try {
+      const data = await getFollowups();
+      const userFollowups = data.filter(
+        (f) => f.participantId === p.userId || f.participantId === p.participationId
+      );
+      setParticipantFollowups(userFollowups);
+    } catch {
+      setParticipantFollowups([]);
+    } finally {
+      setLoadingFollowups(false);
+    }
   };
 
   // Save Observation (Paso 4)
@@ -564,11 +580,45 @@ export default function DashboardNGOManager() {
                 <TextField
                   fullWidth
                   multiline
-                  rows={4}
+                  rows={3}
                   placeholder="Escribe observaciones específicas sobre el alumno..."
                   value={editingObs}
                   onChange={(e) => setEditingObs(e.target.value)}
                 />
+              </Box>
+
+              {/* Historial Cronológico de Registros del Mentor */}
+              <Box>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#1a237e', mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <HistoryIcon fontSize="small" /> Historial de Asistencias y Registros del Mentor
+                </Typography>
+                {loadingFollowups ? (
+                  <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
+                    <CircularProgress size={24} />
+                  </Box>
+                ) : participantFollowups.length > 0 ? (
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, maxHeight: 180, overflowY: 'auto', pr: 0.5 }}>
+                    {participantFollowups.map((f) => (
+                      <Box key={f.id} sx={{ p: 1.5, bgcolor: '#f8fafc', borderRadius: 1.5, border: '1px solid #e2e8f0' }}>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                          <Typography variant="caption" sx={{ fontWeight: 700, color: '#334155' }}>
+                            Por {f.authorName}
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {new Date(f.createdAt).toLocaleString()}
+                          </Typography>
+                        </Box>
+                        <Typography variant="body2" sx={{ color: '#475569', fontSize: 13 }}>
+                          {f.content}
+                        </Typography>
+                      </Box>
+                    ))}
+                  </Box>
+                ) : (
+                  <Typography variant="caption" color="text.secondary" sx={{ fontStyle: 'italic', display: 'block', mt: 0.5 }}>
+                    No hay registros previos cargados por los mentores aún.
+                  </Typography>
+                )}
               </Box>
             </Box>
           )}

@@ -61,9 +61,38 @@ export default function MentorFollowups({ team }: { team: TeamMine }) {
     setError('');
 
     try {
-      // 1. Update EditionParticipant metrics (attendance, participation, observations)
+      // Calculate cumulative average attendance
+      const pFollowups = followups.filter(f => f.participantId === selectedParticipant.id);
+      const parseVal = (str: string): number | null => {
+        if (!str) return null;
+        if (str.includes('%')) {
+          const num = parseInt(str.replace('%', '').trim(), 10);
+          return isNaN(num) ? null : num;
+        }
+        if (str.toLowerCase() === 'presente') return 100;
+        if (str.toLowerCase() === 'ausente') return 0;
+        return null;
+      };
+
+      const pastValues: number[] = [];
+      pFollowups.forEach(f => {
+        const match = f.content?.match(/Asistencia:\s*([\w%]+)/i);
+        if (match && match[1]) {
+          const v = parseVal(match[1]);
+          if (v !== null) pastValues.push(v);
+        }
+      });
+
+      const newVal = parseVal(attendance);
+      if (newVal !== null) pastValues.push(newVal);
+
+      const computedAvgAttendance = pastValues.length > 0
+        ? `${Math.round(pastValues.reduce((a, b) => a + b, 0) / pastValues.length)}%`
+        : attendance;
+
+      // 1. Update EditionParticipant metrics (averaged attendance, latest participation, latest observations)
       await updateParticipantMetrics(selectedParticipant.id, {
-        attendance,
+        attendance: computedAvgAttendance,
         participation,
         observations: observation.trim() || undefined,
       });
