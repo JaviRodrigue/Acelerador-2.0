@@ -58,8 +58,9 @@ export class EditionDetailResponseDto {
       ParticipantSummaryDto.from(p),
     );
     dto.mentors = (edition.mentors ?? []).map((m) => MentorSummaryDto.from(m));
+    const totalTeams = edition.teams?.length || 0;
     dto.milestones = (edition.milestones ?? []).map((m) =>
-      MilestoneSummaryDto.from(m),
+      MilestoneSummaryDto.from(m, totalTeams),
     );
 
     return dto;

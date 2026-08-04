@@ -11,7 +11,6 @@ import type { MilestoneSummary } from '../../../types/edition';
 import { createMilestone, updateMilestone, deleteMilestone } from '../../../api/milestones.service';
 
 const MILESTONE_TYPE_CFG: Record<string, { label: string; bg: string; color: string }> = {
-  REFERENCE:   { label: 'Hito Referencia', bg: '#EDE9FE', color: '#6D28D9' },
   DELIVERABLE: { label: 'Entrega Esperada', bg: '#DCFCE7', color: '#16A34A' },
 };
 
@@ -45,21 +44,21 @@ export default function MilestonesTab({
 }: MilestonesTabProps) {
   const [dialogOpen, setDialogOpen] = useState<'create' | 'edit' | null>(null);
   const [editingMil, setEditingMil] = useState<MilestoneSummary | null>(null);
-  const [form, setForm] = useState({ name: '', description: '', date: '', type: 'REFERENCE' });
+  const [form, setForm] = useState({ name: '', description: '', date: '' });
   const [status, setStatus] = useState<'PENDING' | 'COMPLETED'>('PENDING');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<MilestoneSummary | null>(null);
 
   const openCreate = () => {
-    setForm({ name: '', description: '', date: '', type: 'REFERENCE' });
+    setForm({ name: '', description: '', date: '' });
     setError(null);
     setDialogOpen('create');
   };
 
   const openEdit = (m: MilestoneSummary) => {
     setEditingMil(m);
-    setForm({ name: m.name, description: m.description ?? '', date: m.date.slice(0, 10), type: m.type });
+    setForm({ name: m.name, description: m.description ?? '', date: m.date.slice(0, 10) });
     setStatus(m.status as 'PENDING' | 'COMPLETED');
     setError(null);
     setDialogOpen('edit');
@@ -86,7 +85,7 @@ export default function MilestonesTab({
           name: form.name,
           description: form.description || undefined,
           date: form.date,
-          type: form.type as 'REFERENCE' | 'DELIVERABLE',
+          type: 'DELIVERABLE',
           editionId,
         });
       } else if (dialogOpen === 'edit' && editingMil) {
@@ -94,7 +93,7 @@ export default function MilestonesTab({
           name: form.name,
           description: form.description || undefined,
           date: form.date,
-          type: form.type as 'REFERENCE' | 'DELIVERABLE',
+          type: 'DELIVERABLE',
           status,
         });
       }
@@ -125,7 +124,7 @@ export default function MilestonesTab({
             Hitos y Entregables del Programa
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Fechas de referencia visual para orientar el avance de los equipos (sin dependencias estrictas de bloqueo).
+            Fechas de entregas para el proyecto que deben completar los equipos.
           </Typography>
         </Box>
         {canManage && (
@@ -152,7 +151,7 @@ export default function MilestonesTab({
                 <TableCell sx={{ fontWeight: 700 }}>Nombre</TableCell>
                 <TableCell sx={{ fontWeight: 700 }}>Descripción</TableCell>
                 <TableCell sx={{ fontWeight: 700 }}>Fecha Límite</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Tipo</TableCell>
+
                 <TableCell sx={{ fontWeight: 700 }}>Estado</TableCell>
                 {canManage && <TableCell sx={{ fontWeight: 700 }}>Acciones</TableCell>}
               </TableRow>
@@ -166,9 +165,7 @@ export default function MilestonesTab({
                     <TableCell sx={{ fontWeight: 600 }}>{m.name}</TableCell>
                     <TableCell sx={{ color: '#475569', maxWidth: 260 }}>{m.description || '—'}</TableCell>
                     <TableCell>{formatDate(m.date)}</TableCell>
-                    <TableCell>
-                      <Chip label={typeCfg.label} size="small" sx={{ bgcolor: typeCfg.bg, color: typeCfg.color, fontWeight: 600 }} />
-                    </TableCell>
+
                     <TableCell>
                       <Chip label={statusCfg.label} size="small" sx={{ bgcolor: statusCfg.bg, color: statusCfg.color, fontWeight: 600 }} />
                     </TableCell>
@@ -219,17 +216,7 @@ export default function MilestonesTab({
               maxDate={editionEndDate ? dayjs(editionEndDate) : undefined}
               slotProps={{ textField: { fullWidth: true, required: true } }}
             />
-            <FormControl fullWidth>
-              <InputLabel>Tipo de Hito</InputLabel>
-              <Select
-                value={form.type}
-                label="Tipo de Hito"
-                onChange={e => setForm(f => ({ ...f, type: e.target.value }))}
-              >
-                <MenuItem value="REFERENCE">Hito de Referencia Visual</MenuItem>
-                <MenuItem value="DELIVERABLE">Entrega de Proyecto Esperada</MenuItem>
-              </Select>
-            </FormControl>
+
             {dialogOpen === 'edit' && (
               <FormControl fullWidth>
                 <InputLabel>Estado</InputLabel>

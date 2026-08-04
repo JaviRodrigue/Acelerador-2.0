@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
+import { ScheduleModule } from '@nestjs/schedule';
 import 'dotenv/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -15,6 +16,7 @@ import { TeamMentorModule } from './domain/team/team_mentor/team_mentor.module';
 import { TeamParticipantModule } from './domain/team/team_participant/team_participant.module';
 import { TeamModule } from './domain/team/team/team.module';
 import { TeamMessageModule } from './domain/team/team_message/team_message.module';
+import { TeamMilestoneModule } from './domain/team/team_milestone/team_milestone.module';
 import { ProjectModule } from './domain/project/project.module';
 import { OrganizationMemberModule } from './domain/organization/organization_member/organization_member.module';
 import { OrganizationModule } from './domain/organization/organization/organization.module';
@@ -32,6 +34,7 @@ import { SeedModule } from './seed/seed.module';
 @Module({
   imports: [
     TypeOrmModule.forRoot(getTypeOrmConfig()),
+    ScheduleModule.forRoot(),
     ThrottlerModule.forRoot([
       {
         name: 'short',
@@ -52,6 +55,7 @@ import { SeedModule } from './seed/seed.module';
     TeamParticipantModule,
     TeamModule,
     TeamMessageModule,
+    TeamMilestoneModule,
     ProjectModule,
     OrganizationMemberModule,
     OrganizationModule,

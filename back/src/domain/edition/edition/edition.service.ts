@@ -2,7 +2,9 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  Logger,
 } from '@nestjs/common';
+import { Cron, CronExpression } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Not, In } from 'typeorm';
 import { EditionStatus, ParticipantStatus, TeamStatus } from '../../../database/enums';
@@ -106,7 +108,7 @@ export class EditionService {
         teams: true,
         participants: { user: true, organization: true },
         mentors: { user: true, organization: true },
-        milestones: true,
+        milestones: { teamMilestones: true },
       },
     });
 
@@ -258,5 +260,29 @@ export class EditionService {
     }
 
     return { id: edition.id, name: edition.name, status: dto.status };
+  }
+
+  private readonly logger = new Logger(EditionService.name);
+
+  @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT)
+  async archiveExpiredEditions() {
+    this.logger.log('Comprobando ediciones expiradas para archivar automáticamente...');
+    const today = new Date().toISOString().split('T')[0]; // format YYYY-MM-DD
+    
+    // Buscar ediciones cuya endDate es anterior a hoy y no están archivadas
+    const expiredEditions = await this.editionRepository.createQueryBuilder('edition')
+      .where('edition.end_date < :today', { today })
+      .andWhere('edition.status != :status', { status: EditionStatus.ARCHIVED })
+      .getMany();
+
+    if (expiredEditions.length > 0) {
+      this.logger.log(`Se encontraron ${expiredEditions.length} edición(es) para archivar.`);
+      for (const edition of expiredEditions) {
+        await this.editionRepository.update(edition.id, { status: EditionStatus.ARCHIVED });
+        this.logger.log(`Edición ${edition.id} (${edition.name}) archivada correctamente.`);
+      }
+    } else {
+      this.logger.log('No se encontraron ediciones expiradas para archivar.');
+    }
   }
 }

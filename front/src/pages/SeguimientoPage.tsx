@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Box, Typography, CircularProgress, Alert, Stack } from '@mui/material';
+import { Box, Typography, CircularProgress, Alert, Stack, Tabs, Tab } from '@mui/material';
 import { useSearchParams } from 'react-router-dom';
 import { getFollowups } from '../api/followups.service';
 import { getMyTeams } from '../api/teams.service';
@@ -17,6 +17,7 @@ const SeguimientoPage: React.FC = () => {
   const [teams, setTeams] = useState<TeamMine[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [tabIndex, setTabIndex] = useState(0);
 
   const isParticipant = authUser?.roles?.some((r) => r === 'PARTICIPANT');
   const canCreate = !isParticipant;
@@ -42,6 +43,10 @@ const SeguimientoPage: React.FC = () => {
     fetchData();
   }, [fetchData]);
 
+  const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
+    setTabIndex(newValue);
+  };
+
   if (loading) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
@@ -54,15 +59,33 @@ const SeguimientoPage: React.FC = () => {
     return <Alert severity="error">{error}</Alert>;
   }
 
+  const personalFollowups = followups.filter(f => f.participantId === authUser?.id);
+  const teamFollowups = followups.filter(f => !f.participantId);
+
+  const displayFollowups = isParticipant 
+    ? (tabIndex === 0 ? personalFollowups : teamFollowups) 
+    : followups;
+
   return (
     <Box sx={{ flexGrow: 1, p: { xs: 2, md: 3 } }}>
       <Typography variant="h4" sx={{ mb: 4, fontWeight: 'bold' }}>
         Seguimiento
       </Typography>
+      
       <Stack spacing={3}>
         {!isParticipant && <SummaryCard followups={followups} />}
+        
+        {isParticipant && (
+          <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+            <Tabs value={tabIndex} onChange={handleTabChange} aria-label="seguimiento tabs">
+              <Tab label="Mis Observaciones" />
+              <Tab label="Observaciones del Equipo" />
+            </Tabs>
+          </Box>
+        )}
+        
         <FollowupTimeline
-          followups={followups}
+          followups={displayFollowups}
           teams={teams}
           onSuccess={fetchData}
           showAddButton={canCreate}

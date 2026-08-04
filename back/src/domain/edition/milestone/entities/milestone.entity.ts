@@ -4,6 +4,7 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { Edition } from '../../edition/entities/edition.entity';
@@ -55,4 +56,7 @@ export class Milestone {
     foreignKeyConstraintName: 'milestones_edition_id_fkey',
   })
   edition: Edition;
+
+  @OneToMany('TeamMilestone', 'milestone')
+  teamMilestones: any[];
 }

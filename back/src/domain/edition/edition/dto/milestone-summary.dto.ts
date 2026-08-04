@@ -20,8 +20,10 @@ export class MilestoneSummaryDto {
   typeLabel: string;
   status: MilestoneStatus;
   statusLabel: string;
+  completedTeams?: number;
+  totalTeams?: number;
 
-  static from(milestone: Milestone): MilestoneSummaryDto {
+  static from(milestone: Milestone, totalTeams?: number): MilestoneSummaryDto {
     const dto = new MilestoneSummaryDto();
     dto.id = milestone.id;
     dto.name = milestone.name;
@@ -31,6 +33,14 @@ export class MilestoneSummaryDto {
     dto.typeLabel = TYPE_LABELS[milestone.type];
     dto.status = milestone.status;
     dto.statusLabel = STATUS_LABELS[milestone.status];
+    dto.totalTeams = totalTeams;
+    if (milestone.teamMilestones) {
+      dto.completedTeams = milestone.teamMilestones.filter((tm: any) =>
+        tm.status === 'DELIVERED' || tm.status === 'APPROVED' || tm.status === 'OBSERVED'
+      ).length;
+    } else {
+      dto.completedTeams = 0;
+    }
     return dto;
   }
 }

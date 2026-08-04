@@ -1,8 +1,6 @@
 import { useState, useEffect } from 'react';
 import { 
-  Box, Typography, Paper, Chip, Avatar, Button, TextField, 
-  FormControl, InputLabel, Select, MenuItem, Dialog, DialogTitle, 
-  DialogContent, DialogActions, CircularProgress, Alert
+  Box, Typography, Paper, Avatar, CircularProgress, Alert, Button, Dialog, DialogTitle, DialogContent, DialogActions, TextField, FormControl, InputLabel, Select, MenuItem, Chip
 } from '@mui/material';
 import { getFollowups, createFollowup } from '../../../api/followups.service';
 import type { TeamMine, MemberResponse } from '../../../types/team';

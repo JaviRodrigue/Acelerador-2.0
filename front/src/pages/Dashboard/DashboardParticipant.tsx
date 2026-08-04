@@ -62,10 +62,14 @@ const PROJECT_STATUS_COLORS: Record<string, 'default' | 'primary' | 'info' | 'wa
   REJECTED: 'error',
 };
 
+import { getTeamMilestones } from '../../api/team-milestone.service';
+import type { TeamMilestone } from '../../types/team_milestone';
+
 export default function DashboardParticipant() {
   const [detail, setDetail] = useState<EditionDetail | null>(null);
   const [myStatus, setMyStatus] = useState<EditionParticipant | null>(null);
   const [myTeam, setMyTeam] = useState<TeamMine | null>(null);
+  const [teamMilestones, setTeamMilestones] = useState<TeamMilestone[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -79,11 +83,17 @@ export default function DashboardParticipant() {
           getMyTeams().catch(() => ({ data: [] as TeamMine[] })),
         ]);
       })
-      .then(([status, teamsResult]) => {
+      .then(async ([status, teamsResult]) => {
         setMyStatus(status);
         const teams = teamsResult.data;
         if (teams && teams.length > 0) {
           setMyTeam(teams[0]);
+          try {
+            const ms = await getTeamMilestones(teams[0].id);
+            setTeamMilestones(ms);
+          } catch (e) {
+            console.error(e);
+          }
         }
       })
       .catch((e) => setError(getApiError(e)))
@@ -205,11 +215,19 @@ export default function DashboardParticipant() {
           <Box sx={{ display: 'flex', gap: 3, mb: 3, flexWrap: 'wrap' }}>
             <Paper variant="outlined" sx={{ flex: '1 1 360px', p: 2.5, borderRadius: 2, borderColor: '#e0e0e0' }}>
               <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#1a237e', mb: 2 }}>Próximos hitos</Typography>
-              <MilestonesSection milestones={detail.milestones} />
+              <MilestonesSection milestones={detail.milestones} teamMilestones={teamMilestones} teamId={myTeam?.id} onMilestoneDelivered={(ms) => {
+                setTeamMilestones(prev => {
+                  const existing = prev.find(m => m.milestoneId === ms.milestoneId);
+                  if (existing) {
+                    return prev.map(m => m.milestoneId === ms.milestoneId ? ms : m);
+                  }
+                  return [...prev, ms];
+                });
+              }} />
             </Paper>
             <Paper variant="outlined" sx={{ flex: '1 1 280px', p: 2.5, borderRadius: 2, borderColor: '#e0e0e0' }}>
               <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#1a237e', mb: 2 }}>Progreso de hitos</Typography>
-              <MilestoneBar milestones={detail.milestones} />
+              <MilestoneBar milestones={detail.milestones} teamMilestones={teamMilestones} />
             </Paper>
           </Box>
         </>

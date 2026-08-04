@@ -79,6 +79,8 @@ export interface MilestoneSummary {
   typeLabel: string;
   status: string;
   statusLabel: string;
+  completedTeams?: number;
+  totalTeams?: number;
 }
 
 export interface EditionInfo {

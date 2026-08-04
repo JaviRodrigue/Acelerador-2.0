@@ -7,8 +7,6 @@ import type { EditionDetail } from '../../types/edition';
 import type { TeamMine } from '../../types/team';
 
 import MentorTeamView from '../../components/Dashboard/Mentor/MentorTeamView';
-import { MilestonesSection } from '../../components/Dashboard/MilestonesSection';
-import { MilestoneBar } from '../../components/Dashboard/MilestoneBar';
 
 export default function DashboardMentor() {
   const [detail, setDetail] = useState<EditionDetail | null>(null);
@@ -58,13 +56,12 @@ export default function DashboardMentor() {
 
       {detail && detail.milestones && detail.milestones.length > 0 && (
         <Paper variant="outlined" sx={{ p: 3, mb: 3, borderRadius: 2, borderColor: '#e0e0e0', bgcolor: '#ffffff' }}>
-          <Typography variant="h6" sx={{ fontWeight: 700, mb: 2, color: '#1a237e' }}>
+          <Typography variant="h6" sx={{ fontWeight: 700, color: '#1a237e' }}>
             Hitos y Entregables del Programa
           </Typography>
-          <MilestoneBar milestones={detail.milestones} />
-          <Box sx={{ mt: 3 }}>
-            <MilestonesSection milestones={detail.milestones} />
-          </Box>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            Selecciona un equipo para ver su progreso y gestionar sus entregas.
+          </Typography>
         </Paper>
       )}
 
@@ -88,7 +85,7 @@ export default function DashboardMentor() {
           {myTeams.map((team, index) => (
             <Box key={team.id} role="tabpanel" hidden={tabIndex !== index}>
               {tabIndex === index && (
-                <MentorTeamView team={team} onUpdate={fetchDashboardAndTeams} />
+                <MentorTeamView team={team} detail={detail} onUpdate={fetchDashboardAndTeams} />
               )}
             </Box>
           ))}
