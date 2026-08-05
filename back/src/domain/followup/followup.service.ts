@@ -27,21 +27,36 @@ export class FollowupService {
     userId: string,
     dto: CreateFollowupDto,
     userRoles: string[],
+    organizationId?: string,
   ): Promise<Followup> {
     const isAdmin = userRoles.includes(UserRole.ADMIN);
+    const isMentor = userRoles.includes(UserRole.MENTOR);
+    const isNgoManager = userRoles.includes(UserRole.NGO_MANAGER);
 
     if (!isAdmin) {
-      const isMentorOnTeam = await this.teamMentorRepository.findOne({
-        where: {
-          teamId: dto.teamId,
-          mentor: { user: { id: userId } },
-        },
-        relations: { mentor: { user: true } },
-      });
+      if (isMentor) {
+        const isMentorOnTeam = await this.teamMentorRepository.findOne({
+          where: {
+            teamId: dto.teamId,
+            mentor: { user: { id: userId } },
+          },
+          relations: { mentor: { user: true } },
+        });
 
-      if (!isMentorOnTeam) {
+        if (!isMentorOnTeam) {
+          throw new BadRequestException(
+            'No estás asignado como mentor a este equipo',
+          );
+        }
+      } else if (isNgoManager) {
+        if (!organizationId) {
+          throw new BadRequestException(
+            'El usuario de ONG no tiene una organización asignada',
+          );
+        }
+      } else {
         throw new BadRequestException(
-          'No estás asignado como mentor a este equipo',
+          'No tenés permisos para registrar observaciones',
         );
       }
     }

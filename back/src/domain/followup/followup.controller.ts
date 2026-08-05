@@ -32,7 +32,7 @@ export class FollowupController {
 
   @Post('observation')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.MENTOR)
+  @Roles(UserRole.ADMIN, UserRole.MENTOR, UserRole.NGO_MANAGER)
   @ApiBearerAuth()
   @ApiOperation({
     summary:
@@ -50,6 +50,7 @@ export class FollowupController {
       req.user.id,
       dto,
       req.user.roles,
+      req.user.organizationId,
     );
   }
 

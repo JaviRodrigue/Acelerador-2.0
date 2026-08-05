@@ -63,6 +63,13 @@ export default function TeamDetailPage() {
   // Edition phase
   const [editionStatus, setEditionStatus] = useState<EditionStatus | null>(null);
 
+  const canModifyMembers = useMemo(() => {
+    if (!isAdmin) return false;
+    if (team?.status === 'FINISHED') return false;
+    if (editionStatus && ['CLOSING', 'FINISHED', 'ARCHIVED'].includes(editionStatus)) return false;
+    return true;
+  }, [isAdmin, team?.status, editionStatus]);
+
   // Project assignment
   const [assignOpen, setAssignOpen] = useState(false);
   const [assignProjectId, setAssignProjectId] = useState('');
@@ -305,7 +312,7 @@ export default function TeamDetailPage() {
                           {m.user.email}{m.organization ? ` · ${m.organization.name}` : ''}
                         </Typography>
                       </Box>
-                      {isAdmin && (
+                      {canModifyMembers && (
                         <IconButton size="small" color="error" onClick={() => handleRemoveMentor(m.id)} title="Quitar mentor">
                           <Close fontSize="small" />
                         </IconButton>
@@ -315,7 +322,7 @@ export default function TeamDetailPage() {
                 })}
               </Stack>
             )}
-            {isAdmin && (
+            {canModifyMembers && (
               <Button size="small" startIcon={<PersonAdd />} onClick={() => setAddMentorOpen(true)}>
                 + Mentor
               </Button>
@@ -356,6 +363,11 @@ export default function TeamDetailPage() {
                         size="small"
                         sx={{ bgcolor: colorCfg.bg, color: colorCfg.color, fontWeight: 600, fontSize: 11 }}
                       />
+                      {canModifyMembers && (
+                        <IconButton size="small" color="error" onClick={() => handleRemoveParticipant(p.id)} title="Quitar participante">
+                          <Close fontSize="small" />
+                        </IconButton>
+                      )}
                       {isMentor && (ps === 'ACTIVE' || ps === 'ASSIGNED' || ps === 'APPROVED') && (
                         <Tooltip title="Dar de baja al participante">
                           <span>
@@ -389,7 +401,7 @@ export default function TeamDetailPage() {
                 })}
               </Stack>
             )}
-            {isAdmin && (
+            {canModifyMembers && (
               <Button size="small" startIcon={<PersonAdd />} onClick={() => setAddPartOpen(true)}>
                 + Participante
               </Button>

@@ -13,6 +13,7 @@ import {
   EvaluationResult,
   ParticipantStatus,
   UserRole,
+  FollowupCategory,
 } from '../../../database/enums';
 import { CreateEditionParticipantDto } from './dto/create-edition_participant.dto';
 import { UpdateEditionParticipantDto } from './dto/update-edition_participant.dto';
@@ -253,14 +254,17 @@ export class EditionParticipantService {
   async updateMetrics(
     id: string,
     dto: UpdateParticipantMetricsDto,
+    reqUser?: any,
   ): Promise<EditionParticipant> {
     let participant = await this.participantRepository.findOne({
       where: { id },
+      relations: { teamAssignments: { team: true } },
     });
 
     if (!participant) {
       participant = await this.participantRepository.findOne({
         where: { userId: id },
+        relations: { teamAssignments: { team: true } },
         order: { createdAt: 'DESC' },
       });
     }
@@ -309,7 +313,26 @@ export class EditionParticipantService {
     if (dto.participation !== undefined) participant.participation = dto.participation;
     if (dto.observations !== undefined) participant.observations = dto.observations;
 
-    return this.participantRepository.save(participant);
+    const savedParticipant = await this.participantRepository.save(participant);
+
+    if (dto.observations && dto.observations.trim() && reqUser?.id) {
+      const teamId = participant.teamAssignments?.[0]?.teamId ?? participant.teamAssignments?.[0]?.team?.id;
+      if (teamId) {
+        const isNgo = reqUser.roles?.includes(UserRole.NGO_MANAGER);
+        const followup = this.followupRepository.create({
+          teamId,
+          authorId: reqUser.id,
+          participantId: participant.userId,
+          content: dto.observations.trim(),
+          title: isNgo ? 'Observación de ONG' : 'Observación de participante',
+          category: FollowupCategory.OBSERVACION_GENERAL,
+          isAlert: false,
+        });
+        await this.followupRepository.save(followup);
+      }
+    }
+
+    return savedParticipant;
   }
 
   async registerPublic(

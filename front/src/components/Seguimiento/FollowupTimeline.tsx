@@ -99,8 +99,14 @@ const FollowupItem: React.FC<FollowupItemProps> = ({ followup, highlighted, onVi
           </Alert>
         )}
 
-        <Typography variant="subtitle2" color="text.primary" sx={{ fontWeight: 600 }}>
-          {followup.title ?? 'Sin título'}
+        {followup.title && (
+          <Typography variant="subtitle2" color="text.primary" sx={{ fontWeight: 700 }}>
+            {followup.title}
+          </Typography>
+        )}
+
+        <Typography variant="body2" sx={{ color: '#1e293b', whiteSpace: 'pre-wrap' }}>
+          {followup.content}
         </Typography>
 
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

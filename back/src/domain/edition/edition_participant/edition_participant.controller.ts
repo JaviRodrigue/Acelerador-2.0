@@ -175,8 +175,9 @@ export class EditionParticipantController {
   async updateMetrics(
     @Param('id') id: string,
     @Body() dto: UpdateParticipantMetricsDto,
+    @Request() req,
   ) {
-    return this.editionParticipantService.updateMetrics(id, dto);
+    return this.editionParticipantService.updateMetrics(id, dto, req.user);
   }
 
   @Patch(':id')
