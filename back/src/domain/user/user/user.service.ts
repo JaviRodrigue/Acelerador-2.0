@@ -81,6 +81,7 @@ export class UserService {
       .addSelect('user.refreshTokenExpiresAt')
       .leftJoinAndSelect('user.userRoles', 'userRoles')
       .leftJoinAndSelect('userRoles.role', 'role')
+      .leftJoinAndSelect('user.organizationMembers', 'organizationMembers')
       .where('user.email = :email', { email: email.toLowerCase() })
       .getOne();
   }

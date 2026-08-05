@@ -29,6 +29,7 @@ const EMPTY_FORM = { firstName: '', lastName: '', email: '', organizationId: '',
 
 export default function MentoresPage() {
   const { user } = useAuth();
+  const isAdmin = user?.roles?.includes('ADMIN') ?? false;
   const isCompanyManager = user?.roles?.includes('COMPANY_MANAGER') ?? false;
   const orgId = user?.organizationId ?? undefined;
 
@@ -146,7 +147,11 @@ export default function MentoresPage() {
         <Button
           variant="contained"
           startIcon={<Add />}
-          onClick={() => { setForm({ ...EMPTY_FORM, organizationId: orgId ?? '' }); setDialogOpen(true); }}
+          onClick={() => {
+            const firstActive = editions.find(e => !['FINISHED', 'ARCHIVED'].includes(e.status))?.id ?? '';
+            setForm({ ...EMPTY_FORM, organizationId: orgId ?? '', editionId: firstActive });
+            setDialogOpen(true);
+          }}
           sx={{ bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}
         >
           Inscribir mentor
@@ -174,14 +179,15 @@ export default function MentoresPage() {
             </TableHead>
             <TableBody>
               {mentors.map(m => {
-                const canApprove = m.status === 'REGISTERED' || m.status === 'PENDING_VALIDATION' || m.status === 'REJECTED';
-                const canReject = m.status === 'REGISTERED' || m.status === 'PENDING_VALIDATION' || m.status === 'APPROVED';
+                const canApprove = isAdmin && (m.status === 'REGISTERED' || m.status === 'PENDING_VALIDATION' || m.status === 'REJECTED');
+                const canReject = isAdmin && (m.status === 'REGISTERED' || m.status === 'PENDING_VALIDATION' || m.status === 'APPROVED');
+                const canWithdraw = isCompanyManager && (m.status === 'REGISTERED' || m.status === 'PENDING_VALIDATION');
                 return (
                   <TableRow key={m.id}>
                     <TableCell>{m.user ? `${m.user.firstName} ${m.user.lastName}` : '—'}</TableCell>
                     <TableCell>{m.user?.email ?? '—'}</TableCell>
                     <TableCell>{m.organization?.name ?? '—'}</TableCell>
-                    <TableCell>{editionMap.get(m.editionId) ?? m.editionId.slice(0, 8)}</TableCell>
+                    <TableCell>{m.edition?.name ?? editionMap.get(m.editionId) ?? m.editionId.slice(0, 8)}</TableCell>
                     <TableCell>
                       <Chip
                         label={MENTOR_STATUS_CFG[m.status]?.label ?? m.status}
@@ -205,7 +211,14 @@ export default function MentoresPage() {
                             </IconButton>
                           </Tooltip>
                         )}
-                        {!isCompanyManager && (
+                        {canWithdraw && (
+                          <Tooltip title="Dar de baja / Cancelar postulación">
+                            <IconButton size="small" onClick={() => handleReject(m.id)} disabled={loadingAction} sx={{ color: '#DC2626' }}>
+                              <Cancel fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                        )}
+                        {isAdmin && (
                           <Tooltip title="Eliminar de edición">
                             <IconButton size="small" onClick={() => setDeleteTarget(m)}>
                               <Delete fontSize="small" />
@@ -227,23 +240,38 @@ export default function MentoresPage() {
         <DialogTitle>Registrar nuevo mentor</DialogTitle>
         <DialogContent>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
-            <TextField label="Nombre" value={form.firstName} onChange={e => setForm(f => ({ ...f, firstName: e.target.value }))} fullWidth required />
-            <TextField label="Apellido" value={form.lastName} onChange={e => setForm(f => ({ ...f, lastName: e.target.value }))} fullWidth required />
-            <TextField label="Email" type="email" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} fullWidth required />
-            <FormControl fullWidth>
-              <InputLabel>Organización</InputLabel>
-              <Select value={form.organizationId || orgId || ''} label="Organización" disabled={isCompanyManager} onChange={e => setForm(f => ({ ...f, organizationId: e.target.value }))}>
-                {orgs.map(o => (
-                  <MenuItem key={o.id} value={o.id}>{o.name}</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            <TextField label="Nombre *" value={form.firstName} onChange={e => setForm(f => ({ ...f, firstName: e.target.value }))} fullWidth required />
+            <TextField label="Apellido *" value={form.lastName} onChange={e => setForm(f => ({ ...f, lastName: e.target.value }))} fullWidth required />
+            <TextField label="Email *" type="email" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} fullWidth required />
+            
+            {isCompanyManager ? (
+              <TextField
+                label="Empresa Patrocinadora"
+                value={orgs.find(o => o.id === (orgId || form.organizationId))?.name ?? 'Mi Empresa'}
+                fullWidth
+                InputProps={{ readOnly: true }}
+                helperText="El mentor se vinculará automáticamente a su empresa."
+                sx={{ bgcolor: '#f8fafc' }}
+              />
+            ) : (
+              <FormControl fullWidth required>
+                <InputLabel>Organización / Empresa</InputLabel>
+                <Select value={form.organizationId || orgId || ''} label="Organización / Empresa" onChange={e => setForm(f => ({ ...f, organizationId: e.target.value }))}>
+                  {orgs.map(o => (
+                    <MenuItem key={o.id} value={o.id}>{o.name}</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            )}
+
             <FormControl fullWidth required>
-              <InputLabel>Edición</InputLabel>
-              <Select value={form.editionId} label="Edición" onChange={e => setForm(f => ({ ...f, editionId: e.target.value }))}>
-                {editions.map(e => (
-                  <MenuItem key={e.id} value={e.id}>{e.name}</MenuItem>
-                ))}
+              <InputLabel>Edición (Convocatoria Abierta) *</InputLabel>
+              <Select value={form.editionId} label="Edición (Convocatoria Abierta) *" onChange={e => setForm(f => ({ ...f, editionId: e.target.value }))}>
+                {editions
+                  .filter(e => !['FINISHED', 'ARCHIVED'].includes(e.status))
+                  .map(e => (
+                    <MenuItem key={e.id} value={e.id}>{e.name}</MenuItem>
+                  ))}
               </Select>
             </FormControl>
             <Typography variant="caption" color="text.secondary">

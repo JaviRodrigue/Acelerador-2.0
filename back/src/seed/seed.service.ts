@@ -778,6 +778,48 @@ export class SeedService implements OnApplicationBootstrap {
           );
         }
       }
+
+      // Seed finished mentor for DataForGood in ed2025 (Acelerador 2025 - Finalizada)
+      if (createdEditions[1] && createdUsers['carlos.rios@test.com'] && orgMap['DataForGood']) {
+        const existing2025 = await this.editionMentorRepository.findOne({
+          where: {
+            editionId: createdEditions[1].id,
+            userId: createdUsers['carlos.rios@test.com'].id,
+          },
+        });
+        if (!existing2025) {
+          const m2025 = await this.editionMentorRepository.save(
+            this.editionMentorRepository.create({
+              editionId: createdEditions[1].id,
+              userId: createdUsers['carlos.rios@test.com'].id,
+              organizationId: orgMap['DataForGood'].id,
+              status: MentorStatus.FINISHED,
+            }),
+          );
+          let team2025 = await this.teamRepository.findOne({
+            where: { name: 'DataInnovators 2025', editionId: createdEditions[1].id },
+          });
+          if (!team2025) {
+            const proj2025 = await this.projectRepository.findOne({
+              where: { editionId: createdEditions[1].id },
+            });
+            team2025 = await this.teamRepository.save(
+              this.teamRepository.create({
+                name: 'DataInnovators 2025',
+                status: TeamStatus.FINISHED,
+                editionId: createdEditions[1].id,
+                projectId: proj2025?.id,
+              }),
+            );
+          }
+          await this.teamMentorRepository.save(
+            this.teamMentorRepository.create({
+              teamId: team2025.id,
+              mentorId: m2025.id,
+            }),
+          );
+        }
+      }
     }
 
     // ---- TABLES THAT ALWAYS RUN (additive, check existence) ----
@@ -792,6 +834,10 @@ export class SeedService implements OnApplicationBootstrap {
       ed2026 = await this.editionRepository.findOne({
         where: { name: 'Acelerador 2026' },
       });
+      if (ed2026 && ed2026.status !== EditionStatus.OPEN) {
+        await this.editionRepository.update(ed2026.id, { status: EditionStatus.OPEN });
+        ed2026.status = EditionStatus.OPEN;
+      }
     }
 
     // Fetch or create projects for 2026 edition (for teams)
@@ -1091,6 +1137,25 @@ export class SeedService implements OnApplicationBootstrap {
           }
         }
       }
+
+      // Ensure DataForGood has multiple mentors in ed2026 (David Fernández + Pablo Mendoza)
+      const dfgOrg = await this.orgRepository.findOne({ where: { name: 'DataForGood' } });
+      const davidUser = await this.userRepository.findOne({ where: { email: 'david.fernandez@test.com' } });
+      if (dfgOrg && davidUser) {
+        const existingDfg = await this.editionMentorRepository.findOne({
+          where: { editionId: ed2026.id, userId: davidUser.id },
+        });
+        if (!existingDfg) {
+          await this.editionMentorRepository.save(
+            this.editionMentorRepository.create({
+              editionId: ed2026.id,
+              userId: davidUser.id,
+              organizationId: dfgOrg.id,
+              status: MentorStatus.PENDING_VALIDATION,
+            }),
+          );
+        }
+      }
     }
 
     // ---- EDICIÓN 2025: participantes, mentores, orgs, equipos, proyectos ----
@@ -1130,8 +1195,9 @@ export class SeedService implements OnApplicationBootstrap {
         { email: 'diego.vargas@test.com', org: 'Universidad del Sur' },
       ];
       for (const p of part2025Data) {
-        const user = createdUsers[p.email];
-        if (!user) continue;
+        const user = createdUsers[p.email] ?? await this.userRepository.findOne({ where: { email: p.email } });
+        const org = orgMap[p.org] ?? await this.orgRepository.findOne({ where: { name: p.org } });
+        if (!user || !org) continue;
         const existing = await this.editionParticipantRepository.findOne({
           where: { editionId: ed2025.id, userId: user.id },
         });
@@ -1140,7 +1206,7 @@ export class SeedService implements OnApplicationBootstrap {
             this.editionParticipantRepository.create({
               editionId: ed2025.id,
               userId: user.id,
-              organizationId: orgMap[p.org].id,
+              organizationId: org.id,
               status: ParticipantStatus.APPROVED,
             }),
           );
@@ -1152,10 +1218,12 @@ export class SeedService implements OnApplicationBootstrap {
         { email: 'carlos.rios@test.com', org: 'Fundación Futuro Verde' },
         { email: 'maria.suarez@test.com', org: 'InnovaTech' },
         { email: 'pablo.vargas@test.com', org: 'Universidad del Sur' },
+        { email: 'pablo.mendoza@test.com', org: 'DataForGood' },
       ];
       for (const m of men2025Data) {
-        const user = createdUsers[m.email];
-        if (!user) continue;
+        const user = createdUsers[m.email] ?? await this.userRepository.findOne({ where: { email: m.email } });
+        const org = orgMap[m.org] ?? await this.orgRepository.findOne({ where: { name: m.org } });
+        if (!user || !org) continue;
         const existing = await this.editionMentorRepository.findOne({
           where: { editionId: ed2025.id, userId: user.id },
         });
@@ -1164,8 +1232,8 @@ export class SeedService implements OnApplicationBootstrap {
             this.editionMentorRepository.create({
               editionId: ed2025.id,
               userId: user.id,
-              organizationId: orgMap[m.org].id,
-              status: MentorStatus.APPROVED,
+              organizationId: org.id,
+              status: MentorStatus.FINISHED,
             }),
           );
         }
@@ -1192,7 +1260,7 @@ export class SeedService implements OnApplicationBootstrap {
           where: { name: t.name, editionId: t.editionId },
         });
         if (!team) {
-          const proj = createdProjects[t.project];
+          const proj = createdProjects[t.project] ?? await this.projectRepository.findOne({ where: { title: t.project, editionId: ed2025.id } });
           team = this.teamRepository.create({
             name: t.name,
             status: t.status,
@@ -1207,7 +1275,7 @@ export class SeedService implements OnApplicationBootstrap {
       // Team participants edición 2025
       const partCache2025: Record<string, EditionParticipant> = {};
       for (const p of part2025Data) {
-        const user = createdUsers[p.email];
+        const user = createdUsers[p.email] ?? await this.userRepository.findOne({ where: { email: p.email } });
         if (!user) continue;
         const ep = await this.editionParticipantRepository.findOne({
           where: { editionId: ed2025.id, userId: user.id },
@@ -1242,7 +1310,7 @@ export class SeedService implements OnApplicationBootstrap {
       // Team mentors edición 2025
       const menCache2025: Record<string, EditionMentor> = {};
       for (const m of men2025Data) {
-        const user = createdUsers[m.email];
+        const user = createdUsers[m.email] ?? await this.userRepository.findOne({ where: { email: m.email } });
         if (!user) continue;
         const em = await this.editionMentorRepository.findOne({
           where: { editionId: ed2025.id, userId: user.id },
@@ -1253,8 +1321,25 @@ export class SeedService implements OnApplicationBootstrap {
       const tm2025Seed = [
         { team: 'TechForGood', mentor: 'carlos.rios@test.com' },
         { team: 'TechForGood', mentor: 'maria.suarez@test.com' },
+        { team: 'TechForGood', mentor: 'pablo.mendoza@test.com' },
         { team: 'EduImpact', mentor: 'pablo.vargas@test.com' },
       ];
+      for (const tm of tm2025Seed) {
+        const team = createdTeams2025[tm.team];
+        const mentor = menCache2025[tm.mentor];
+        if (!team || !mentor) continue;
+        const existing = await this.teamMentorRepository.findOne({
+          where: { teamId: team.id, mentorId: mentor.id },
+        });
+        if (!existing) {
+          await this.teamMentorRepository.save(
+            this.teamMentorRepository.create({
+              teamId: team.id,
+              mentorId: mentor.id,
+            }),
+          );
+        }
+      }
       for (const tm of tm2025Seed) {
         const team = createdTeams2025[tm.team];
         const mentor = menCache2025[tm.mentor];

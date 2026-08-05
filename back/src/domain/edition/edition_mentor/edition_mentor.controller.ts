@@ -53,7 +53,7 @@ export class EditionMentorController {
 
   @Get()
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.COMPANY_MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.COMPANY_MANAGER, UserRole.NGO_MANAGER)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Find all edition mentors' })
   @ApiQuery({ name: 'editionId', required: false, type: String })
