@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { Box, Typography, Paper, Chip, Grid, Avatar, Button, Tooltip, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
+import { Box, Typography, Paper, Chip, Grid, Avatar, Button, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
 import { ArrowForward } from '@mui/icons-material';
 import type { TeamMine, MemberResponse } from '../../../types/team';
 import { TEAM_STATUS_LABELS } from '../../../types/team';
 import { PARTICIPANT_STATUS_LABELS, PARTICIPANT_STATUS_COLORS, type ParticipantStatus } from '../../../types/participant';
 import { PROJECT_STATUS_LABELS, type ProjectStatus } from '../../../types/project';
-import { updateParticipantStatus } from '../../../api/participants.service';
+
 import { updateProject } from '../../../api/projects.service';
 import MentorFollowups from './MentorFollowups';
+import MentorMilestones from './MentorMilestones';
+import type { EditionDetail } from '../../../types/edition';
 
 const TEAM_STATUS_CFG: Record<string, { bg: string; color: string }> = {
   FORMING:   { bg: '#DBEAFE', color: '#1D4ED8' },
@@ -26,23 +28,9 @@ interface ParticipantWithStatus extends MemberResponse {
   participationId?: string;
 }
 
-export default function MentorTeamView({ team, onUpdate }: { team: TeamMine, onUpdate: () => void }) {
-  const [participantStates, setParticipantStates] = useState<Record<string, { loading: boolean }>>({});
+export default function MentorTeamView({ team, detail, onUpdate }: { team: TeamMine, detail?: EditionDetail | null, onUpdate: () => void }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [advancingProject, setAdvancingProject] = useState(false);
-
-  const handleParticipantStatus = async (participant: ParticipantWithStatus, newStatus: ParticipantStatus) => {
-    if (!participant.participationId) return;
-    setParticipantStates(prev => ({ ...prev, [participant.id]: { loading: true } }));
-    try {
-      await updateParticipantStatus(participant.participationId, newStatus);
-      onUpdate();
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setParticipantStates(prev => ({ ...prev, [participant.id]: { loading: false } }));
-    }
-  };
 
   const handleAdvanceProject = async () => {
     if (!team.project) return;
@@ -82,7 +70,6 @@ export default function MentorTeamView({ team, onUpdate }: { team: TeamMine, onU
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 2 }}>
               {participants.map(p => {
                 const ps = p.participantStatus as ParticipantStatus | undefined;
-                const state = participantStates[p.id];
                 const colorCfg = ps ? PARTICIPANT_STATUS_COLORS[ps] ?? { bg: '#F1F5F9', color: '#475569' } : { bg: '#F1F5F9', color: '#475569' };
 
                 return (
@@ -181,6 +168,13 @@ export default function MentorTeamView({ team, onUpdate }: { team: TeamMine, onU
           </Button>
         </DialogActions>
       </Dialog>
+
+      {detail && detail.milestones && detail.milestones.length > 0 && (
+        <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 2, borderColor: '#e0e0e0' }}>
+          <Typography variant="h6" sx={{ fontWeight: 700, color: '#1a237e', mb: 2 }}>Entregas del Equipo</Typography>
+          <MentorMilestones teamId={team.id} milestones={detail.milestones} />
+        </Paper>
+      )}
 
       <MentorFollowups team={team} />
     </Box>

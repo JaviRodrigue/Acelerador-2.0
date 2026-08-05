@@ -37,15 +37,17 @@ const IconContainer = styled(Box)(({ theme }) => ({
 const CertificateCard: React.FC<CertificateCardProps> = ({ certificate }) => {
   const { editionName, type, issuedAt } = certificate as any;
 
-  const certificateTypeLabel = {
+  const certificateTypeLabel: Record<CertificateType, string> = {
     [CertificateType.PARTICIPATION]: 'Participación',
-    [CertificateType.COMPLETION]: 'Finalización',
+    [CertificateType.MENTORSHIP]: 'Mentoría',
+    [CertificateType.JUDGE]: 'Jurado',
   };
 
-  const certificateTypeColor = {
+  const certificateTypeColor: Record<CertificateType, 'secondary' | 'success' | 'info'> = {
     [CertificateType.PARTICIPATION]: 'secondary',
-    [CertificateType.COMPLETION]: 'success',
-  } as const;
+    [CertificateType.MENTORSHIP]: 'success',
+    [CertificateType.JUDGE]: 'info',
+  };
   const { user } = useAuth();
 
   const handleDownload = () => {
