@@ -47,7 +47,8 @@ export default function EditionManagePage() {
   const isAdmin = user?.roles?.includes('ADMIN') ?? false;
   const isMentor = user?.roles?.includes('MENTOR');
   const isNGOManager = user?.roles?.includes('NGO_MANAGER');
-  const orgFilter = (isNGOManager || isMentor) ? user?.organizationId ?? undefined : undefined;
+  const isCompanyManager = user?.roles?.includes('COMPANY_MANAGER');
+  const orgFilter = (isNGOManager || isMentor || isCompanyManager) ? user?.organizationId ?? undefined : undefined;
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -78,7 +79,7 @@ export default function EditionManagePage() {
         getTeams({ editionId: id }),
         getProjects(id),
         getParticipants(id, orgFilter),
-        getMentors(id).catch(() => [] as EditionMentor[]),
+        getMentors(id, orgFilter).catch(() => [] as EditionMentor[]),
         getMilestones(id),
         getUsers().catch(() => [] as UserProfile[]),
         getAllOrganizations().catch(() => [] as Organization[]),
@@ -319,10 +320,10 @@ export default function EditionManagePage() {
     { label: 'General', show: true },
     { label: 'Proyectos', show: true },
     { label: 'Hitos', show: true },
-    { label: 'Participantes', show: isOpen || isTeamForming || isExecution || isClosing || isFinished || isReadOnly },
+    { label: 'Participantes', show: !isCompanyManager && (isOpen || isTeamForming || isExecution || isClosing || isFinished || isReadOnly) },
     { label: 'Mentores', show: !isNGOManager && (isOpen || isTeamForming || isExecution || isClosing || isFinished || isReadOnly) },
     { label: 'Equipos', show: isTeamForming || isExecution || isClosing || isFinished || isReadOnly },
-    { label: 'Evaluación', show: !isNGOManager && (isClosing || isFinished || isReadOnly) },
+    { label: 'Evaluación', show: !isNGOManager && !isCompanyManager && (isClosing || isFinished || isReadOnly) },
   ];
 
   const filteredTabs = tabs.filter(t => t.show);
@@ -423,8 +424,8 @@ export default function EditionManagePage() {
                 participants={participants}
                 users={users}
                 orgs={orgs}
-                canManage={isAdmin && (isOpen || isTeamForming)}
-                canValidate={isAdmin && (isOpen || isTeamForming)}
+                canManage={(isAdmin || isNGOManager) && (isOpen || isTeamForming)}
+                canValidate={(isAdmin || isNGOManager) && (isOpen || isTeamForming)}
                 isConvocatoria={isOpen}
                 onCreateParticipant={handleCreateParticipant}
                 onUpdateParticipant={handleUpdateParticipant}
