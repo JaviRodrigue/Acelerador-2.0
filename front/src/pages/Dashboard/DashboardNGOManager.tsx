@@ -159,6 +159,15 @@ export default function DashboardNGOManager() {
             : p
         )
       );
+      try {
+        const data = await getFollowups();
+        const userFollowups = data.filter(
+          (f) => f.participantId === selectedParticipant.userId || f.participantId === selectedParticipant.participationId
+        );
+        setParticipantFollowups(userFollowups);
+      } catch {
+        // ignore
+      }
       setModalOpen(false);
     } catch (e) {
       setSnackbar({ open: true, message: getApiError(e), severity: 'error' });

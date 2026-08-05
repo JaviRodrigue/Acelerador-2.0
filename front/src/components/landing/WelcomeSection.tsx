@@ -1,11 +1,17 @@
 import React from 'react';
-import { Card, CardContent, Typography, Button } from '@mui/material';
+import { Card, CardContent, Typography, Button, Box } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 
 const WelcomeSection: React.FC = () => {
   return (
     <Card>
       <CardContent sx={{ p: { xs: 4, md: 6 }, textAlign: 'center' }}>
+        <Box
+          component="img"
+          src="/polo-it-logo.jpg"
+          alt="Polo IT Logo"
+          sx={{ height: 100, width: 100, objectFit: 'contain', mb: 2, borderRadius: '50%' }}
+        />
         <Typography variant="h2" component="h1" gutterBottom sx={{ fontWeight: 'bold' }}>
           Acelerador 2.0
         </Typography>

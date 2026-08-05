@@ -15,9 +15,17 @@ const Navbar: React.FC = () => {
     >
       <Toolbar sx={{ justifyContent: 'space-between', maxWidth: 1280, width: '100%', margin: '0 auto' }}>
         {/* Logo */}
-        <Typography variant="h6" component="div" sx={{ fontWeight: 'bold', color: 'text.primary' }}>
-          Acelerador 2.0
-        </Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          <Box
+            component="img"
+            src="/polo-it-logo.jpg"
+            alt="Polo IT Logo"
+            sx={{ height: 36, width: 36, objectFit: 'contain', borderRadius: '50%' }}
+          />
+          <Typography variant="h6" component="div" sx={{ fontWeight: 'bold', color: 'text.primary' }}>
+            Acelerador 2.0
+          </Typography>
+        </Box>
 
         <Box sx={{ flexGrow: 1 }} />
       </Toolbar>

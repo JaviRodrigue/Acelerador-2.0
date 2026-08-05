@@ -109,9 +109,9 @@ export class TeamService {
       if (!team) throw new NotFoundException('Equipo no encontrado');
 
       const allowedTransitions: Record<TeamStatus, TeamStatus[]> = {
-        [TeamStatus.FORMING]: [TeamStatus.ACTIVE],
-        [TeamStatus.ACTIVE]: [TeamStatus.FINISHED],
-        [TeamStatus.FINISHED]: [],
+        [TeamStatus.FORMING]: [TeamStatus.ACTIVE, TeamStatus.FINISHED],
+        [TeamStatus.ACTIVE]: [TeamStatus.FINISHED, TeamStatus.FORMING],
+        [TeamStatus.FINISHED]: [TeamStatus.ACTIVE, TeamStatus.FORMING],
       };
 
       const allowed = allowedTransitions[team.status] ?? [];
@@ -293,15 +293,38 @@ export class TeamService {
     return CreateTeamResponseDto.from(saved);
   }
 
-  async assignParticipant(
-    dto: AssignParticipantDto,
-  ): Promise<{ message: string }> {
+  private async validateTeamModifiable(teamId: string): Promise<Team> {
     const team = await this.teamRepository.findOne({
-      where: { id: dto.teamId },
+      where: { id: teamId },
+      relations: { edition: true },
     });
     if (!team) {
       throw new NotFoundException('Equipo no encontrado');
     }
+    if (team.status === TeamStatus.FINISHED) {
+      throw new BadRequestException(
+        'No se pueden modificar integrantes de un equipo finalizado',
+      );
+    }
+    if (
+      team.edition &&
+      [
+        EditionStatus.CLOSING,
+        EditionStatus.FINISHED,
+        EditionStatus.ARCHIVED,
+      ].includes(team.edition.status)
+    ) {
+      throw new BadRequestException(
+        'No se pueden modificar integrantes en la fase actual de la edición',
+      );
+    }
+    return team;
+  }
+
+  async assignParticipant(
+    dto: AssignParticipantDto,
+  ): Promise<{ message: string }> {
+    const team = await this.validateTeamModifiable(dto.teamId);
 
     const participant = await this.editionParticipantRepository.findOne({
       where: { id: dto.participantId },
@@ -339,12 +362,7 @@ export class TeamService {
   }
 
   async assignMentor(dto: AssignMentorDto): Promise<{ message: string }> {
-    const team = await this.teamRepository.findOne({
-      where: { id: dto.teamId },
-    });
-    if (!team) {
-      throw new NotFoundException('Equipo no encontrado');
-    }
+    const team = await this.validateTeamModifiable(dto.teamId);
 
     const mentor = await this.editionMentorRepository.findOne({
       where: { id: dto.mentorId },
@@ -372,6 +390,8 @@ export class TeamService {
     teamId: string;
     participantId: string;
   }): Promise<{ message: string }> {
+    await this.validateTeamModifiable(dto.teamId);
+
     const result = await this.teamParticipantRepository.delete({
       teamId: dto.teamId,
       participantId: dto.participantId,
@@ -393,6 +413,8 @@ export class TeamService {
     teamId: string;
     mentorId: string;
   }): Promise<{ message: string }> {
+    await this.validateTeamModifiable(dto.teamId);
+
     const result = await this.teamMentorRepository.delete({
       teamId: dto.teamId,
       mentorId: dto.mentorId,

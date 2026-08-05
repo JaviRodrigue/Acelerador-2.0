@@ -18,9 +18,9 @@ const TEAM_STATUS_CFG: Record<TeamStatus, { label: string; bg: string; color: st
 };
 
 const TEAM_ALLOWED_TRANSITIONS: Record<TeamStatus, TeamStatus[]> = {
-  FORMING:     ['ACTIVE'],
-  ACTIVE:      ['FINISHED'],
-  FINISHED:    [],
+  FORMING:     ['ACTIVE', 'FINISHED'],
+  ACTIVE:      ['FINISHED', 'FORMING'],
+  FINISHED:    ['ACTIVE', 'FORMING'],
 };
 
 interface TeamsTabProps {
