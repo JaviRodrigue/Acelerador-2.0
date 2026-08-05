@@ -23,9 +23,11 @@ import { RegisterParticipantDto } from './dto/register-participant.dto';
 import { MyParticipationStatusResponseDto } from './dto/my-participation-status-response.dto';
 import { ActiveParticipantResponseDto } from './dto/active-participants-response.dto';
 import { UpdateParticipantStatusDto } from './dto/update-participant-status.dto';
+import { UpdateParticipantMetricsDto } from './dto/update-participant-metrics.dto';
 import { TeamParticipant } from '../../team/team_participant/entities/team_participant.entity';
 import { Team } from '../../team/team/entities/team.entity';
 import { Evaluation } from '../../evaluation/evaluation/entities/evaluation.entity';
+import { Followup } from '../../followup/entities/followup.entity';
 
 @Injectable()
 export class EditionParticipantService {
@@ -42,6 +44,8 @@ export class EditionParticipantService {
     private readonly teamRepository: Repository<Team>,
     @InjectRepository(Evaluation)
     private readonly evaluationRepository: Repository<Evaluation>,
+    @InjectRepository(Followup)
+    private readonly followupRepository: Repository<Followup>,
   ) {}
 
   async create(
@@ -76,6 +80,7 @@ export class EditionParticipantService {
         user: true,
         organization: true,
         edition: true,
+        teamAssignments: { team: true },
       },
     });
   }
@@ -164,6 +169,7 @@ export class EditionParticipantService {
       .leftJoinAndSelect('ep.organization', 'organization')
       .leftJoinAndSelect('ep.teamAssignments', 'teamAssignments')
       .leftJoinAndSelect('teamAssignments.team', 'team')
+      .leftJoinAndSelect('team.project', 'project')
       .where('edition.status IN (:...statuses)', {
         statuses: [
           EditionStatus.PLANNED,
@@ -242,6 +248,68 @@ export class EditionParticipantService {
 
     await this.participantRepository.update(id, { status: dto.status });
     return { id: participation.id, status: dto.status };
+  }
+
+  async updateMetrics(
+    id: string,
+    dto: UpdateParticipantMetricsDto,
+  ): Promise<EditionParticipant> {
+    let participant = await this.participantRepository.findOne({
+      where: { id },
+    });
+
+    if (!participant) {
+      participant = await this.participantRepository.findOne({
+        where: { userId: id },
+        order: { createdAt: 'DESC' },
+      });
+    }
+
+    if (!participant) {
+      throw new NotFoundException('Participante no encontrado');
+    }
+
+    if (dto.attendance !== undefined) {
+      const followups = await this.followupRepository.find({
+        where: { participantId: participant.userId },
+      });
+
+      const parseVal = (str: string): number | null => {
+        if (!str) return null;
+        if (str.includes('%')) {
+          const num = parseInt(str.replace('%', '').trim(), 10);
+          return isNaN(num) ? null : num;
+        }
+        const lower = str.toLowerCase().trim();
+        if (lower === 'presente') return 100;
+        if (lower === 'ausente') return 0;
+        return null;
+      };
+
+      const pastValues: number[] = [];
+      for (const f of followups) {
+        const match = f.content?.match(/Asistencia:\s*([\w%]+)/i);
+        if (match && match[1]) {
+          const v = parseVal(match[1]);
+          if (v !== null) pastValues.push(v);
+        }
+      }
+
+      const newVal = parseVal(dto.attendance);
+      if (newVal !== null) pastValues.push(newVal);
+
+      if (pastValues.length > 0) {
+        const avg = Math.round(pastValues.reduce((a, b) => a + b, 0) / pastValues.length);
+        participant.attendance = `${avg}%`;
+      } else {
+        participant.attendance = dto.attendance;
+      }
+    }
+
+    if (dto.participation !== undefined) participant.participation = dto.participation;
+    if (dto.observations !== undefined) participant.observations = dto.observations;
+
+    return this.participantRepository.save(participant);
   }
 
   async registerPublic(

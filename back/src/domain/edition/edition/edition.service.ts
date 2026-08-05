@@ -108,7 +108,7 @@ export class EditionService {
         teams: true,
         participants: { user: true, organization: true },
         mentors: { user: true, organization: true },
-        milestones: { teamMilestones: true },
+        milestones: true,
       },
     });
 

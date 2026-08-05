@@ -34,7 +34,12 @@ export interface ActiveParticipantResponse {
   organizationId: string | null;
   organizationName: string | null;
   teamName: string | null;
+  editionId: string | null;
   editionName?: string;
+  projectName: string | null;
+  observations?: string | null;
+  attendance?: string | null;
+  participation?: string | null;
 }
 
 export const PARTICIPANT_STATUS_LABELS: Record<ParticipantStatus, string> = {

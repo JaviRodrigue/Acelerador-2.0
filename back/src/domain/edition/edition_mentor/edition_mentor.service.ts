@@ -63,6 +63,7 @@ export class EditionMentorService {
         user: true,
         organization: true,
         edition: true,
+        teamAssignments: { team: { project: true, participants: { participant: { user: true } } } },
       },
     });
   }

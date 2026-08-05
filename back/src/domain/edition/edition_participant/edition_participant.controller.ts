@@ -27,6 +27,7 @@ import { RolesGuard } from '../../auth/guards/roles.guard';
 import { CreateEditionParticipantDto } from './dto/create-edition_participant.dto';
 import { UpdateEditionParticipantDto } from './dto/update-edition_participant.dto';
 import { UpdateParticipantStatusDto } from './dto/update-participant-status.dto';
+import { UpdateParticipantMetricsDto } from './dto/update-participant-metrics.dto';
 import { EditionParticipantService } from './edition_participant.service';
 import { MyParticipationStatusResponseDto } from './dto/my-participation-status-response.dto';
 import { ActiveParticipantResponseDto } from './dto/active-participants-response.dto';
@@ -162,6 +163,20 @@ export class EditionParticipantController {
       dto,
       req.user.roles[0],
     );
+  }
+
+  @Patch(':id/metrics')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.NGO_MANAGER, UserRole.MENTOR)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Actualiza métricas (asistencia, participación, observaciones) de un participante',
+  })
+  async updateMetrics(
+    @Param('id') id: string,
+    @Body() dto: UpdateParticipantMetricsDto,
+  ) {
+    return this.editionParticipantService.updateMetrics(id, dto);
   }
 
   @Patch(':id')
