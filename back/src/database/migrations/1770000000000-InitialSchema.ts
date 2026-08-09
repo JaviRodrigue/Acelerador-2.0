@@ -80,79 +80,79 @@ export class InitialSchema1770000000000 implements MigrationInterface {
       `CREATE TABLE IF NOT EXISTS "followups" ("id" uuid NOT NULL DEFAULT gen_random_uuid(), "team_id" uuid NOT NULL, "mentor_id" uuid NOT NULL, "observations" text, "alerts" text, "participation_level" character varying NOT NULL, "attendance" boolean NOT NULL, "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), CONSTRAINT "PK_c785b2c7a30e47dbe4a994748b3" PRIMARY KEY ("id"))`,
     );
     await queryRunner.query(
-      `ALTER TABLE "projects" ADD CONSTRAINT "projects_edition_id_fkey" FOREIGN KEY ("edition_id") REFERENCES "editions"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+      `DO $$ BEGIN ALTER TABLE "projects" ADD CONSTRAINT "projects_edition_id_fkey" FOREIGN KEY ("edition_id") REFERENCES "editions"("id") ON DELETE CASCADE ON UPDATE NO ACTION; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
     );
     await queryRunner.query(
-      `ALTER TABLE "evaluations" ADD CONSTRAINT "evaluations_edition_id_fkey" FOREIGN KEY ("edition_id") REFERENCES "editions"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+      `DO $$ BEGIN ALTER TABLE "evaluations" ADD CONSTRAINT "evaluations_edition_id_fkey" FOREIGN KEY ("edition_id") REFERENCES "editions"("id") ON DELETE CASCADE ON UPDATE NO ACTION; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
     );
     await queryRunner.query(
-      `ALTER TABLE "evaluations" ADD CONSTRAINT "evaluations_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "projects"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+      `DO $$ BEGIN ALTER TABLE "evaluations" ADD CONSTRAINT "evaluations_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "projects"("id") ON DELETE CASCADE ON UPDATE NO ACTION; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
     );
     await queryRunner.query(
-      `ALTER TABLE "evaluations" ADD CONSTRAINT "evaluations_evaluator_id_fkey" FOREIGN KEY ("evaluator_id") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`,
+      `DO $$ BEGIN ALTER TABLE "evaluations" ADD CONSTRAINT "evaluations_evaluator_id_fkey" FOREIGN KEY ("evaluator_id") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
     );
     await queryRunner.query(
-      `ALTER TABLE "organization_members" ADD CONSTRAINT "organization_members_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "organizations"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+      `DO $$ BEGIN ALTER TABLE "organization_members" ADD CONSTRAINT "organization_members_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "organizations"("id") ON DELETE CASCADE ON UPDATE NO ACTION; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
     );
     await queryRunner.query(
-      `ALTER TABLE "organization_members" ADD CONSTRAINT "organization_members_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+      `DO $$ BEGIN ALTER TABLE "organization_members" ADD CONSTRAINT "organization_members_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
     );
     await queryRunner.query(
-      `ALTER TABLE "user_roles" ADD CONSTRAINT "user_roles_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+      `DO $$ BEGIN ALTER TABLE "user_roles" ADD CONSTRAINT "user_roles_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
     );
     await queryRunner.query(
-      `ALTER TABLE "user_roles" ADD CONSTRAINT "user_roles_role_id_fkey" FOREIGN KEY ("role_id") REFERENCES "roles"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+      `DO $$ BEGIN ALTER TABLE "user_roles" ADD CONSTRAINT "user_roles_role_id_fkey" FOREIGN KEY ("role_id") REFERENCES "roles"("id") ON DELETE CASCADE ON UPDATE NO ACTION; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
     );
     await queryRunner.query(
-      `ALTER TABLE "certificates" ADD CONSTRAINT "certificates_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+      `DO $$ BEGIN ALTER TABLE "certificates" ADD CONSTRAINT "certificates_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
     );
     await queryRunner.query(
-      `ALTER TABLE "certificates" ADD CONSTRAINT "certificates_edition_id_fkey" FOREIGN KEY ("edition_id") REFERENCES "editions"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+      `DO $$ BEGIN ALTER TABLE "certificates" ADD CONSTRAINT "certificates_edition_id_fkey" FOREIGN KEY ("edition_id") REFERENCES "editions"("id") ON DELETE CASCADE ON UPDATE NO ACTION; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
     );
     await queryRunner.query(
-      `ALTER TABLE "milestones" ADD CONSTRAINT "milestones_edition_id_fkey" FOREIGN KEY ("edition_id") REFERENCES "editions"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+      `DO $$ BEGIN ALTER TABLE "milestones" ADD CONSTRAINT "milestones_edition_id_fkey" FOREIGN KEY ("edition_id") REFERENCES "editions"("id") ON DELETE CASCADE ON UPDATE NO ACTION; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
     );
     await queryRunner.query(
-      `ALTER TABLE "team_mentors" ADD CONSTRAINT "team_mentors_team_id_fkey" FOREIGN KEY ("team_id") REFERENCES "teams"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+      `DO $$ BEGIN ALTER TABLE "team_mentors" ADD CONSTRAINT "team_mentors_team_id_fkey" FOREIGN KEY ("team_id") REFERENCES "teams"("id") ON DELETE CASCADE ON UPDATE NO ACTION; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
     );
     await queryRunner.query(
-      `ALTER TABLE "team_mentors" ADD CONSTRAINT "team_mentors_mentor_id_fkey" FOREIGN KEY ("mentor_id") REFERENCES "edition_mentors"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+      `DO $$ BEGIN ALTER TABLE "team_mentors" ADD CONSTRAINT "team_mentors_mentor_id_fkey" FOREIGN KEY ("mentor_id") REFERENCES "edition_mentors"("id") ON DELETE CASCADE ON UPDATE NO ACTION; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
     );
     await queryRunner.query(
-      `ALTER TABLE "teams" ADD CONSTRAINT "teams_edition_id_fkey" FOREIGN KEY ("edition_id") REFERENCES "editions"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+      `DO $$ BEGIN ALTER TABLE "teams" ADD CONSTRAINT "teams_edition_id_fkey" FOREIGN KEY ("edition_id") REFERENCES "editions"("id") ON DELETE CASCADE ON UPDATE NO ACTION; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
     );
     await queryRunner.query(
-      `ALTER TABLE "teams" ADD CONSTRAINT "teams_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "projects"("id") ON DELETE SET NULL ON UPDATE NO ACTION`,
+      `DO $$ BEGIN ALTER TABLE "teams" ADD CONSTRAINT "teams_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "projects"("id") ON DELETE SET NULL ON UPDATE NO ACTION; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
     );
     await queryRunner.query(
-      `ALTER TABLE "team_participants" ADD CONSTRAINT "team_participants_team_id_fkey" FOREIGN KEY ("team_id") REFERENCES "teams"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+      `DO $$ BEGIN ALTER TABLE "team_participants" ADD CONSTRAINT "team_participants_team_id_fkey" FOREIGN KEY ("team_id") REFERENCES "teams"("id") ON DELETE CASCADE ON UPDATE NO ACTION; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
     );
     await queryRunner.query(
-      `ALTER TABLE "team_participants" ADD CONSTRAINT "team_participants_participant_id_fkey" FOREIGN KEY ("participant_id") REFERENCES "edition_participants"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+      `DO $$ BEGIN ALTER TABLE "team_participants" ADD CONSTRAINT "team_participants_participant_id_fkey" FOREIGN KEY ("participant_id") REFERENCES "edition_participants"("id") ON DELETE CASCADE ON UPDATE NO ACTION; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
     );
     await queryRunner.query(
-      `ALTER TABLE "edition_participants" ADD CONSTRAINT "edition_participants_edition_id_fkey" FOREIGN KEY ("edition_id") REFERENCES "editions"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+      `DO $$ BEGIN ALTER TABLE "edition_participants" ADD CONSTRAINT "edition_participants_edition_id_fkey" FOREIGN KEY ("edition_id") REFERENCES "editions"("id") ON DELETE CASCADE ON UPDATE NO ACTION; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
     );
     await queryRunner.query(
-      `ALTER TABLE "edition_participants" ADD CONSTRAINT "edition_participants_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+      `DO $$ BEGIN ALTER TABLE "edition_participants" ADD CONSTRAINT "edition_participants_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
     );
     await queryRunner.query(
-      `ALTER TABLE "edition_participants" ADD CONSTRAINT "edition_participants_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "organizations"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`,
+      `DO $$ BEGIN ALTER TABLE "edition_participants" ADD CONSTRAINT "edition_participants_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "organizations"("id") ON DELETE NO ACTION ON UPDATE NO ACTION; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
     );
     await queryRunner.query(
-      `ALTER TABLE "edition_mentors" ADD CONSTRAINT "edition_mentors_edition_id_fkey" FOREIGN KEY ("edition_id") REFERENCES "editions"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+      `DO $$ BEGIN ALTER TABLE "edition_mentors" ADD CONSTRAINT "edition_mentors_edition_id_fkey" FOREIGN KEY ("edition_id") REFERENCES "editions"("id") ON DELETE CASCADE ON UPDATE NO ACTION; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
     );
     await queryRunner.query(
-      `ALTER TABLE "edition_mentors" ADD CONSTRAINT "edition_mentors_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+      `DO $$ BEGIN ALTER TABLE "edition_mentors" ADD CONSTRAINT "edition_mentors_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
     );
     await queryRunner.query(
-      `ALTER TABLE "edition_mentors" ADD CONSTRAINT "edition_mentors_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "organizations"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`,
+      `DO $$ BEGIN ALTER TABLE "edition_mentors" ADD CONSTRAINT "edition_mentors_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "organizations"("id") ON DELETE NO ACTION ON UPDATE NO ACTION; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
     );
     await queryRunner.query(
-      `ALTER TABLE "followups" ADD CONSTRAINT "followups_team_id_fkey" FOREIGN KEY ("team_id") REFERENCES "teams"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+      `DO $$ BEGIN ALTER TABLE "followups" ADD CONSTRAINT "followups_team_id_fkey" FOREIGN KEY ("team_id") REFERENCES "teams"("id") ON DELETE CASCADE ON UPDATE NO ACTION; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
     );
     await queryRunner.query(
-      `ALTER TABLE "followups" ADD CONSTRAINT "followups_mentor_id_fkey" FOREIGN KEY ("mentor_id") REFERENCES "edition_mentors"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`,
+      `DO $$ BEGIN ALTER TABLE "followups" ADD CONSTRAINT "followups_mentor_id_fkey" FOREIGN KEY ("mentor_id") REFERENCES "edition_mentors"("id") ON DELETE NO ACTION ON UPDATE NO ACTION; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
     );
   }
 
