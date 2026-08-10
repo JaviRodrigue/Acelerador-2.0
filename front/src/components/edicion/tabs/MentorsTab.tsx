@@ -10,6 +10,8 @@ import type { EditionMentor, UpdateMentorDto } from '../../../types/mentor';
 import { MENTOR_STATUS_LABELS } from '../../../types/mentor';
 import type { UserProfile } from '../../../types/user';
 import type { Organization } from '../../../types/organization';
+import PastUsersDialog from '../PastUsersDialog';
+import { getPastApprovedMentors, bulkAddPastMentors } from '../../../api/mentors.service';
 
 const MENTOR_STATUS_COLORS: Record<string, { bg: string; color: string }> = {
   REGISTERED:         { bg: '#DBEAFE', color: '#1D4ED8' },
@@ -51,6 +53,8 @@ export default function MentorsTab({
   const [selectedOrgId, setSelectedOrgId] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  const [pastMentorsDialogOpen, setPastMentorsDialogOpen] = useState(false);
+
   const [deleteTarget, setDeleteTarget] = useState<EditionMentor | null>(null);
 
   // Users with COMPANY_MANAGER role not already in this edition
@@ -71,6 +75,15 @@ export default function MentorsTab({
       setSelectedOrgId('');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleAddPastMentors = async (userIds: string[]) => {
+    try {
+      await bulkAddPastMentors(editionId, userIds);
+      window.location.reload(); 
+    } catch (e) {
+      console.error(e);
     }
   };
 
@@ -96,22 +109,27 @@ export default function MentorsTab({
           </Typography>
         </Box>
         {canManage && (
-          <Button
-            variant="contained"
-            startIcon={<PersonAdd />}
-            onClick={() => {
-              if (isConvocatoria) {
-                navigate('/usuarios?action=create&role=MENTOR');
-              } else {
-                setSelectedUserId('');
-                setSelectedOrgId('');
-                setAddDialogOpen(true);
-              }
-            }}
-            sx={{ bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}
-          >
-            Agregar Mentor
-          </Button>
+          <Box sx={{ display: 'flex', gap: 2 }}>
+            <Button variant="outlined" onClick={() => setPastMentorsDialogOpen(true)}>
+              Agregar de ediciones previas
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={<PersonAdd />}
+              onClick={() => {
+                if (isConvocatoria) {
+                  navigate('/usuarios?action=create&role=MENTOR');
+                } else {
+                  setSelectedUserId('');
+                  setSelectedOrgId('');
+                  setAddDialogOpen(true);
+                }
+              }}
+              sx={{ bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}
+            >
+              Agregar Mentor
+            </Button>
+          </Box>
         )}
       </Box>
 
@@ -232,7 +250,6 @@ export default function MentorsTab({
         </DialogActions>
       </Dialog>
 
-      {/* Dialogo Eliminar */}
       <Dialog open={!!deleteTarget} onClose={() => setDeleteTarget(null)} maxWidth="xs" fullWidth>
         <DialogTitle>Eliminar Mentor</DialogTitle>
         <DialogContent>
@@ -245,6 +262,14 @@ export default function MentorsTab({
           <Button variant="contained" color="error" onClick={handleDelete}>Eliminar</Button>
         </DialogActions>
       </Dialog>
+
+      <PastUsersDialog
+        open={pastMentorsDialogOpen}
+        onClose={() => setPastMentorsDialogOpen(false)}
+        title="Agregar Mentores Aprobados Previos"
+        fetchUsers={() => getPastApprovedMentors(editionId)}
+        onAdd={handleAddPastMentors}
+      />
     </Paper>
   );
 }

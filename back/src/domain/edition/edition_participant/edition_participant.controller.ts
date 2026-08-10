@@ -111,6 +111,35 @@ export class EditionParticipantController {
     );
   }
 
+  @Get('past-approved-users')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.NGO_MANAGER)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Obtiene usuarios aprobados en ediciones anteriores' })
+  @ApiQuery({ name: 'editionId', required: true, type: String })
+  @ApiQuery({ name: 'organizationId', required: false, type: String })
+  async getPastApprovedUsers(
+    @Query('editionId') editionId: string,
+    @Request() req: any,
+    @Query('organizationId') organizationId?: string,
+  ) {
+    const orgId = req.user.roles[0] === UserRole.NGO_MANAGER ? req.user.organizationId : organizationId;
+    return this.editionParticipantService.findPastApprovedUsers(editionId, orgId);
+  }
+
+  @Post('bulk-add-past-users')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.NGO_MANAGER)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Agrega múltiples usuarios de ediciones anteriores directamente como aprobados' })
+  async bulkAddPastUsers(
+    @Body() body: { editionId: string; userIds: string[]; organizationId?: string },
+    @Request() req: any,
+  ) {
+    const orgId = req.user.roles[0] === UserRole.NGO_MANAGER ? req.user.organizationId : body.organizationId;
+    return this.editionParticipantService.bulkAddPastUsers(body.editionId, body.userIds, orgId);
+  }
+
   @Get('my-status')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()

@@ -51,6 +51,7 @@ export interface TeamProgress {
   totalFollowups: number;
   lastObservation: string | null;
   hasAlerts: boolean;
+  teamMilestones?: any[];
 }
 
 export async function getDashboardData(): Promise<DashboardData> {

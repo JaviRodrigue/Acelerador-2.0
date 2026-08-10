@@ -10,6 +10,8 @@ import type { EditionParticipant, ParticipantStatus, CreateParticipantDto, Updat
 import { PARTICIPANT_STATUS_LABELS, PARTICIPANT_STATUS_COLORS } from '../../../types/participant';
 import type { UserProfile } from '../../../types/user';
 import type { Organization } from '../../../types/organization';
+import PastUsersDialog from '../PastUsersDialog';
+import { getPastApprovedUsers, bulkAddPastUsers } from '../../../api/participants.service';
 
 interface ParticipantsTabProps {
   editionId: string;
@@ -42,6 +44,8 @@ export default function ParticipantsTab({
   const [selectedOrgId, setSelectedOrgId] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  const [pastUsersDialogOpen, setPastUsersDialogOpen] = useState(false);
+
   const [editTarget, setEditTarget] = useState<EditionParticipant | null>(null);
   const [editStatus, setEditStatus] = useState<ParticipantStatus>('REGISTERED');
 
@@ -69,6 +73,18 @@ export default function ParticipantsTab({
       setSelectedOrgId('');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleAddPastUsers = async (userIds: string[]) => {
+    try {
+      // Usar la API de participantes para agregar en lote
+      await bulkAddPastUsers(editionId, userIds);
+      // Recargar la lista (simulado con onCreateParticipant sin dto, o podemos requerir refresh del padre, pero no pasamos onReload)
+      // Como esto es en bulk, probablemente la manera mas fácil es refrescar la pagina entera o mandar evento
+      window.location.reload(); 
+    } catch (e) {
+      console.error(e);
     }
   };
 
@@ -117,22 +133,27 @@ export default function ParticipantsTab({
           </Typography>
         </Box>
         {canManage && (
-          <Button
-            variant="contained"
-            startIcon={<PersonAdd />}
-            onClick={() => {
-              if (isConvocatoria) {
-                navigate('/usuarios?action=create&role=PARTICIPANT');
-              } else {
-                setSelectedUserId('');
-                setSelectedOrgId('');
-                setAddDialogOpen(true);
-              }
-            }}
-            sx={{ bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}
-          >
-            Agregar Participante
-          </Button>
+          <Box sx={{ display: 'flex', gap: 2 }}>
+            <Button variant="outlined" onClick={() => setPastUsersDialogOpen(true)}>
+              Agregar de ediciones previas
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={<PersonAdd />}
+              onClick={() => {
+                if (isConvocatoria) {
+                  navigate('/usuarios?action=create&role=PARTICIPANT');
+                } else {
+                  setSelectedUserId('');
+                  setSelectedOrgId('');
+                  setAddDialogOpen(true);
+                }
+              }}
+              sx={{ bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}
+            >
+              Agregar Participante
+            </Button>
+          </Box>
         )}
       </Box>
 
@@ -269,7 +290,6 @@ export default function ParticipantsTab({
         </DialogActions>
       </Dialog>
 
-      {/* Dialogo Eliminar */}
       <Dialog open={!!deleteTarget} onClose={() => setDeleteTarget(null)} maxWidth="xs" fullWidth>
         <DialogTitle>Eliminar Participante</DialogTitle>
         <DialogContent>
@@ -282,6 +302,14 @@ export default function ParticipantsTab({
           <Button variant="contained" color="error" onClick={handleDelete}>Eliminar</Button>
         </DialogActions>
       </Dialog>
+
+      <PastUsersDialog
+        open={pastUsersDialogOpen}
+        onClose={() => setPastUsersDialogOpen(false)}
+        title="Agregar Participantes Aprobados Previos"
+        fetchUsers={() => getPastApprovedUsers(editionId)}
+        onAdd={handleAddPastUsers}
+      />
     </Paper>
   );
 }

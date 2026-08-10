@@ -5,7 +5,7 @@ export class AddTitleToFollowups1785000000001 implements MigrationInterface {
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
-      `ALTER TABLE "followups" ADD COLUMN "title" varchar`,
+      `ALTER TABLE "followups" ADD COLUMN IF NOT EXISTS "title" varchar`,
     );
   }
 

@@ -15,7 +15,9 @@ import { getEditions, getCurrentEdition } from '../api/editions.service';
 import { getAllOrganizations, associateUserOrganization } from '../api/organizations.service';
 import { createParticipant } from '../api/participants.service';
 import { createMentor } from '../api/mentors.service';
+import { getPastApprovedUsers, bulkAddPastUsers } from '../api/participants.service';
 import { getApiError } from '../api/auth.service';
+import PastUsersDialog from '../components/edicion/PastUsersDialog';
 import { issueBulkCertificates } from '../api/certificates.service';
 import { CertificateType } from '../types/certificate';
 
@@ -100,6 +102,7 @@ export default function UsersPage() {
   const [currentEdition, setCurrentEdition] = useState<EditionInfo | null>(null);
 
   const [createOpen, setCreateOpen] = useState(false);
+  const [pastUsersDialogOpen, setPastUsersDialogOpen] = useState(false);
   const [createForm, setCreateForm] = useState(EMPTY_CREATE_FORM);
   const [createSubmitting, setCreateSubmitting] = useState(false);
   const [orgs, setOrgs] = useState<Organization[]>([]);
@@ -217,6 +220,17 @@ export default function UsersPage() {
 
   const canCreateUsers = currentEdition?.status === 'OPEN';
   const canIssueCertificates = currentEdition?.status === 'CLOSING';
+
+  const handleAddPastUsers = async (userIds: string[]) => {
+    if (!currentEdition) return;
+    try {
+      await bulkAddPastUsers(currentEdition.id, userIds);
+      await loadUsers(1);
+    } catch (e) {
+      console.error(e);
+      setError(getApiError(e));
+    }
+  };
 
   const handleCreateUser = async () => {
     if (!createForm.firstName || !createForm.lastName || !createForm.email) return;
@@ -563,6 +577,18 @@ export default function UsersPage() {
         <DialogTitle>Crear nuevo usuario</DialogTitle>
         <DialogContent>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+            {currentEdition && (
+              <Button
+                variant="outlined"
+                onClick={() => {
+                  setCreateOpen(false);
+                  setPastUsersDialogOpen(true);
+                }}
+                sx={{ mb: 2 }}
+              >
+                Agregar participantes de ediciones anteriores
+              </Button>
+            )}
             <TextField
               label="Nombre"
               value={createForm.firstName}
@@ -789,6 +815,17 @@ export default function UsersPage() {
           </Button>
         </DialogActions>
       </Dialog>
+
+      <PastUsersDialog
+        open={pastUsersDialogOpen}
+        onClose={() => setPastUsersDialogOpen(false)}
+        title="Agregar Participantes Aprobados Previos"
+        fetchUsers={async () => {
+          if (!currentEdition) return [];
+          return getPastApprovedUsers(currentEdition.id);
+        }}
+        onAdd={handleAddPastUsers}
+      />
     </Box>
   );
 }

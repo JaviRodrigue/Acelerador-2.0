@@ -29,6 +29,17 @@ export async function updateParticipant(id: string, dto: UpdateParticipantDto): 
   return data;
 }
 
+export async function getPastApprovedUsers(editionId: string, organizationId?: string): Promise<any[]> {
+  const params: any = { editionId };
+  if (organizationId) params.organizationId = organizationId;
+  const response = await api.get<any[]>('/edition-participant/past-approved-users', { params });
+  return response.data;
+}
+
+export async function bulkAddPastUsers(editionId: string, userIds: string[], organizationId?: string): Promise<void> {
+  await api.post('/edition-participant/bulk-add-past-users', { editionId, userIds, organizationId });
+}
+
 export async function updateParticipantStatus(id: string, status: ParticipantStatus): Promise<EditionParticipant> {
   const { data } = await api.patch<EditionParticipant>(`/edition-participant/${id}/status`, { status });
   return data;

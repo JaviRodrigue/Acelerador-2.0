@@ -33,3 +33,14 @@ export async function updateMentorStatus(id: string, status: MentorStatus): Prom
 export async function deleteMentor(id: string): Promise<void> {
   await api.delete(`/edition-mentor/${id}`);
 }
+
+export async function getPastApprovedMentors(editionId: string, organizationId?: string): Promise<any[]> {
+  const params: any = { editionId };
+  if (organizationId) params.organizationId = organizationId;
+  const response = await api.get<any[]>('/edition-mentor/past-approved-mentors', { params });
+  return response.data;
+}
+
+export async function bulkAddPastMentors(editionId: string, userIds: string[], organizationId?: string): Promise<void> {
+  await api.post('/edition-mentor/bulk-add-past-mentors', { editionId, userIds, organizationId });
+}

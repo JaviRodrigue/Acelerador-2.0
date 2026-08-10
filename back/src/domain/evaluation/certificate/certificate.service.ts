@@ -70,7 +70,7 @@ export class CertificateService {
         .innerJoin('tp.team', 't')
         .innerJoin('t.project', 'p')
         .where('ep.editionId = :editionId', { editionId: dto.editionId })
-        .andWhere('ep.status = :epStatus', { epStatus: ParticipantStatus.ACTIVE })
+        .andWhere('ep.status = :epStatus', { epStatus: ParticipantStatus.FINISHED })
         .andWhere('p.status = :projectStatus', { projectStatus: ProjectStatus.FINISHED })
         .getMany();
       userIdsToProcess = participants.map((p) => p.userId);

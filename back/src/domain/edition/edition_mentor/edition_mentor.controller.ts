@@ -84,6 +84,35 @@ export class EditionMentorController {
     return this.editionMentorService.findByActiveEdition();
   }
 
+  @Get('past-approved-mentors')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.COMPANY_MANAGER)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Obtiene mentores aprobados en ediciones anteriores' })
+  @ApiQuery({ name: 'editionId', required: true, type: String })
+  @ApiQuery({ name: 'organizationId', required: false, type: String })
+  async getPastApprovedMentors(
+    @Query('editionId') editionId: string,
+    @Query('organizationId') organizationId?: string,
+    @Request() req?: any,
+  ) {
+    const orgId = req?.user?.roles?.[0] === UserRole.COMPANY_MANAGER ? req.user.organizationId : organizationId;
+    return this.editionMentorService.findPastApprovedMentors(editionId, orgId);
+  }
+
+  @Post('bulk-add-past-mentors')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.COMPANY_MANAGER)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Agrega múltiples mentores de ediciones anteriores directamente como aprobados' })
+  async bulkAddPastMentors(
+    @Body() body: { editionId: string; userIds: string[]; organizationId?: string },
+    @Request() req?: any,
+  ) {
+    const orgId = req?.user?.roles?.[0] === UserRole.COMPANY_MANAGER ? req.user.organizationId : body.organizationId;
+    return this.editionMentorService.bulkAddPastMentors(body.editionId, body.userIds, orgId);
+  }
+
   @Get(':id')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Find an edition mentor by ID' })

@@ -6,13 +6,14 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { EditionStatus, EvaluationResult, ProjectStatus } from '../../../database/enums';
+import { EditionStatus, EvaluationResult, ProjectStatus, TeamStatus } from '../../../database/enums';
 import { CreateEvaluationDto } from './dto/create-evaluation.dto';
 import { EvaluationResponseDto } from './dto/evaluation-response.dto';
 import { UpdateEvaluationDto } from './dto/update-evaluation.dto';
 import { Evaluation } from './entities/evaluation.entity';
 import { Edition } from '../../edition/edition/entities/edition.entity';
 import { Project } from '../../project/entities/project.entity';
+import { Team } from '../../team/team/entities/team.entity';
 
 @Injectable()
 export class EvaluationService {
@@ -75,6 +76,29 @@ export class EvaluationService {
 
     if (dto.result === EvaluationResult.APPROVED || dto.result === EvaluationResult.OUTSTANDING) {
       await this.projectRepository.update(dto.projectId, { status: ProjectStatus.FINISHED });
+      const team = await this.projectRepository.manager.getRepository(Team).findOne({ 
+        where: { projectId: dto.projectId },
+        relations: { participants: { participant: true }, mentors: { mentor: true } } 
+      });
+      if (team) {
+        await this.projectRepository.manager.getRepository(Team).update(team.id, { status: TeamStatus.FINISHED });
+        for (const tp of team.participants) {
+          if (tp.participant) {
+            await this.projectRepository.manager.query(
+              `UPDATE edition_participants SET status = $1 WHERE id = $2`,
+              ['FINISHED', tp.participant.id]
+            );
+          }
+        }
+        for (const tm of team.mentors) {
+          if (tm.mentor) {
+            await this.projectRepository.manager.query(
+              `UPDATE edition_mentors SET status = $1 WHERE id = $2`,
+              ['FINISHED', tm.mentor.id]
+            );
+          }
+        }
+      }
     } else if (dto.result === EvaluationResult.REJECTED) {
       await this.projectRepository.update(dto.projectId, { status: ProjectStatus.REJECTED });
     }

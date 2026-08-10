@@ -50,7 +50,8 @@ export class AdminService {
       .createQueryBuilder('team')
       .leftJoinAndSelect('team.project', 'project')
       .leftJoinAndSelect('team.participants', 'participants')
-      .leftJoinAndSelect('team.followups', 'followups');
+      .leftJoinAndSelect('team.followups', 'followups')
+      .leftJoinAndSelect('team.teamMilestones', 'teamMilestones');
 
     if (editionId) {
       query.where('team.editionId = :editionId', { editionId });

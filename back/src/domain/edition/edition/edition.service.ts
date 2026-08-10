@@ -250,12 +250,31 @@ export class EditionService {
         { editionId: id, status: ParticipantStatus.ASSIGNED },
         { status: ParticipantStatus.ACTIVE },
       );
+      await this.teamRepository.update(
+        { editionId: id, status: TeamStatus.FORMING },
+        { status: TeamStatus.ACTIVE },
+      );
     }
 
     if (dto.status === EditionStatus.CLOSING) {
       await this.teamRepository.update(
         { editionId: id, status: TeamStatus.ACTIVE },
         { status: TeamStatus.FINISHED },
+      );
+      // Also transition participants ACTIVE → FINISHED
+      await this.participantRepository.update(
+        { editionId: id, status: ParticipantStatus.ACTIVE },
+        { status: ParticipantStatus.FINISHED },
+      );
+      // Also transition mentors ACTIVE → FINISHED
+      await this.editionRepository.manager.query(
+        `UPDATE edition_mentors SET status = $1 WHERE edition_id = $2 AND status = $3`,
+        ['FINISHED', id, 'ACTIVE'],
+      );
+      // Transition IN_DEVELOPMENT projects to PRESENTED so judges can evaluate them
+      await this.editionRepository.manager.query(
+        `UPDATE projects SET status = $1 WHERE edition_id = $2 AND status = $3`,
+        ['PRESENTED', id, 'IN_DEVELOPMENT'],
       );
     }
 

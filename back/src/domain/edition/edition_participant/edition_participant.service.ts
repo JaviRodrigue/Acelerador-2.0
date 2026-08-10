@@ -427,4 +427,70 @@ export class EditionParticipantService {
 
     return { canGraduate: true, reason: 'Elegible para finalizar' };
   }
+
+  async findPastApprovedUsers(currentEditionId: string, organizationId?: string): Promise<any[]> {
+    const qb = this.participantRepository.createQueryBuilder('ep')
+      .innerJoinAndSelect('ep.user', 'user')
+      .leftJoinAndSelect('ep.organization', 'organization')
+      .where('ep.edition_id != :currentEditionId', { currentEditionId })
+      .andWhere('ep.status IN (:...statuses)', {
+        statuses: [
+          ParticipantStatus.APPROVED,
+          ParticipantStatus.ASSIGNED,
+          ParticipantStatus.ACTIVE,
+          ParticipantStatus.FINISHED,
+        ],
+      });
+
+    if (organizationId) {
+      qb.andWhere('ep.organization_id = :organizationId', { organizationId });
+    }
+
+    const pastParticipations = await qb.getMany();
+
+    const currentParticipants = await this.participantRepository.find({
+      where: { editionId: currentEditionId },
+      select: { userId: true },
+    });
+    const currentParticipantIds = new Set(currentParticipants.map(p => p.userId));
+
+    const uniqueUsers = new Map<string, any>();
+    for (const p of pastParticipations) {
+      if (!currentParticipantIds.has(p.userId) && !uniqueUsers.has(p.userId)) {
+        uniqueUsers.set(p.userId, {
+          userId: p.user.id,
+          firstName: p.user.firstName,
+          lastName: p.user.lastName,
+          email: p.user.email,
+          organizationId: p.organizationId,
+          organizationName: p.organization?.name,
+        });
+      }
+    }
+
+    return Array.from(uniqueUsers.values());
+  }
+
+  async bulkAddPastUsers(currentEditionId: string, userIds: string[], organizationId?: string): Promise<void> {
+    if (!userIds || userIds.length === 0) return;
+    
+    // Verificar que los usuarios no estén en la edición actual
+    const existing = await this.participantRepository.find({
+      where: { editionId: currentEditionId }
+    });
+    const existingUserIds = new Set(existing.map(p => p.userId));
+
+    const toInsert = userIds
+      .filter(id => !existingUserIds.has(id))
+      .map(id => this.participantRepository.create({
+        editionId: currentEditionId,
+        userId: id,
+        organizationId: organizationId,
+        status: ParticipantStatus.APPROVED, // Directamente aprobados
+      }));
+
+    if (toInsert.length > 0) {
+      await this.participantRepository.save(toInsert);
+    }
+  }
 }

@@ -11,7 +11,7 @@ import type { Edition, EditionDetail } from '../../types/edition';
 
 import { EditionProgress } from '../../components/Dashboard/EditionProgress';
 import { MilestonesSection } from '../../components/Dashboard/MilestonesSection';
-import { MilestoneBar } from '../../components/Dashboard/MilestoneBar';
+import { TeamMilestonesProgressCard } from '../../components/Dashboard/TeamMilestonesProgressCard';
 import { TeamProgressTable } from '../../components/Dashboard/TeamProgressTable';
 import { MentorAlertsTable } from '../../components/Dashboard/MentorAlertsTable';
 
@@ -109,10 +109,7 @@ export default function DashboardAdmin() {
               <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#1a237e', mb: 2 }}>Próximos hitos</Typography>
               <MilestonesSection milestones={detail.milestones} />
             </Paper>
-            <Paper variant="outlined" sx={{ flex: '1 1 280px', p: 2.5, borderRadius: 2, borderColor: '#e0e0e0' }}>
-              <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#1a237e', mb: 2 }}>Progreso de hitos</Typography>
-              <MilestoneBar milestones={detail.milestones} />
-            </Paper>
+            <TeamMilestonesProgressCard milestones={detail.milestones} teamProgress={teamProgress} />
           </Box>
 
           <TeamProgressTable teams={teamProgress} />

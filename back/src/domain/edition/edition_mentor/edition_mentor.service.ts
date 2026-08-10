@@ -166,4 +166,69 @@ export class EditionMentorService {
     await this.mentorRepository.update(id, { status: dto.status });
     return { id: mentor.id, status: dto.status };
   }
+
+  async findPastApprovedMentors(currentEditionId: string, organizationId?: string): Promise<any[]> {
+    const qb = this.mentorRepository.createQueryBuilder('em')
+      .innerJoinAndSelect('em.user', 'user')
+      .leftJoinAndSelect('em.organization', 'organization')
+      .where('em.edition_id != :currentEditionId', { currentEditionId })
+      .andWhere('em.status IN (:...statuses)', {
+        statuses: [
+          MentorStatus.APPROVED,
+          MentorStatus.ASSIGNED,
+          MentorStatus.ACTIVE,
+          MentorStatus.FINISHED,
+        ],
+      });
+
+    if (organizationId) {
+      qb.andWhere('em.organization_id = :organizationId', { organizationId });
+    }
+
+    const pastMentors = await qb.getMany();
+
+    const currentMentors = await this.mentorRepository.find({
+      where: { editionId: currentEditionId },
+      select: { userId: true },
+    });
+    const currentMentorIds = new Set(currentMentors.map(m => m.userId));
+
+    const uniqueUsers = new Map<string, any>();
+    for (const m of pastMentors) {
+      if (!currentMentorIds.has(m.userId) && !uniqueUsers.has(m.userId)) {
+        uniqueUsers.set(m.userId, {
+          userId: m.user.id,
+          firstName: m.user.firstName,
+          lastName: m.user.lastName,
+          email: m.user.email,
+          organizationId: m.organizationId,
+          organizationName: m.organization?.name,
+        });
+      }
+    }
+
+    return Array.from(uniqueUsers.values());
+  }
+
+  async bulkAddPastMentors(currentEditionId: string, userIds: string[], organizationId?: string): Promise<void> {
+    if (!userIds || userIds.length === 0) return;
+    
+    const existing = await this.mentorRepository.find({
+      where: { editionId: currentEditionId }
+    });
+    const existingUserIds = new Set(existing.map(m => m.userId));
+
+    const toInsert = userIds
+      .filter(id => !existingUserIds.has(id))
+      .map(id => this.mentorRepository.create({
+        editionId: currentEditionId,
+        userId: id,
+        organizationId: organizationId,
+        status: MentorStatus.APPROVED,
+      }));
+
+    if (toInsert.length > 0) {
+      await this.mentorRepository.save(toInsert);
+    }
+  }
 }

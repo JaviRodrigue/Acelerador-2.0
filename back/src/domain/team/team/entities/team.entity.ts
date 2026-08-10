@@ -15,6 +15,7 @@ import { Project } from '../../../project/entities/project.entity';
 import { TeamMentor } from '../../team_mentor/entities/team_mentor.entity';
 import { TeamParticipant } from '../../team_participant/entities/team_participant.entity';
 import { TeamMessage } from '../../team_message/entities/team_message.entity';
+import { TeamMilestone } from '../../team_milestone/entities/team_milestone.entity';
 
 @Entity('teams')
 export class Team {
@@ -69,6 +70,9 @@ export class Team {
 
   @OneToMany(() => TeamMessage, (message) => message.team)
   messages: TeamMessage[];
+
+  @OneToMany(() => TeamMilestone, (milestone) => milestone.team)
+  teamMilestones: TeamMilestone[];
 }
 
 export { TeamStatus };

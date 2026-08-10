@@ -11,7 +11,9 @@ import { getEvaluations, createEvaluation } from '../../api/evaluations.service'
 import { getProjects } from '../../api/projects.service';
 import { getDashboardData } from '../../api/dashboard.service';
 import { getTeam } from '../../api/teams.service';
+import { getTeamMilestones } from '../../api/team-milestone.service';
 import type { EvaluationResponse, CreateEvaluationDto } from '../../types/evaluation';
+import type { TeamMilestone } from '../../types/team_milestone';
 import type { Project } from '../../types/project';
 import type { EditionDetail } from '../../types/edition';
 import { PARTICIPANT_STATUS_LABELS, PARTICIPANT_STATUS_COLORS } from '../../types/participant';
@@ -37,6 +39,7 @@ interface TeamDetailResponse {
       user: { id: string; firstName: string; lastName: string; email: string; avatarUrl: string | null };
     };
   }[];
+  teamMilestones?: TeamMilestone[];
 }
 
 export default function DashboardJudge() {
@@ -69,11 +72,30 @@ export default function DashboardJudge() {
       .finally(() => setLoading(false));
   }, []);
 
-  const handleOpenModal = (p: Project) => {
+  // Milestones for evaluation modal
+  const [evalMilestones, setEvalMilestones] = useState<TeamMilestone[]>([]);
+  const [evalMilestonesLoading, setEvalMilestonesLoading] = useState(false);
+
+  const handleOpenModal = async (p: Project) => {
     setSelectedProject(p);
     setObservations('');
     setResult('');
     setOpenModal(true);
+    // Load milestones for this project's team
+    const teamId = p.teamId || p.team?.id;
+    if (teamId) {
+      setEvalMilestonesLoading(true);
+      try {
+        const milestones = await getTeamMilestones(teamId);
+        setEvalMilestones(milestones);
+      } catch {
+        setEvalMilestones([]);
+      } finally {
+        setEvalMilestonesLoading(false);
+      }
+    } else {
+      setEvalMilestones([]);
+    }
   };
 
   const handleCloseModal = () => {
@@ -87,8 +109,13 @@ export default function DashboardJudge() {
     setTeamDetailLoading(true);
     setTeamDetailOpen(true);
     try {
-      const data = await getTeam(teamId);
-      setTeamDetail(data as unknown as TeamDetailResponse);
+      const [data, milestones] = await Promise.all([
+        getTeam(teamId),
+        getTeamMilestones(teamId)
+      ]);
+      const detailResponse = data as unknown as TeamDetailResponse;
+      detailResponse.teamMilestones = milestones;
+      setTeamDetail(detailResponse);
     } catch {
       setTeamDetail(null);
     } finally {
@@ -253,6 +280,81 @@ export default function DashboardJudge() {
           {selectedProject && (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, py: 1 }}>
               <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>{selectedProject.title}</Typography>
+              {selectedProject.description && (
+                <Typography variant="body2" color="text.secondary">{selectedProject.description}</Typography>
+              )}
+
+              {/* Milestones / Deliverables section */}
+              <Box>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#1a237e', mb: 1 }}>
+                  📋 Hitos Entregados
+                </Typography>
+                {evalMilestonesLoading ? (
+                  <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
+                    <CircularProgress size={24} />
+                  </Box>
+                ) : evalMilestones.length === 0 ? (
+                  <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic' }}>
+                    No hay hitos registrados para este equipo.
+                  </Typography>
+                ) : (
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                    {evalMilestones.map((tm) => {
+                      const statusConfig: Record<string, { label: string; bg: string; color: string }> = {
+                        PENDING: { label: 'Pendiente', bg: '#FEF3C7', color: '#D97706' },
+                        DELIVERED: { label: 'Entregado', bg: '#DBEAFE', color: '#1D4ED8' },
+                        APPROVED: { label: 'Aprobado', bg: '#DCFCE7', color: '#16A34A' },
+                        OBSERVED: { label: 'Observado', bg: '#FEE2E2', color: '#DC2626' },
+                      };
+                      const cfg = statusConfig[tm.status] ?? statusConfig.PENDING;
+                      return (
+                        <Box
+                          key={tm.id}
+                          sx={{
+                            p: 1.5,
+                            bgcolor: '#f8fafc',
+                            borderRadius: 1,
+                            border: '1px solid #e2e8f0',
+                          }}
+                        >
+                          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
+                            <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                              {tm.milestone?.name ?? 'Hito'}
+                              {tm.milestone?.type && (
+                                <Chip
+                                  label={tm.milestone.type === 'DELIVERABLE' ? 'Entregable' : 'Referencia'}
+                                  size="small"
+                                  sx={{ ml: 1, fontSize: 10, height: 20, bgcolor: tm.milestone.type === 'DELIVERABLE' ? '#EDE9FE' : '#F1F5F9', color: tm.milestone.type === 'DELIVERABLE' ? '#6D28D9' : '#475569' }}
+                                />
+                              )}
+                            </Typography>
+                            <Chip
+                              label={cfg.label}
+                              size="small"
+                              sx={{ bgcolor: cfg.bg, color: cfg.color, fontWeight: 600, fontSize: 11 }}
+                            />
+                          </Box>
+                          {tm.deliveryLink && (
+                            <Typography variant="body2" sx={{ mt: 0.5 }}>
+                              🔗{' '}
+                              <a href={tm.deliveryLink} target="_blank" rel="noopener noreferrer" style={{ color: '#4F46E5', textDecoration: 'none' }}>
+                                {tm.deliveryLink.length > 60 ? tm.deliveryLink.substring(0, 60) + '...' : tm.deliveryLink}
+                              </a>
+                            </Typography>
+                          )}
+                          {tm.comment && (
+                            <Typography variant="caption" sx={{ color: '#64748B', mt: 0.5, display: 'block' }}>
+                              💬 {tm.comment}
+                            </Typography>
+                          )}
+                        </Box>
+                      );
+                    })}
+                  </Box>
+                )}
+              </Box>
+
+              <Divider />
 
               <FormControl fullWidth size="small">
                 <InputLabel>Resultado de la evaluación</InputLabel>
@@ -353,6 +455,39 @@ export default function DashboardJudge() {
                         <Typography variant="body2" sx={{ fontWeight: 500 }}>
                           {tm.mentor?.user?.firstName} {tm.mentor?.user?.lastName}
                         </Typography>
+                      </Box>
+                    ))}
+                  </Box>
+                )}
+              </Box>
+
+              <Divider />
+
+              <Box>
+                <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#1a237e', mb: 1 }}>
+                  Entregables
+                </Typography>
+                {!teamDetail.teamMilestones || teamDetail.teamMilestones.filter(m => m.milestone?.type === 'ENTREGABLE').length === 0 ? (
+                  <Typography variant="body2" color="text.secondary">No hay entregables registrados.</Typography>
+                ) : (
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                    {teamDetail.teamMilestones
+                      .filter(m => m.milestone?.type === 'ENTREGABLE' && m.deliveryLink)
+                      .map((tm) => (
+                      <Box key={tm.id} sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, p: 1.5, bgcolor: '#f8fafc', borderRadius: 1, border: '1px solid #e2e8f0' }}>
+                        <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                          {tm.milestone?.name}
+                        </Typography>
+                        <Typography variant="body2" sx={{ color: '#0F172A' }}>
+                          <a href={tm.deliveryLink!} target="_blank" rel="noopener noreferrer" style={{ color: '#4F46E5', textDecoration: 'none' }}>
+                            {tm.deliveryLink}
+                          </a>
+                        </Typography>
+                        {tm.comment && (
+                          <Typography variant="caption" sx={{ color: '#64748B', mt: 0.5 }}>
+                            "{tm.comment}"
+                          </Typography>
+                        )}
                       </Box>
                     ))}
                   </Box>
