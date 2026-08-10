@@ -424,7 +424,7 @@ export default function EditionManagePage() {
                 participants={participants}
                 users={users}
                 orgs={orgs}
-                canManage={(isAdmin || isNGOManager) && (isOpen || isTeamForming)}
+                canManage={isAdmin && (isOpen || isTeamForming)}
                 canValidate={(isAdmin || isNGOManager) && (isOpen || isTeamForming)}
                 isConvocatoria={isOpen}
                 onCreateParticipant={handleCreateParticipant}
