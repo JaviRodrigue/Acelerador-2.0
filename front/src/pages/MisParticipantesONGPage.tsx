@@ -10,7 +10,7 @@ import {
   Visibility, Notes as NotesIcon, History as HistoryIcon,
 } from '@mui/icons-material';
 import MetricCard from '../components/MetricCard';
-import { getActiveParticipants, updateParticipantMetrics } from '../api/participants.service';
+import { getActiveParticipants, updateParticipantMetrics, updateParticipantStatus } from '../api/participants.service';
 import { getEditions } from '../api/editions.service';
 import { getFollowups } from '../api/followups.service';
 import type { Followup } from '../types/followup';
@@ -39,6 +39,7 @@ export default function MisParticipantesONGPage() {
   const [selectedParticipant, setSelectedParticipant] = useState<ActiveParticipantResponse | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingObs, setEditingObs] = useState('');
+  const [editingStatus, setEditingStatus] = useState<string>('APPROVED');
   const [participantFollowups, setParticipantFollowups] = useState<Followup[]>([]);
   const [loadingFollowups, setLoadingFollowups] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
@@ -94,6 +95,7 @@ export default function MisParticipantesONGPage() {
   const handleOpenDetailModal = async (p: ActiveParticipantResponse) => {
     setSelectedParticipant(p);
     setEditingObs(p.observations ?? '');
+    setEditingStatus(p.status);
     setModalOpen(true);
     setLoadingFollowups(true);
     try {
@@ -109,19 +111,22 @@ export default function MisParticipantesONGPage() {
     }
   };
 
-  // Save Observation
+  // Save Observation & Status
   const handleSaveObservation = async () => {
     if (!selectedParticipant) return;
     setActionLoading(true);
     try {
+      if (editingStatus !== selectedParticipant.status) {
+        await updateParticipantStatus(selectedParticipant.participationId, editingStatus as any);
+      }
       await updateParticipantMetrics(selectedParticipant.participationId, {
         observations: editingObs.trim() || undefined,
       });
-      setSnackbar({ open: true, message: 'Observación guardada correctamente', severity: 'success' });
+      setSnackbar({ open: true, message: 'Información guardada correctamente', severity: 'success' });
       setParticipants((prev) =>
         prev.map((p) =>
           p.participationId === selectedParticipant.participationId
-            ? { ...p, observations: editingObs.trim() || null }
+            ? { ...p, observations: editingObs.trim() || null, status: editingStatus as any }
             : p
         )
       );
@@ -450,8 +455,22 @@ export default function MisParticipantesONGPage() {
                   <Typography variant="body2" sx={{ fontWeight: 600 }}>{selectedParticipant.projectName ?? 'Sin proyecto'}</Typography>
                 </Grid>
                 <Grid item xs={6}>
-                  <Typography variant="caption" color="text.secondary">Estado</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>{PARTICIPANT_STATUS_LABELS[selectedParticipant.status] ?? selectedParticipant.status}</Typography>
+                  <FormControl fullWidth size="small">
+                    <InputLabel id="status-change-label">Estado</InputLabel>
+                    <Select
+                      labelId="status-change-label"
+                      value={editingStatus}
+                      label="Estado"
+                      onChange={(e) => setEditingStatus(e.target.value)}
+                    >
+                      <MenuItem value="APPROVED">Aprobado</MenuItem>
+                      <MenuItem value="ASSIGNED">Asignado a equipo</MenuItem>
+                      <MenuItem value="ACTIVE">Participando activamente</MenuItem>
+                      <MenuItem value="INACTIVE">Inactivo (Abandono)</MenuItem>
+                      <MenuItem value="FINISHED">Finalizado</MenuItem>
+                      <MenuItem value="REJECTED">Rechazado</MenuItem>
+                    </Select>
+                  </FormControl>
                 </Grid>
                 <Grid item xs={6}>
                   <Typography variant="caption" color="text.secondary">Asistencia</Typography>
