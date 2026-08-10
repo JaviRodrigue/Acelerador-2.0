@@ -103,6 +103,8 @@ export default function ParticipantsTab({
     'FINISHED',
   ];
 
+  const hasActions = canManage || (!isConvocatoria && canValidate);
+
   return (
     <Paper sx={{ p: 3, borderRadius: 2, border: '1px solid #E2E8F0', bgcolor: '#FFFFFF' }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
@@ -147,7 +149,7 @@ export default function ParticipantsTab({
                 <TableCell sx={{ fontWeight: 700 }}>Email</TableCell>
                 <TableCell sx={{ fontWeight: 700 }}>Organización</TableCell>
                 <TableCell sx={{ fontWeight: 700 }}>Estado</TableCell>
-                {(canManage || canValidate) && <TableCell sx={{ fontWeight: 700 }}>Acciones</TableCell>}
+                {hasActions && <TableCell sx={{ fontWeight: 700 }}>Acciones</TableCell>}
               </TableRow>
             </TableHead>
             <TableBody>
@@ -167,7 +169,7 @@ export default function ParticipantsTab({
                         sx={{ bgcolor: colorCfg.bg, color: colorCfg.color, fontWeight: 600 }}
                       />
                     </TableCell>
-                    {(canManage || canValidate) && (
+                    {hasActions && (
                       <TableCell>
                         {!isConvocatoria && (canManage || canValidate) && (
                           <IconButton
