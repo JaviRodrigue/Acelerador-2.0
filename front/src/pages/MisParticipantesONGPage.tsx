@@ -159,10 +159,10 @@ export default function MisParticipantesONGPage() {
 
       {/* Metric Cards */}
       <Box sx={{ display: 'flex', gap: 2, flexWrap: 'nowrap', mb: 3 }}>
-        <MetricCard label="Total aprobados" value={filteredParticipants.length} footer="En tu ONG" />
-        <MetricCard label="Asignados a equipo" value={assigned.length} footer="Con equipo asignado" />
-        <MetricCard label="Activos" value={active.length} footer="Participando" footerColor="#16A34A" />
-        <MetricCard label="Con equipo" value={withTeam.length} footer={`${finished.length} finalizados`} footerColor="#6D28D9" />
+        <MetricCard label="Total Aprobados" value={filteredParticipants.length} footer="En tu ONG" />
+        <MetricCard label="Con Equipo Asignado" value={withTeam.length} footer="En un equipo de trabajo" footerColor="#6D28D9" />
+        <MetricCard label="Sin Equipo Asignado" value={filteredParticipants.length - withTeam.length} footer="Pendientes de equipo" footerColor="#D97706" />
+        <MetricCard label="Participando Activos" value={active.length} footer="En ejecución" footerColor="#16A34A" />
       </Box>
 
       {/* Filters */}
