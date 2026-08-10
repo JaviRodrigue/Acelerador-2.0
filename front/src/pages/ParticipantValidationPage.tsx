@@ -24,7 +24,7 @@ export default function ParticipantValidationPage() {
     try {
       setError('');
       const data = await getActiveParticipants();
-      setParticipants(data);
+      setParticipants(data.filter(p => p.status === 'REGISTERED' || p.status === 'PENDING_VALIDATION'));
     } catch (err) {
       setError(getApiError(err));
     } finally {
