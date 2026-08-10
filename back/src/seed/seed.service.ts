@@ -495,7 +495,7 @@ export class SeedService implements OnApplicationBootstrap {
           name: 'Acelerador 2026',
           startDate: '2026-01-01',
           endDate: '2026-12-31',
-          status: EditionStatus.EXECUTION,
+          status: EditionStatus.PLANNED,
         },
       ];
       const createdEditions: Edition[] = [];
@@ -670,38 +670,6 @@ export class SeedService implements OnApplicationBootstrap {
         createdProjects[p.title] = project;
       }
 
-      // base teams
-      const teamSeed = [
-        {
-          name: 'EcoWarriors',
-          status: TeamStatus.ACTIVE,
-          editionId: createdEditions[2].id,
-          project: 'App de reciclaje inteligente',
-        },
-        {
-          name: 'MentorConnect',
-          status: TeamStatus.ACTIVE,
-          editionId: createdEditions[2].id,
-          project: 'Plataforma de mentorías virtuales',
-        },
-      ];
-      for (const t of teamSeed) {
-        let team = await this.teamRepository.findOne({
-          where: { name: t.name, editionId: t.editionId },
-        });
-        if (!team) {
-          const proj = createdProjects[t.project];
-          team = this.teamRepository.create({
-            name: t.name,
-            status: t.status,
-            editionId: t.editionId,
-            projectId: proj?.id,
-          });
-          team = await this.teamRepository.save(team);
-        }
-        createdTeams[t.name] = team;
-      }
-
       // edition participants (base)
       const basePartEmails = [
         'juan.perez@test.com',
@@ -799,10 +767,18 @@ export class SeedService implements OnApplicationBootstrap {
           let team2025 = await this.teamRepository.findOne({
             where: { name: 'DataInnovators 2025', editionId: createdEditions[1].id },
           });
-          if (!team2025) {
-            const proj2025 = await this.projectRepository.findOne({
-              where: { editionId: createdEditions[1].id },
+          const proj2025 = await this.projectRepository.findOne({
+            where: {
+              title: 'App de reciclaje inteligente',
+              editionId: createdEditions[1].id,
+            },
+          });
+          if (!team2025 && proj2025) {
+            team2025 = await this.teamRepository.findOne({
+              where: { projectId: proj2025.id },
             });
+          }
+          if (!team2025) {
             team2025 = await this.teamRepository.save(
               this.teamRepository.create({
                 name: 'DataInnovators 2025',
@@ -812,12 +788,17 @@ export class SeedService implements OnApplicationBootstrap {
               }),
             );
           }
-          await this.teamMentorRepository.save(
-            this.teamMentorRepository.create({
-              teamId: team2025.id,
-              mentorId: m2025.id,
-            }),
-          );
+          const existingTm = await this.teamMentorRepository.findOne({
+            where: { teamId: team2025.id, mentorId: m2025.id },
+          });
+          if (!existingTm) {
+            await this.teamMentorRepository.save(
+              this.teamMentorRepository.create({
+                teamId: team2025.id,
+                mentorId: m2025.id,
+              }),
+            );
+          }
         }
       }
     }
@@ -834,14 +815,10 @@ export class SeedService implements OnApplicationBootstrap {
       ed2026 = await this.editionRepository.findOne({
         where: { name: 'Acelerador 2026' },
       });
-      if (ed2026 && ed2026.status !== EditionStatus.OPEN) {
-        await this.editionRepository.update(ed2026.id, { status: EditionStatus.OPEN });
-        ed2026.status = EditionStatus.OPEN;
-      }
     }
 
     // Fetch or create projects for 2026 edition (for teams)
-    if (Object.keys(createdProjects).length === 0 && ed2026) {
+    if (ed2026) {
       const titles = [
         'App de reciclaje inteligente',
         'Plataforma de mentorías virtuales',

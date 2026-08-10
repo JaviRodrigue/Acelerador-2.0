@@ -261,15 +261,15 @@ export default function DashboardCompanyManager() {
             <Table size="small">
               <TableHead sx={{ bgcolor: '#f1f5f9' }}>
                 <TableRow>
-                  <TableCell sx={{ fontWeight: 700 }}>1. Nombre y Apellido</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>2. Email</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>3. Edición</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>4. Estado Validación (Admin)</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>5. Equipo Asignado</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>6. Proyecto Asignado</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>7. Estado General</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>8. Alumnos del Equipo</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>9. Rol / Nivel</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Nombre y Apellido</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Email</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Edición</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Estado Validación (Admin)</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Equipo Asignado</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Proyecto Asignado</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Estado General</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Alumnos del Equipo</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Rol</TableCell>
                   <TableCell sx={{ fontWeight: 700, textAlign: 'center' }}>Acciones</TableCell>
                 </TableRow>
               </TableHead>
@@ -285,7 +285,7 @@ export default function DashboardCompanyManager() {
 
                   return (
                     <TableRow key={m.id} hover>
-                      {/* 1. Nombre */}
+                      {/* Nombre */}
                       <TableCell>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                           <Avatar sx={{ width: 32, height: 32, bgcolor: '#1E3A8A', fontSize: 13, fontWeight: 700 }}>
@@ -297,13 +297,13 @@ export default function DashboardCompanyManager() {
                         </Box>
                       </TableCell>
 
-                      {/* 2. Email */}
+                      {/* Email */}
                       <TableCell sx={{ color: '#475569', fontSize: 13 }}>{user?.email}</TableCell>
 
-                      {/* 3. Edición */}
+                      {/* Edición */}
                       <TableCell sx={{ fontSize: 13 }}>{m.edition?.name ?? 'Acelerador 2026'}</TableCell>
 
-                      {/* 4. Estado Validación Admin */}
+                      {/* Estado Validación Admin */}
                       <TableCell>
                         <Chip
                           label={statusLabel}
@@ -312,7 +312,7 @@ export default function DashboardCompanyManager() {
                         />
                       </TableCell>
 
-                      {/* 5. Equipo Asignado */}
+                      {/* Equipo Asignado */}
                       <TableCell>
                         <Chip
                           label={teamName}
@@ -322,10 +322,10 @@ export default function DashboardCompanyManager() {
                         />
                       </TableCell>
 
-                      {/* 6. Proyecto Asignado */}
+                      {/* Proyecto Asignado */}
                       <TableCell sx={{ fontSize: 13, maxWidth: 180 }}>{projectTitle}</TableCell>
 
-                      {/* 7. Estado General */}
+                      {/* Estado General */}
                       <TableCell>
                         <Chip
                           label={statusLabel}
@@ -334,14 +334,14 @@ export default function DashboardCompanyManager() {
                         />
                       </TableCell>
 
-                      {/* 8. Alumnos del Equipo */}
+                      {/* Alumnos del Equipo */}
                       <TableCell sx={{ fontSize: 12, color: '#475569' }}>
                         {teamParticipants.length > 0
                           ? teamParticipants.map((tp) => `${tp.participant?.user?.firstName ?? ''}`).join(', ')
                           : '—'}
                       </TableCell>
 
-                      {/* 9. Rol / Nivel */}
+                      {/* Rol */}
                       <TableCell sx={{ fontSize: 13 }}>
                         <Chip label="Mentor" size="small" sx={{ bgcolor: '#e0e7ff', color: '#3730a3', fontWeight: 600 }} />
                       </TableCell>

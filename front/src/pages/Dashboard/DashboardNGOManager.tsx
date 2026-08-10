@@ -321,16 +321,15 @@ export default function DashboardNGOManager() {
             <Table size="small">
               <TableHead sx={{ bgcolor: '#f8fafc' }}>
                 <TableRow sx={{ '& th': { fontWeight: 700, color: '#475569', py: 1.5 } }}>
-                  <TableCell>1. Nombre y Apellido</TableCell>
-                  <TableCell>2. Email</TableCell>
-                  <TableCell>3. Edición</TableCell>
-                  <TableCell>4. Est. Validación</TableCell>
-                  <TableCell>5. Equipo Asignado</TableCell>
-                  <TableCell>6. Proyecto Asignado</TableCell>
-                  <TableCell>7. Estado General</TableCell>
-                  <TableCell>8. Asistencia</TableCell>
-                  <TableCell>9. Participación</TableCell>
-                  <TableCell>10. Observaciones</TableCell>
+                  <TableCell>Nombre y Apellido</TableCell>
+                  <TableCell>Email</TableCell>
+                  <TableCell>Edición</TableCell>
+                  <TableCell>Est. Validación</TableCell>
+                  <TableCell>Equipo Asignado</TableCell>
+                  <TableCell>Proyecto Asignado</TableCell>
+                  <TableCell>Estado General</TableCell>
+                  <TableCell>Asistencia</TableCell>
+                  <TableCell>Participación</TableCell>
                   <TableCell align="center">Acciones</TableCell>
                 </TableRow>
               </TableHead>
@@ -354,7 +353,7 @@ export default function DashboardNGOManager() {
 
                   return (
                     <TableRow key={p.participationId} hover sx={{ '& td': { py: 1.5 } }}>
-                      {/* 1. Nombre y Apellido */}
+                      {/* Nombre y Apellido */}
                       <TableCell>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                           <Avatar sx={{ width: 28, height: 28, fontSize: 12, bgcolor: '#3b82f6' }}>
@@ -366,17 +365,17 @@ export default function DashboardNGOManager() {
                         </Box>
                       </TableCell>
 
-                      {/* 2. Email */}
+                      {/* Email */}
                       <TableCell sx={{ color: '#475569', fontSize: 13 }}>
                         {p.email}
                       </TableCell>
 
-                      {/* 3. Edición */}
+                      {/* Edición */}
                       <TableCell sx={{ fontSize: 13, fontWeight: 500, color: '#334155' }}>
                         {p.editionName ?? '—'}
                       </TableCell>
 
-                      {/* 4. Estado de Validación */}
+                      {/* Estado de Validación */}
                       <TableCell>
                         <Chip
                           label={valLabel}
@@ -385,7 +384,7 @@ export default function DashboardNGOManager() {
                         />
                       </TableCell>
 
-                      {/* 5. Equipo Asignado */}
+                      {/* Equipo Asignado */}
                       <TableCell>
                         {p.teamName ? (
                           <Chip
@@ -403,7 +402,7 @@ export default function DashboardNGOManager() {
                         )}
                       </TableCell>
 
-                      {/* 6. Proyecto Asignado */}
+                      {/* Proyecto Asignado */}
                       <TableCell>
                         {p.projectName ? (
                           <Typography variant="body2" sx={{ fontWeight: 500, color: '#0f172a' }}>
@@ -416,7 +415,7 @@ export default function DashboardNGOManager() {
                         )}
                       </TableCell>
 
-                      {/* 7. Estado General */}
+                      {/* Estado General */}
                       <TableCell>
                         <Chip
                           label={PARTICIPANT_STATUS_LABELS[p.status] ?? p.status}
@@ -425,7 +424,7 @@ export default function DashboardNGOManager() {
                         />
                       </TableCell>
 
-                      {/* 8. Asistencia */}
+                      {/* Asistencia */}
                       <TableCell>
                         {p.attendance ? (
                           <Chip label={p.attendance} size="small" sx={{ bgcolor: '#e0f2fe', color: '#0369a1', fontWeight: 600, fontSize: 11 }} />
@@ -434,43 +433,12 @@ export default function DashboardNGOManager() {
                         )}
                       </TableCell>
 
-                      {/* 9. Participación General */}
+                      {/* Participación General */}
                       <TableCell>
                         {p.participation ? (
                           <Chip label={p.participation} size="small" sx={{ bgcolor: '#f3e8ff', color: '#6b21a8', fontWeight: 600, fontSize: 11 }} />
                         ) : (
                           <Typography variant="caption" color="text.secondary">Sin registros</Typography>
-                        )}
-                      </TableCell>
-
-                      {/* 10. Observaciones con clic directo para agregar/editar y Tooltip */}
-                      <TableCell>
-                        {p.observations ? (
-                          <Tooltip title="Haz clic para ver o editar observación completa" arrow placement="top">
-                            <Typography
-                              variant="body2"
-                              onClick={() => handleOpenDetailModal(p)}
-                              sx={{
-                                color: '#334155',
-                                maxWidth: 180,
-                                cursor: 'pointer',
-                                borderBottom: '1px dotted #2563eb',
-                                '&:hover': { color: '#2563eb' },
-                              }}
-                              noWrap
-                            >
-                              {p.observations}
-                            </Typography>
-                          </Tooltip>
-                        ) : (
-                          <Button
-                            size="small"
-                            variant="text"
-                            onClick={() => handleOpenDetailModal(p)}
-                            sx={{ fontSize: 11, textTransform: 'none', py: 0, px: 0.5, color: '#d97706', fontWeight: 600 }}
-                          >
-                            + Agregar obs.
-                          </Button>
                         )}
                       </TableCell>
 
