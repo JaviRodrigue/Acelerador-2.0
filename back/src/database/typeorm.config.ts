@@ -27,5 +27,6 @@ export function getTypeOrmConfig(): TypeOrmModuleOptions {
     autoLoadEntities: true,
     synchronize: process.env.DB_SYNCHRONIZE === 'true',
     dropSchema: process.env.DB_SYNCHRONIZE === 'true',
+    ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
   };
 }

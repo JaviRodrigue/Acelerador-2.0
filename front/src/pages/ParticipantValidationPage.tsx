@@ -24,7 +24,7 @@ export default function ParticipantValidationPage() {
     try {
       setError('');
       const data = await getActiveParticipants();
-      setParticipants(data);
+      setParticipants(data.filter(p => p.status === 'REGISTERED' || p.status === 'PENDING_VALIDATION'));
     } catch (err) {
       setError(getApiError(err));
     } finally {
@@ -101,7 +101,7 @@ export default function ParticipantValidationPage() {
             <TableBody>
               {participants.map(p => {
                 const colors = PARTICIPANT_STATUS_COLORS[p.status] ?? { bg: '#F1F5F9', color: '#475569' };
-                const isPending = p.status === 'REGISTERED';
+                const isPending = p.status === 'REGISTERED' || p.status === 'PENDING_VALIDATION';
                 return (
                   <TableRow
                     key={p.participationId}

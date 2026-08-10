@@ -325,6 +325,19 @@ export class SeedService implements OnApplicationBootstrap {
         email: 'diego.vargas@test.com',
         role: UserRoleEnum.PARTICIPANT,
       },
+      // Postulantes pendientes de validación
+      {
+        firstName: 'Tomás',
+        lastName: 'Gómez',
+        email: 'tomas.tech@test.com',
+        role: UserRoleEnum.PARTICIPANT,
+      },
+      {
+        firstName: 'Elena',
+        lastName: 'Silva',
+        email: 'elena.eco@test.com',
+        role: UserRoleEnum.PARTICIPANT,
+      },
       // Mentores edición 2025
       {
         firstName: 'Carlos',
@@ -925,6 +938,8 @@ export class SeedService implements OnApplicationBootstrap {
         'florencia.aguilar@test.com',
         'benjamin.rivas@test.com',
         'antonella.vega@test.com',
+        'tomas.tech@test.com',
+        'elena.eco@test.com',
       ];
       const newPartOrg: Record<string, string> = {
         'camila.torres@test.com': 'DataForGood',
@@ -934,6 +949,8 @@ export class SeedService implements OnApplicationBootstrap {
         'florencia.aguilar@test.com': 'DataForGood',
         'benjamin.rivas@test.com': 'TechSolidaria',
         'antonella.vega@test.com': 'EcoVida',
+        'tomas.tech@test.com': 'TechSolidaria',
+        'elena.eco@test.com': 'EcoVida',
       };
       const newPartStatus: Record<string, ParticipantStatus> = {
         'camila.torres@test.com': ParticipantStatus.ACTIVE,
@@ -943,6 +960,8 @@ export class SeedService implements OnApplicationBootstrap {
         'florencia.aguilar@test.com': ParticipantStatus.ACTIVE,
         'benjamin.rivas@test.com': ParticipantStatus.APPROVED,
         'antonella.vega@test.com': ParticipantStatus.APPROVED,
+        'tomas.tech@test.com': ParticipantStatus.PENDING_VALIDATION,
+        'elena.eco@test.com': ParticipantStatus.REGISTERED,
       };
       for (const email of newPartEmails) {
         const user = createdUsers[email];

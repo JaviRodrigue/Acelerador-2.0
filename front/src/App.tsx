@@ -28,6 +28,7 @@ import ParticipantValidationPage from './pages/ParticipantValidationPage.tsx';
 import EvaluacionesPage from './pages/EvaluacionesPage.tsx';
 import ProjectPage from './pages/ProjectPage.tsx';
 import MentoresPage from './pages/MentoresPage.tsx';
+import MisParticipantesONGPage from './pages/MisParticipantesONGPage.tsx';
 
 const drawerWidth = 240;
 
@@ -51,6 +52,7 @@ const ROUTE_ROLES: Record<string, string[]> = {
   '/ediciones': ['ADMIN', 'COMPANY_MANAGER', 'NGO_MANAGER'],
   '/ongs': ['ADMIN', 'NGO_MANAGER'],
   '/validar-participantes': ['NGO_MANAGER'],
+  '/mis-participantes': ['NGO_MANAGER'],
   '/usuarios': ['ADMIN'],
   '/evaluaciones': ['JUDGE', 'ADMIN'],
   '/mentores': ['ADMIN', 'COMPANY_MANAGER'],
@@ -105,6 +107,7 @@ function App() {
         <Route path="/evaluaciones" element={<EvaluacionesPage />} />
         <Route path="/proyectos/:id" element={<ProjectPage />} />
         <Route path="/mentores" element={<MentoresPage />} />
+        <Route path="/mis-participantes" element={<MisParticipantesONGPage />} />
         <Route path="/perfil" element={<PerfilPage />} />
       </Route>
 

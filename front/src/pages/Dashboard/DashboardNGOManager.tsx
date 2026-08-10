@@ -445,30 +445,6 @@ export default function DashboardNGOManager() {
                       {/* PASO 4: Acciones por Fila */}
                       <TableCell align="center">
                         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.5 }}>
-                          {isPendingValidation && (
-                            <>
-                              <Tooltip title="Aprobar participante">
-                                <IconButton
-                                  size="small"
-                                  disabled={actionLoading}
-                                  onClick={() => handleQuickStatusUpdate(p.participationId, 'APPROVED')}
-                                  sx={{ color: '#16a34a' }}
-                                >
-                                  <CheckCircle fontSize="small" />
-                                </IconButton>
-                              </Tooltip>
-                              <Tooltip title="Rechazar participante">
-                                <IconButton
-                                  size="small"
-                                  disabled={actionLoading}
-                                  onClick={() => handleQuickStatusUpdate(p.participationId, 'REJECTED')}
-                                  sx={{ color: '#dc2626' }}
-                                >
-                                  <Cancel fontSize="small" />
-                                </IconButton>
-                              </Tooltip>
-                            </>
-                          )}
                           <Tooltip title="Agregar / Editar Observación de la ONG">
                             <IconButton
                               size="small"
