@@ -8,6 +8,7 @@ import {
 import {
   Search as SearchIcon, FilterList as FilterIcon, CheckCircle, Cancel,
   Visibility, Edit as EditIcon, Notes as NotesIcon, History as HistoryIcon,
+  ChevronLeft, ChevronRight,
 } from '@mui/icons-material';
 import MetricCard from '../../components/MetricCard';
 import { getActiveParticipants, updateParticipantStatus, updateParticipantMetrics } from '../../api/participants.service';
@@ -27,11 +28,14 @@ export default function DashboardNGOManager() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  const LIMIT = 20;
+
   // Filters State (Paso 1)
   const [selectedEdition, setSelectedEdition] = useState<string>('ALL');
   const [validationFilter, setValidationFilter] = useState<string>('ALL');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [page, setPage] = useState(1);
 
   // Modal & Action State (Paso 4)
   const [selectedParticipant, setSelectedParticipant] = useState<ActiveParticipantResponse | null>(null);
@@ -103,6 +107,18 @@ export default function DashboardNGOManager() {
       return true;
     });
   }, [participants, searchQuery, selectedEdition, validationFilter, statusFilter]);
+
+  // Reset page when filters change
+  useEffect(() => {
+    setPage(1);
+  }, [searchQuery, selectedEdition, validationFilter, statusFilter]);
+
+  const total = filteredParticipants.length;
+  const totalPages = Math.ceil(total / LIMIT) || 1;
+
+  const paginatedParticipants = useMemo(() => {
+    return filteredParticipants.slice((page - 1) * LIMIT, (page - 1) * LIMIT + LIMIT);
+  }, [filteredParticipants, page]);
 
   // Quick Approve / Reject Action (Paso 4)
   const handleQuickStatusUpdate = async (participationId: string, newStatus: 'APPROVED' | 'REJECTED') => {
@@ -334,7 +350,7 @@ export default function DashboardNGOManager() {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {filteredParticipants.map((p) => {
+                {paginatedParticipants.map((p) => {
                   const generalColors = PARTICIPANT_STATUS_COLORS[p.status] ?? { bg: '#F1F5F9', color: '#475569' };
 
                   // Validación ONG
@@ -471,6 +487,26 @@ export default function DashboardNGOManager() {
               </TableBody>
             </Table>
           </TableContainer>
+        )}
+
+        {total > 0 && (
+          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 2, mt: 3 }}>
+            <IconButton
+              disabled={page <= 1}
+              onClick={() => setPage(p => Math.max(1, p - 1))}
+            >
+              <ChevronLeft />
+            </IconButton>
+            <Typography variant="body2" sx={{ color: '#64748B' }}>
+              Página {page} de {totalPages} ({total} usuarios)
+            </Typography>
+            <IconButton
+              disabled={page >= totalPages}
+              onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+            >
+              <ChevronRight />
+            </IconButton>
+          </Box>
         )}
       </Paper>
 

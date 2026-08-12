@@ -8,6 +8,7 @@ import {
 import {
   Search as SearchIcon, FilterList as FilterIcon,
   Visibility, Notes as NotesIcon, History as HistoryIcon,
+  ChevronLeft, ChevronRight,
 } from '@mui/icons-material';
 import MetricCard from '../components/MetricCard';
 import { getActiveParticipants, updateParticipantMetrics, updateParticipantStatus } from '../api/participants.service';
@@ -30,10 +31,13 @@ export default function MisParticipantesONGPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Filters
+  const LIMIT = 20;
+
+  // Filters & Pagination
   const [selectedEdition, setSelectedEdition] = useState<string>('ALL');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [page, setPage] = useState(1);
 
   // Modal & Action State
   const [selectedParticipant, setSelectedParticipant] = useState<ActiveParticipantResponse | null>(null);
@@ -90,6 +94,18 @@ export default function MisParticipantesONGPage() {
       return true;
     });
   }, [postValidationParticipants, searchQuery, selectedEdition, statusFilter]);
+
+  // Reset page when filters change
+  useEffect(() => {
+    setPage(1);
+  }, [searchQuery, selectedEdition, statusFilter]);
+
+  const total = filteredParticipants.length;
+  const totalPages = Math.ceil(total / LIMIT) || 1;
+
+  const paginatedParticipants = useMemo(() => {
+    return filteredParticipants.slice((page - 1) * LIMIT, (page - 1) * LIMIT + LIMIT);
+  }, [filteredParticipants, page]);
 
   // Open Detail Modal
   const handleOpenDetailModal = async (p: ActiveParticipantResponse) => {
@@ -269,7 +285,7 @@ export default function MisParticipantesONGPage() {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {filteredParticipants.map((p) => {
+                {paginatedParticipants.map((p) => {
                   const generalColors = PARTICIPANT_STATUS_COLORS[p.status] ?? { bg: '#F1F5F9', color: '#475569' };
                   const initials = `${p.firstName?.[0] ?? ''}${p.lastName?.[0] ?? ''}`.toUpperCase();
 
@@ -412,6 +428,26 @@ export default function MisParticipantesONGPage() {
           </TableContainer>
         )}
       </Paper>
+
+      {total > 0 && (
+        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 2, mt: 3 }}>
+          <IconButton
+            disabled={page <= 1}
+            onClick={() => setPage(p => Math.max(1, p - 1))}
+          >
+            <ChevronLeft />
+          </IconButton>
+          <Typography variant="body2" sx={{ color: '#64748B' }}>
+            Página {page} de {totalPages} ({total} usuarios)
+          </Typography>
+          <IconButton
+            disabled={page >= totalPages}
+            onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+          >
+            <ChevronRight />
+          </IconButton>
+        </Box>
+      )}
 
       {/* Detail Modal */}
       <Dialog open={modalOpen} onClose={() => setModalOpen(false)} maxWidth="sm" fullWidth>

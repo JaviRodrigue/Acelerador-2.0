@@ -298,7 +298,7 @@ export default function EdicionesPage() {
         )}
       </Box>
 
-      {totalPages > 1 && (
+      {items.length > 0 && (
         <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 2, mt: 3 }}>
           <IconButton
             disabled={page <= 1}
