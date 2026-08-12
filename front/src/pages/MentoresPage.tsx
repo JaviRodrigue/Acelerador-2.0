@@ -1,11 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   Box, Typography, Button, TextField, Select, MenuItem, FormControl, InputLabel,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   Paper, Chip, IconButton, Dialog, DialogTitle, DialogContent, DialogActions,
   CircularProgress, Tooltip,
 } from '@mui/material';
-import { Add, CheckCircle, Cancel, Delete } from '@mui/icons-material';
+import { Add, CheckCircle, Cancel, Delete, ChevronLeft, ChevronRight } from '@mui/icons-material';
 import type { EditionMentor, EnrollMentorDto } from '../types/mentor';
 import type { Edition } from '../types/edition';
 import type { Organization } from '../types/organization';
@@ -40,6 +40,9 @@ export default function MentoresPage() {
   const [loadingAction, setLoadingAction] = useState(false);
   const [error, setError] = useState('');
 
+  const LIMIT = 20;
+  const [page, setPage] = useState(1);
+
   const [dialogOpen, setDialogOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [submitting, setSubmitting] = useState(false);
@@ -68,6 +71,13 @@ export default function MentoresPage() {
     if (!user) return;
     loadData();
   }, [user]);
+
+  const total = mentors.length;
+  const totalPages = Math.ceil(total / LIMIT) || 1;
+
+  const paginatedMentors = useMemo(() => {
+    return mentors.slice((page - 1) * LIMIT, (page - 1) * LIMIT + LIMIT);
+  }, [mentors, page]);
 
   const editionMap = new Map(editions.map(e => [e.id, e.name]));
 
@@ -165,74 +175,96 @@ export default function MentoresPage() {
           No hay mentores registrados
         </Typography>
       ) : (
-        <TableContainer component={Paper}>
-          <Table size="small">
-            <TableHead>
-              <TableRow>
-                <TableCell>Nombre</TableCell>
-                <TableCell>Email</TableCell>
-                <TableCell>Organización</TableCell>
-                <TableCell>Edición</TableCell>
-                <TableCell>Estado</TableCell>
-                <TableCell align="center">Acciones</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {mentors.map(m => {
-                const canApprove = isAdmin && (m.status === 'REGISTERED' || m.status === 'PENDING_VALIDATION' || m.status === 'REJECTED');
-                const canReject = isAdmin && (m.status === 'REGISTERED' || m.status === 'PENDING_VALIDATION' || m.status === 'APPROVED');
-                const canWithdraw = isCompanyManager && (m.status === 'REGISTERED' || m.status === 'PENDING_VALIDATION');
-                return (
-                  <TableRow key={m.id}>
-                    <TableCell>{m.user ? `${m.user.firstName} ${m.user.lastName}` : '—'}</TableCell>
-                    <TableCell>{m.user?.email ?? '—'}</TableCell>
-                    <TableCell>{m.organization?.name ?? '—'}</TableCell>
-                    <TableCell>{m.edition?.name ?? editionMap.get(m.editionId) ?? m.editionId.slice(0, 8)}</TableCell>
-                    <TableCell>
-                      <Chip
-                        label={MENTOR_STATUS_CFG[m.status]?.label ?? m.status}
-                        size="small"
-                        sx={{ bgcolor: MENTOR_STATUS_CFG[m.status]?.bg ?? '#F1F5F9', color: MENTOR_STATUS_CFG[m.status]?.color ?? '#475569', fontWeight: 600 }}
-                      />
-                    </TableCell>
-                    <TableCell align="center">
-                      <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'center', alignItems: 'center' }}>
-                        {canApprove && (
-                          <Tooltip title="Aprobar mentor">
-                            <IconButton size="small" onClick={() => handleApprove(m.id)} disabled={loadingAction} sx={{ color: '#16A34A' }}>
-                              <CheckCircle fontSize="small" />
-                            </IconButton>
-                          </Tooltip>
-                        )}
-                        {canReject && (
-                          <Tooltip title="Rechazar / Revocar mentor">
-                            <IconButton size="small" onClick={() => handleReject(m.id)} disabled={loadingAction} sx={{ color: '#DC2626' }}>
-                              <Cancel fontSize="small" />
-                            </IconButton>
-                          </Tooltip>
-                        )}
-                        {canWithdraw && (
-                          <Tooltip title="Dar de baja / Cancelar postulación">
-                            <IconButton size="small" onClick={() => handleReject(m.id)} disabled={loadingAction} sx={{ color: '#DC2626' }}>
-                              <Cancel fontSize="small" />
-                            </IconButton>
-                          </Tooltip>
-                        )}
-                        {isAdmin && (
-                          <Tooltip title="Eliminar de edición">
-                            <IconButton size="small" onClick={() => setDeleteTarget(m)}>
-                              <Delete fontSize="small" />
-                            </IconButton>
-                          </Tooltip>
-                        )}
-                      </Box>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </TableContainer>
+        <>
+          <TableContainer component={Paper}>
+            <Table size="small">
+              <TableHead>
+                <TableRow sx={{ '& th': { borderBottom: '1px solid #E2E8F0', py: 1.5, fontWeight: 600, color: '#64748B', fontSize: 12 } }}>
+                  <TableCell>Nombre</TableCell>
+                  <TableCell>Email</TableCell>
+                  <TableCell>Organización</TableCell>
+                  <TableCell>Edición</TableCell>
+                  <TableCell>Estado</TableCell>
+                  <TableCell align="center">Acciones</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {paginatedMentors.map(m => {
+                  const canApprove = isAdmin && (m.status === 'REGISTERED' || m.status === 'PENDING_VALIDATION' || m.status === 'REJECTED');
+                  const canReject = isAdmin && (m.status === 'REGISTERED' || m.status === 'PENDING_VALIDATION' || m.status === 'APPROVED');
+                  const canWithdraw = isCompanyManager && (m.status === 'REGISTERED' || m.status === 'PENDING_VALIDATION');
+                  return (
+                    <TableRow key={m.id}>
+                      <TableCell>{m.user ? `${m.user.firstName} ${m.user.lastName}` : '—'}</TableCell>
+                      <TableCell>{m.user?.email ?? '—'}</TableCell>
+                      <TableCell>{m.organization?.name ?? '—'}</TableCell>
+                      <TableCell>{m.edition?.name ?? editionMap.get(m.editionId) ?? m.editionId.slice(0, 8)}</TableCell>
+                      <TableCell>
+                        <Chip
+                          label={MENTOR_STATUS_CFG[m.status]?.label ?? m.status}
+                          size="small"
+                          sx={{ bgcolor: MENTOR_STATUS_CFG[m.status]?.bg ?? '#F1F5F9', color: MENTOR_STATUS_CFG[m.status]?.color ?? '#475569', fontWeight: 600 }}
+                        />
+                      </TableCell>
+                      <TableCell align="center">
+                        <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'center', alignItems: 'center' }}>
+                          {canApprove && (
+                            <Tooltip title="Aprobar mentor">
+                              <IconButton size="small" onClick={() => handleApprove(m.id)} disabled={loadingAction} sx={{ color: '#16A34A' }}>
+                                <CheckCircle fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                          )}
+                          {canReject && (
+                            <Tooltip title="Rechazar / Revocar mentor">
+                              <IconButton size="small" onClick={() => handleReject(m.id)} disabled={loadingAction} sx={{ color: '#DC2626' }}>
+                                <Cancel fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                          )}
+                          {canWithdraw && (
+                            <Tooltip title="Dar de baja / Cancelar postulación">
+                              <IconButton size="small" onClick={() => handleReject(m.id)} disabled={loadingAction} sx={{ color: '#DC2626' }}>
+                                <Cancel fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                          )}
+                          {isAdmin && (
+                            <Tooltip title="Eliminar de edición">
+                              <IconButton size="small" onClick={() => setDeleteTarget(m)}>
+                                <Delete fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                          )}
+                        </Box>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </TableContainer>
+
+          {total > 0 && (
+            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 2, mt: 3 }}>
+              <IconButton
+                disabled={page <= 1}
+                onClick={() => setPage(p => Math.max(1, p - 1))}
+              >
+                <ChevronLeft />
+              </IconButton>
+              <Typography variant="body2" sx={{ color: '#64748B' }}>
+                Página {page} de {totalPages} ({total} usuarios)
+              </Typography>
+              <IconButton
+                disabled={page >= totalPages}
+                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+              >
+                <ChevronRight />
+              </IconButton>
+            </Box>
+          )}
+        </>
       )}
 
       {/* Register mentor */}

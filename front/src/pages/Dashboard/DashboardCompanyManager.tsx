@@ -8,6 +8,7 @@ import {
 import {
   Search as SearchIcon, FilterList as FilterIcon,
   Visibility, History as HistoryIcon, Business as BusinessIcon,
+  ChevronLeft, ChevronRight,
 } from '@mui/icons-material';
 import MetricCard from '../../components/MetricCard';
 import { getMentors } from '../../api/mentors.service';
@@ -25,10 +26,13 @@ export default function DashboardCompanyManager() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  const LIMIT = 20;
+
   // Filters State
   const [selectedEditionId, setSelectedEditionId] = useState<string>('ALL');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [page, setPage] = useState(1);
 
   // Modal State
   const [selectedMentor, setSelectedMentor] = useState<EditionMentor | null>(null);
@@ -83,6 +87,18 @@ export default function DashboardCompanyManager() {
       return true;
     });
   }, [mentors, selectedEditionId, statusFilter, searchQuery]);
+
+  // Reset page when filters change
+  useEffect(() => {
+    setPage(1);
+  }, [selectedEditionId, statusFilter, searchQuery]);
+
+  const total = filteredMentors.length;
+  const totalPages = Math.ceil(total / LIMIT) || 1;
+
+  const paginatedMentors = useMemo(() => {
+    return filteredMentors.slice((page - 1) * LIMIT, (page - 1) * LIMIT + LIMIT);
+  }, [filteredMentors, page]);
 
   // Metrics calculation
   const metrics = useMemo(() => {
@@ -274,7 +290,7 @@ export default function DashboardCompanyManager() {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {filteredMentors.map((m) => {
+                {paginatedMentors.map((m) => {
                   const user = m.user;
                   const statusCfg = MENTOR_STATUS_COLORS[m.status] ?? { bg: '#F1F5F9', color: '#475569' };
                   const statusLabel = MENTOR_STATUS_LABELS[m.status] ?? m.status;
@@ -360,6 +376,26 @@ export default function DashboardCompanyManager() {
               </TableBody>
             </Table>
           </TableContainer>
+        )}
+
+        {total > 0 && (
+          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 2, mt: 3, pb: 2 }}>
+            <IconButton
+              disabled={page <= 1}
+              onClick={() => setPage(p => Math.max(1, p - 1))}
+            >
+              <ChevronLeft />
+            </IconButton>
+            <Typography variant="body2" sx={{ color: '#64748B' }}>
+              Página {page} de {totalPages} ({total} usuarios)
+            </Typography>
+            <IconButton
+              disabled={page >= totalPages}
+              onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+            >
+              <ChevronRight />
+            </IconButton>
+          </Box>
         )}
       </Paper>
 
