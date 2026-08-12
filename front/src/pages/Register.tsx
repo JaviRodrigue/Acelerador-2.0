@@ -16,6 +16,7 @@ import { useAuth } from '../hooks/useAuth';
 import { getApiError } from '../api/auth.service';
 import { getAllOrganizations } from '../api/organizations.service';
 import { getCurrentEdition } from '../api/editions.service';
+import { getPublicSettings } from '../api/settings.service';
 import type { Organization } from '../types/organization';
 
 export default function Register() {
@@ -32,6 +33,7 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [pendingApproval, setPendingApproval] = useState(false);
   const [convocatoriaOpen, setConvocatoriaOpen] = useState<boolean | null>(null);
+  const [contactEmail, setContactEmail] = useState('info@acelerador.com');
 
   useEffect(() => {
     getCurrentEdition()
@@ -39,6 +41,9 @@ export default function Register() {
       .catch(() => setConvocatoriaOpen(false));
     getAllOrganizations()
       .then(data => setOrgs(data.filter(o => o.type === 'NGO')))
+      .catch(() => {});
+    getPublicSettings()
+      .then(settings => setContactEmail(settings.contactEmail))
       .catch(() => {});
   }, []);
 
@@ -84,7 +89,7 @@ export default function Register() {
             Convocatoria cerrada
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-            No se están aceptando registros en este momento. Por favor, contactanos al +54 9 11 1234-5678 o escribinos a info@acelerador.com para más información.
+            No se están aceptando registros en este momento. Por favor, escribinos a {contactEmail} para más información.
           </Typography>
           <Button
             variant="contained"

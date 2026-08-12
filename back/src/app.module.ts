@@ -28,6 +28,7 @@ import { EditionParticipantModule } from './domain/edition/edition_participant/e
 import { EditionModule } from './domain/edition/edition/edition.module';
 import { MilestoneModule } from './domain/edition/milestone/milestone.module';
 import { AdminModule } from './domain/admin/admin.module';
+import { SettingsModule } from './domain/settings/settings.module';
 import { StatisticsModule } from './domain/statistics/statistics.module';
 import { SeedModule } from './seed/seed.module';
 
@@ -67,6 +68,7 @@ import { SeedModule } from './seed/seed.module';
     EditionModule,
     MilestoneModule,
     AdminModule,
+    SettingsModule,
     StatisticsModule,
     SeedModule,
   ],

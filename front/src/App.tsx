@@ -29,6 +29,7 @@ import EvaluacionesPage from './pages/EvaluacionesPage.tsx';
 import ProjectPage from './pages/ProjectPage.tsx';
 import MentoresPage from './pages/MentoresPage.tsx';
 import MisParticipantesONGPage from './pages/MisParticipantesONGPage.tsx';
+import ConfiguracionPage from './pages/ConfiguracionPage.tsx';
 
 const drawerWidth = 240;
 
@@ -56,6 +57,7 @@ const ROUTE_ROLES: Record<string, string[]> = {
   '/usuarios': ['ADMIN'],
   '/evaluaciones': ['JUDGE', 'ADMIN'],
   '/mentores': ['ADMIN', 'COMPANY_MANAGER'],
+  '/configuracion': ['ADMIN'],
 };
 
 // Component to protect routes
@@ -108,6 +110,7 @@ function App() {
         <Route path="/proyectos/:id" element={<ProjectPage />} />
         <Route path="/mentores" element={<MentoresPage />} />
         <Route path="/mis-participantes" element={<MisParticipantesONGPage />} />
+        <Route path="/configuracion" element={<ConfiguracionPage />} />
         <Route path="/perfil" element={<PerfilPage />} />
       </Route>
 

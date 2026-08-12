@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Box, Card, CardContent, Typography } from '@mui/material';
+import Navbar from '../landing/Navbar';
 
 interface AuthLayoutProps {
   subtitle: string;
@@ -12,12 +13,15 @@ export default function AuthLayout({ subtitle, children }: AuthLayoutProps) {
       sx={{
         minHeight: '100vh',
         display: 'flex',
+        flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
         bgcolor: '#F8FAFC',
         px: 2,
+        pt: 10,
       }}
     >
+      <Navbar />
       <Card
         sx={{
           width: '100%',

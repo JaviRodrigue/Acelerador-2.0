@@ -1,5 +1,6 @@
 import React from 'react';
 import { AppBar, Toolbar, Typography, Box } from '@mui/material';
+import { Link as RouterLink } from 'react-router-dom';
 
 
 const Navbar: React.FC = () => {
@@ -15,7 +16,11 @@ const Navbar: React.FC = () => {
     >
       <Toolbar sx={{ justifyContent: 'space-between', maxWidth: 1280, width: '100%', margin: '0 auto' }}>
         {/* Logo */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+        <Box
+          component={RouterLink}
+          to="/"
+          sx={{ display: 'flex', alignItems: 'center', gap: 1.5, textDecoration: 'none' }}
+        >
           <Box
             component="img"
             src="/polo-it-logo.jpg"
