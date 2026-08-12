@@ -6,7 +6,7 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { FollowupCategory } from '../../../database/enums';
+import { FollowupCategory, FollowupStatus } from '../../../database/enums';
 import { Team } from '../../team/team/entities/team.entity';
 import { User } from '../../user/user/entities/user.entity';
 
@@ -24,6 +24,9 @@ export class Followup {
   @Column({ name: 'participant_id', type: 'uuid', nullable: true })
   participantId?: string | null;
 
+  @Column({ name: 'milestone_id', type: 'uuid', nullable: true })
+  milestoneId?: string | null;
+
   @Column({ type: 'text' })
   content: string;
 
@@ -40,6 +43,23 @@ export class Followup {
 
   @Column({ name: 'is_alert', type: 'boolean', default: false })
   isAlert: boolean;
+
+  @Column({
+    type: 'enum',
+    enum: FollowupStatus,
+    enumName: 'followup_status',
+    default: FollowupStatus.PENDING,
+  })
+  status: FollowupStatus;
+
+  @Column({ name: 'resolved_by', type: 'uuid', nullable: true })
+  resolvedById?: string | null;
+
+  @Column({ name: 'resolution_comment', type: 'text', nullable: true })
+  resolutionComment?: string | null;
+
+  @Column({ name: 'resolved_at', type: 'timestamptz', nullable: true })
+  resolvedAt?: Date | null;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
@@ -64,4 +84,11 @@ export class Followup {
     foreignKeyConstraintName: 'followups_participant_id_fkey',
   })
   participant?: User | null;
+
+  @ManyToOne(() => User, { nullable: true })
+  @JoinColumn({
+    name: 'resolved_by',
+    foreignKeyConstraintName: 'followups_resolved_by_fkey',
+  })
+  resolvedBy?: User | null;
 }

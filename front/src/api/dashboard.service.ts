@@ -27,6 +27,10 @@ export interface MentorAlert {
   content: string;
   category: string;
   isAlert: boolean;
+  status: string;
+  resolutionComment: string | null;
+  resolvedByName: string | null;
+  resolvedAt: string | null;
   createdAt: string;
 }
 
@@ -81,8 +85,9 @@ export async function getDashboardData(): Promise<DashboardData> {
   };
 }
 
-export async function getMentorAlerts(): Promise<MentorAlert[]> {
-  const { data } = await api.get<MentorAlert[]>('/admin/mentor-alerts');
+export async function getMentorAlerts(status?: string): Promise<MentorAlert[]> {
+  const params = status ? { status } : undefined;
+  const { data } = await api.get<MentorAlert[]>('/admin/mentor-alerts', { params });
   return data;
 }
 

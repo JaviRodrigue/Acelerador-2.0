@@ -27,6 +27,13 @@ export default function DashboardAdmin() {
   const [error, setError] = useState('');
   const initialLoadDone = useRef(false);
 
+  const reloadAlerts = () => {
+    setError('');
+    getMentorAlerts()
+      .then(setAlerts)
+      .catch((e) => setError(getApiError(e)));
+  };
+
   useEffect(() => {
     setLoading(true);
     getDashboardData()
@@ -113,7 +120,7 @@ export default function DashboardAdmin() {
           </Box>
 
           <TeamProgressTable teams={teamProgress} />
-          <MentorAlertsTable alerts={alerts} />
+          <MentorAlertsTable alerts={alerts} onRefresh={reloadAlerts} />
         </>
       ) : (
         !error && (

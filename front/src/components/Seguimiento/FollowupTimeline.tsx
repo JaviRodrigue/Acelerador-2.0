@@ -14,6 +14,7 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
+  TextField,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
@@ -25,9 +26,14 @@ import {
   Followup,
   FOLLOWUP_CATEGORY_LABELS,
   FOLLOWUP_CATEGORY_COLORS,
+  FOLLOWUP_STATUS_LABELS,
+  FOLLOWUP_STATUS_COLORS,
   FollowupCategory,
+  FollowupStatus,
 } from '../../types/followup';
 import FollowupForm from './FollowupForm';
+import { updateFollowupStatus } from '../../api/followups.service';
+import { getApiError } from '../../api/auth.service';
 
 interface FollowupItemProps {
   followup: Followup;
@@ -84,6 +90,14 @@ const FollowupItem: React.FC<FollowupItemProps> = ({ followup, highlighted, onVi
                 fontSize: '0.75rem',
               }}
             />
+            {followup.isAlert && (
+              <Chip
+                label={FOLLOWUP_STATUS_LABELS[followup.status as FollowupStatus] ?? followup.status}
+                size="small"
+                color={FOLLOWUP_STATUS_COLORS[followup.status as FollowupStatus] ?? 'default'}
+                sx={{ height: 24, fontSize: '0.75rem' }}
+              />
+            )}
           </Box>
           <Typography variant="caption" color="text.secondary">
             {formatDistanceToNow(new Date(followup.createdAt), {
@@ -139,6 +153,8 @@ interface FollowupTimelineProps {
   onSuccess?: () => void;
   showAddButton?: boolean;
   highlightId?: string;
+  currentUserId?: string;
+  currentUserRoles?: string[];
 }
 
 const FollowupTimeline: React.FC<FollowupTimelineProps> = ({
@@ -147,11 +163,38 @@ const FollowupTimeline: React.FC<FollowupTimelineProps> = ({
   onSuccess,
   showAddButton = false,
   highlightId,
+  currentUserId,
+  currentUserRoles = [],
 }) => {
   const safeFollowups = followups || [];
   const [showForm, setShowForm] = useState(false);
   const highlightedRef = useRef<HTMLDivElement | null>(null);
   const [detailFollowup, setDetailFollowup] = useState<Followup | null>(null);
+  const [statusDialog, setStatusDialog] = useState<{ followup: Followup; status: FollowupStatus } | null>(null);
+  const [statusComment, setStatusComment] = useState('');
+  const [statusSubmitting, setStatusSubmitting] = useState(false);
+  const [statusError, setStatusError] = useState<string | null>(null);
+
+  const isAdmin = currentUserRoles.includes('ADMIN');
+
+  const canActOn = (f: Followup) =>
+    f.isAlert && (isAdmin || f.authorId === currentUserId);
+
+  const applyStatus = async (followup: Followup, status: FollowupStatus, comment?: string) => {
+    setStatusSubmitting(true);
+    setStatusError(null);
+    try {
+      await updateFollowupStatus(followup.id, { status, comment });
+      setStatusDialog(null);
+      setStatusComment('');
+      setDetailFollowup(null);
+      onSuccess?.();
+    } catch (e) {
+      setStatusError(getApiError(e));
+    } finally {
+      setStatusSubmitting(false);
+    }
+  };
 
   useEffect(() => {
     if (highlightId) {
@@ -258,13 +301,35 @@ const FollowupTimeline: React.FC<FollowupTimelineProps> = ({
                   />
                 </Box>
                 {detailFollowup.isAlert && (
-                  <Alert severity="warning" sx={{ py: 0 }}>
-                    Alerta crítica
-                  </Alert>
+                  <>
+                    <Alert severity="warning" sx={{ py: 0 }}>
+                      Alerta crítica
+                    </Alert>
+                    <Chip
+                      label={FOLLOWUP_STATUS_LABELS[detailFollowup.status as FollowupStatus] ?? detailFollowup.status}
+                      size="small"
+                      color={FOLLOWUP_STATUS_COLORS[detailFollowup.status as FollowupStatus] ?? 'default'}
+                    />
+                  </>
                 )}
                 <Typography variant="body2" color="text.primary" sx={{ lineHeight: 1.8, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
                   {detailFollowup.content}
                 </Typography>
+                {detailFollowup.isAlert && detailFollowup.status === 'RESOLVED' && (
+                  <Alert severity="success" sx={{ py: 0.5 }}>
+                    <Typography variant="caption">
+                      Resuelta por {detailFollowup.resolvedByName ?? '—'}
+                      {detailFollowup.resolvedAt
+                        ? ` el ${new Date(detailFollowup.resolvedAt).toLocaleDateString('es-AR')}`
+                        : ''}
+                    </Typography>
+                    {detailFollowup.resolutionComment && (
+                      <Box sx={{ mt: 0.5, whiteSpace: 'pre-wrap' }}>
+                        {detailFollowup.resolutionComment}
+                      </Box>
+                    )}
+                  </Alert>
+                )}
                 </Stack>
               </Box>
             </DialogContent>
@@ -286,8 +351,94 @@ const FollowupTimeline: React.FC<FollowupTimelineProps> = ({
                 })}
               </Typography>
             </DialogActions>
+            {canActOn(detailFollowup) && (
+              <Box sx={{ px: 3, pb: 2, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                {detailFollowup.status === 'PENDING' && (
+                  <>
+                    <Button
+                      size="small"
+                      color="info"
+                      variant="outlined"
+                      onClick={() => applyStatus(detailFollowup, 'IN_REVIEW')}
+                    >
+                      Marcar en revisión
+                    </Button>
+                    <Button
+                      size="small"
+                      color="success"
+                      variant="contained"
+                      onClick={() => { setStatusComment(''); setStatusDialog({ followup: detailFollowup, status: 'RESOLVED' }); }}
+                    >
+                      Resolver
+                    </Button>
+                  </>
+                )}
+                {detailFollowup.status === 'IN_REVIEW' && (
+                  <>
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      onClick={() => applyStatus(detailFollowup, 'PENDING')}
+                    >
+                      Reabrir
+                    </Button>
+                    <Button
+                      size="small"
+                      color="success"
+                      variant="contained"
+                      onClick={() => { setStatusComment(''); setStatusDialog({ followup: detailFollowup, status: 'RESOLVED' }); }}
+                    >
+                      Resolver
+                    </Button>
+                  </>
+                )}
+                {detailFollowup.status === 'RESOLVED' && (
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    onClick={() => applyStatus(detailFollowup, 'PENDING')}
+                  >
+                    Reabrir
+                  </Button>
+                )}
+              </Box>
+            )}
           </>
         )}
+      </Dialog>
+
+      <Dialog open={!!statusDialog} onClose={() => setStatusDialog(null)} maxWidth="sm" fullWidth>
+        <DialogTitle>Resolver alerta</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" sx={{ mb: 2 }}>
+            Vas a marcar esta alerta de <strong>{statusDialog?.followup.teamName ?? ''}</strong> como{' '}
+            <strong>Resuelta</strong>.
+          </Typography>
+          {statusError && <Alert severity="error" sx={{ mb: 1, py: 0 }}>{statusError}</Alert>}
+          <TextField
+            autoFocus
+            margin="dense"
+            label="Comentario de resolución (opcional)"
+            type="text"
+            fullWidth
+            multiline
+            rows={3}
+            variant="outlined"
+            value={statusComment}
+            onChange={(e) => setStatusComment(e.target.value)}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setStatusDialog(null)}>Cancelar</Button>
+          <Button
+            variant="contained"
+            color="success"
+            disabled={statusSubmitting}
+            onClick={() => statusDialog && applyStatus(statusDialog.followup, statusDialog.status, statusComment.trim())}
+          >
+            Confirmar
+          </Button>
+        </DialogActions>
       </Dialog>
     </>
   );

@@ -6,7 +6,7 @@ import {
   IsBoolean,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { FollowupCategory } from '../../../database/enums';
+import { FollowupCategory, FollowupStatus } from '../../../database/enums';
 
 export class CreateFollowupDto {
   @ApiProperty({
@@ -54,4 +54,22 @@ export class CreateFollowupDto {
   @IsOptional()
   @IsUUID()
   participantId?: string;
+
+  @ApiPropertyOptional({
+    description: 'ID del hito (si la observación está asociada a un hito)',
+    example: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeee0003',
+  })
+  @IsOptional()
+  @IsUUID()
+  milestoneId?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Estado de la alerta (por defecto PENDIENTE cuando isAlert es true)',
+    enum: FollowupStatus,
+    example: FollowupStatus.PENDING,
+  })
+  @IsOptional()
+  @IsEnum(FollowupStatus)
+  status?: FollowupStatus;
 }

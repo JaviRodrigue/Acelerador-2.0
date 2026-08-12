@@ -62,14 +62,27 @@ export class AdminService {
     return teams.map((team) => TeamProgressResponseDto.from(team));
   }
 
-  async getMentorAlerts(): Promise<MentorAlertResponseDto[]> {
-    const followups = await this.followupRepository
+  async getMentorAlerts(
+    status?: string,
+  ): Promise<MentorAlertResponseDto[]> {
+    const qb = this.followupRepository
       .createQueryBuilder('f')
       .innerJoinAndSelect('f.team', 'team')
       .innerJoinAndSelect('f.author', 'author')
-      .where('f.is_alert = :isAlert', { isAlert: true })
-      .orderBy('f.created_at', 'DESC')
-      .getMany();
+      .leftJoinAndSelect('f.resolvedBy', 'resolvedBy')
+      .where('f.is_alert = :isAlert', { isAlert: true });
+
+    if (status) {
+      qb.andWhere('f.status = :status', { status });
+    }
+
+    qb.addSelect(
+      `CASE f.status WHEN 'PENDING' THEN 0 WHEN 'IN_REVIEW' THEN 1 ELSE 2 END`,
+      'f_status_order',
+    );
+    qb.orderBy('f_status_order', 'ASC').addOrderBy('f.created_at', 'DESC');
+
+    const followups = await qb.getMany();
 
     return followups.map((f) => MentorAlertResponseDto.from(f));
   }

@@ -93,6 +93,14 @@ export default function MentorMilestones({ teamId, milestones }: { teamId: strin
                       size="small" 
                       color={TEAM_STATUS_COLORS[tmStatus]} 
                     />
+                    {tmStatus === 'OBSERVED' && tm?.reviewComment && (
+                      <Typography
+                        variant="caption"
+                        sx={{ display: 'block', mt: 0.5, color: 'text.secondary', whiteSpace: 'pre-wrap' }}
+                      >
+                        Feedback: {tm.reviewComment}
+                      </Typography>
+                    )}
                   </TableCell>
                   <TableCell>
                     {tm?.deliveryLink ? (

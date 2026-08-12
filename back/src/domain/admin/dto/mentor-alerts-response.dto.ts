@@ -7,6 +7,10 @@ export class MentorAlertResponseDto {
   content: string;
   category: string;
   isAlert: boolean;
+  status: string;
+  resolutionComment: string | null;
+  resolvedByName: string | null;
+  resolvedAt: Date | null;
   createdAt: Date;
 
   static from(followup: any): MentorAlertResponseDto {
@@ -23,6 +27,14 @@ export class MentorAlertResponseDto {
     dto.content = followup.content ?? '';
     dto.category = followup.category ?? 'OBSERVACION_GENERAL';
     dto.isAlert = followup.isAlert ?? false;
+    dto.status = followup.status ?? 'PENDING';
+    dto.resolutionComment = followup.resolutionComment ?? null;
+    dto.resolvedByName = followup.resolvedBy
+      ? (followup.resolvedBy.firstName ?? '') +
+        ' ' +
+        (followup.resolvedBy.lastName ?? '')
+      : null;
+    dto.resolvedAt = followup.resolvedAt ?? null;
     dto.createdAt = followup.createdAt;
 
     return dto;

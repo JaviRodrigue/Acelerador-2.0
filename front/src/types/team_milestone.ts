@@ -8,6 +8,7 @@ export interface TeamMilestone {
   milestoneId: string;
   deliveryLink: string | null;
   comment: string | null;
+  reviewComment?: string | null;
   status: TeamMilestoneStatus;
   createdAt: string;
   updatedAt: string;

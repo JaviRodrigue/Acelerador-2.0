@@ -1,8 +1,12 @@
-import { useState } from 'react';
-import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, Chip, Button, Dialog, DialogTitle, DialogContent, DialogActions, TextField } from '@mui/material';
+import { useState, useEffect } from 'react';
+import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, Chip, Button, IconButton, Tooltip, Dialog, DialogTitle, DialogContent, DialogActions, TextField } from '@mui/material';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import { useNavigate } from 'react-router-dom';
 import type { MilestoneSummary } from '../../types/edition';
 import type { TeamMilestone } from '../../types/team_milestone';
 import { deliverTeamMilestone } from '../../api/team-milestone.service';
+import { getFollowups } from '../../api/followups.service';
+import type { Followup } from '../../types/followup';
 import { getApiError } from '../../api/auth.service';
 
 function upcomingMilestones(ms: MilestoneSummary[]): MilestoneSummary[] {
@@ -35,11 +39,32 @@ export function MilestonesSection({
   onMilestoneDelivered?: (ms: TeamMilestone) => void
 }) {
   const upcoming = upcomingMilestones(milestones);
+  const navigate = useNavigate();
   const [deliverModalOpen, setDeliverModalOpen] = useState(false);
   const [selectedMilestone, setSelectedMilestone] = useState<MilestoneSummary | null>(null);
   const [deliveryLink, setDeliveryLink] = useState('');
   const [deliveryComment, setDeliveryComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [teamFollowups, setTeamFollowups] = useState<Followup[]>([]);
+
+  useEffect(() => {
+    if (!teamId) return;
+    getFollowups(teamId)
+      .then(setTeamFollowups)
+      .catch(() => setTeamFollowups([]));
+  }, [teamId]);
+
+  const observationFor = (milestoneId: string): Followup | undefined => {
+    const candidates = teamFollowups
+      .filter((f) => f.isAlert && f.milestoneId === milestoneId)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return candidates[0];
+  };
+
+  const handleViewObservation = (milestoneId: string) => {
+    const obs = observationFor(milestoneId);
+    navigate(obs ? `/seguimiento?highlight=${obs.id}` : '/seguimiento');
+  };
 
   const handleOpenDeliver = (m: MilestoneSummary) => {
     setSelectedMilestone(m);
@@ -82,22 +107,36 @@ export function MilestonesSection({
             {upcoming.map((m) => {
               const tm = teamMilestones.find(tm => tm.milestoneId === m.id);
               const tmStatus = tm?.status || 'PENDING';
-              const canDeliver = tmStatus === 'PENDING' && !!teamId;
-              
+              const canDeliver = (tmStatus === 'PENDING' || tmStatus === 'OBSERVED') && !!teamId;
+
               return (
                 <TableRow key={m.id}>
                   <TableCell sx={{ fontWeight: 500 }}>{m.name}</TableCell>
                   <TableCell>{new Date(m.date).toLocaleDateString('es-AR')}</TableCell>
                   <TableCell>
-                    <Chip 
-                      label={TEAM_STATUS_LABELS[tmStatus]} 
-                      size="small" 
-                      color={TEAM_STATUS_COLORS[tmStatus]} 
+                    <Chip
+                      label={TEAM_STATUS_LABELS[tmStatus]}
+                      size="small"
+                      color={TEAM_STATUS_COLORS[tmStatus]}
                     />
+                    {tmStatus === 'OBSERVED' && tm?.reviewComment && (
+                      <Tooltip title="Ver observación">
+                        <IconButton
+                          size="small"
+                          color="primary"
+                          sx={{ mt: 0.5, ml: -0.5 }}
+                          onClick={() => handleViewObservation(m.id)}
+                        >
+                          <VisibilityIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                    )}
                   </TableCell>
                   <TableCell>
                     {canDeliver && (
-                      <Button size="small" variant="contained" onClick={() => handleOpenDeliver(m)}>Entregar</Button>
+                      <Button size="small" variant="contained" onClick={() => handleOpenDeliver(m)}>
+                        {tmStatus === 'OBSERVED' ? 'Re-entregar' : 'Entregar'}
+                      </Button>
                     )}
                     {tm && tm.deliveryLink && (
                       <Button size="small" component="a" href={tm.deliveryLink} target="_blank">Ver Entrega</Button>

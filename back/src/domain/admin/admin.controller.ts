@@ -44,8 +44,15 @@ export class AdminController {
   @ApiOperation({
     summary: 'Visualiza todas las alertas registradas por mentores',
   })
-  getMentorAlerts(): Promise<MentorAlertResponseDto[]> {
-    return this.adminService.getMentorAlerts();
+  @ApiQuery({
+    name: 'status',
+    required: false,
+    description: 'Filtrar por estado (PENDING | IN_REVIEW | RESOLVED)',
+  })
+  getMentorAlerts(
+    @Query('status') status?: string,
+  ): Promise<MentorAlertResponseDto[]> {
+    return this.adminService.getMentorAlerts(status);
   }
 
   @Get('user-participation')

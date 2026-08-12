@@ -37,6 +37,7 @@ interface MentorsTabProps {
 }
 
 export default function MentorsTab({
+  editionId,
   mentors,
   users,
   orgs,

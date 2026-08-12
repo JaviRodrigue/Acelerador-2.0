@@ -32,12 +32,18 @@ const SeguimientoPage: React.FC = () => {
       ]);
       setFollowups(followupsData);
       setTeams(myTeamsResult.data as TeamMine[]);
+      if (highlightId && isParticipant) {
+        const target = followupsData.find((f) => f.id === highlightId);
+        if (target && !target.participantId) {
+          setTabIndex(1);
+        }
+      }
     } catch {
       setError('Error al cargar los datos de seguimiento.');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [highlightId, isParticipant]);
 
   useEffect(() => {
     fetchData();
@@ -90,6 +96,8 @@ const SeguimientoPage: React.FC = () => {
           onSuccess={fetchData}
           showAddButton={canCreate}
           highlightId={highlightId}
+          currentUserId={authUser?.id}
+          currentUserRoles={authUser?.roles ?? []}
         />
       </Stack>
     </Box>

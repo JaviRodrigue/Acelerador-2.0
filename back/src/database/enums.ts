@@ -123,3 +123,9 @@ export enum FollowupCategory {
   ALERTA = 'ALERTA',
   OBSERVACION_GENERAL = 'OBSERVACION_GENERAL',
 }
+
+export enum FollowupStatus {
+  PENDING = 'PENDING',
+  IN_REVIEW = 'IN_REVIEW',
+  RESOLVED = 'RESOLVED',
+}

@@ -66,6 +66,7 @@ export class TeamMilestoneService {
 
     teamMilestone.deliveryLink = dto.deliveryLink;
     teamMilestone.comment = dto.comment ?? '';
+    teamMilestone.reviewComment = null;
     teamMilestone.status = TeamMilestoneStatus.DELIVERED;
 
     const saved = await this.teamMilestoneRepository.save(teamMilestone);
@@ -76,6 +77,7 @@ export class TeamMilestoneService {
       userId,
       {
         teamId,
+        milestoneId,
         category: FollowupCategory.AVANCE,
         content: `El equipo ha entregado el hito: ${milestoneName}. Link: ${dto.deliveryLink}${dto.comment ? `\nComentario: ${dto.comment}` : ''}`,
         isAlert: false,
@@ -106,6 +108,7 @@ export class TeamMilestoneService {
     }
 
     teamMilestone.status = dto.status;
+    teamMilestone.reviewComment = dto.comment ?? null;
     const saved = await this.teamMilestoneRepository.save(teamMilestone);
 
     if (dto.comment) {
@@ -116,6 +119,7 @@ export class TeamMilestoneService {
         userId,
         {
           teamId,
+          milestoneId,
           category,
           title: `Evaluación de ${milestoneName} - ${dto.status}`,
           content: dto.comment,
@@ -123,6 +127,19 @@ export class TeamMilestoneService {
         },
         userRoles,
       ).catch(e => console.error('Error creating followup for evaluation', e));
+    }
+
+    // Al aprobar una (re)entrega, se resuelve automáticamente la observación
+    // crítica (alerta) generada por la evaluación OBSERVED de ese hito.
+    if (dto.status === TeamMilestoneStatus.APPROVED) {
+      await this.followupService
+        .resolveOpenAlertsForMilestone(
+          teamId,
+          milestoneId,
+          userId,
+          'Resuelta automáticamente al aprobar la re-entrega.',
+        )
+        .catch(e => console.error('Error auto-resolving alert on approval', e));
     }
 
     return saved;

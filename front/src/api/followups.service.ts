@@ -1,5 +1,9 @@
 import api from './auth.service';
-import type { Followup, CreateFollowupDto } from '../types/followup';
+import type {
+  Followup,
+  CreateFollowupDto,
+  UpdateFollowupStatusDto,
+} from '../types/followup';
 
 export async function getFollowups(teamId?: string): Promise<Followup[]> {
   const params = teamId ? { teamId } : undefined;
@@ -9,5 +13,13 @@ export async function getFollowups(teamId?: string): Promise<Followup[]> {
 
 export async function createFollowup(dto: CreateFollowupDto): Promise<Followup> {
   const { data } = await api.post<Followup>('/followup/observation', dto);
+  return data;
+}
+
+export async function updateFollowupStatus(
+  id: string,
+  dto: UpdateFollowupStatusDto,
+): Promise<Followup> {
+  const { data } = await api.patch<Followup>(`/followup/${id}/status`, dto);
   return data;
 }

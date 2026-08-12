@@ -34,6 +34,9 @@ export class TeamMilestone {
   @Column({ type: 'text', nullable: true })
   comment: string;
 
+  @Column({ name: 'review_comment', type: 'text', nullable: true })
+  reviewComment: string | null;
+
   @Column({
     type: 'enum',
     enum: TeamMilestoneStatus,
