@@ -77,6 +77,24 @@ export class ProjectService {
           `No se puede cambiar de "${project.status}" a "${dto.status}"`,
         );
       }
+
+      if (project.status === ProjectStatus.IN_DEVELOPMENT && dto.status === ProjectStatus.PRESENTED) {
+        const teamWithMilestones = await this.teamRepository.findOne({
+          where: { projectId: id },
+          relations: { teamMilestones: true },
+        });
+
+        if (teamWithMilestones && teamWithMilestones.teamMilestones) {
+          const hasUnapproved = teamWithMilestones.teamMilestones.some(
+            (m) => m.status !== 'APPROVED',
+          );
+          if (hasUnapproved) {
+            throw new BadRequestException(
+              'Todos los hitos deben estar aprobados para poder presentar el proyecto',
+            );
+          }
+        }
+      }
     }
 
     await this.projectRepository.update(id, dto as any);

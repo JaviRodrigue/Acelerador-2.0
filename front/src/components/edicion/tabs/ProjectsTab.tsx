@@ -147,7 +147,6 @@ export default function ProjectsTab({
                 <TableCell sx={{ fontWeight: 700 }}>Título</TableCell>
                 <TableCell sx={{ fontWeight: 700 }}>Descripción</TableCell>
                 <TableCell sx={{ fontWeight: 700 }}>Estado</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Equipo Asignado</TableCell>
                 {(!isReadOnly || canManage || canAssignToTeam) && (
                   <TableCell sx={{ fontWeight: 700 }}>Acciones</TableCell>
                 )}
@@ -169,7 +168,6 @@ export default function ProjectsTab({
                         sx={{ bgcolor: cfg.bg, color: cfg.color, fontWeight: 600 }}
                       />
                     </TableCell>
-                    <TableCell>{p.team?.name ?? 'Sin asignar'}</TableCell>
                     {(!isReadOnly || canManage || canAssignToTeam) && (
                       <TableCell>
                         {canAssignToTeam && !p.team && (

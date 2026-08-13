@@ -63,11 +63,11 @@ export const PHASES_CONFIG: Record<EditionStatus, PhaseInfo> = {
       'Crear equipos y asignar participantes aprobados.',
       'Asignar mentores a los equipos.',
       'Gestionar hitos y consultas.',
+      'Asignar proyectos a equipos.',
     ],
     restricted: [
       'Datos generales de la edición CONGELADOS.',
       'Participante asignado a máximo 1 equipo por edición.',
-      'No se asignan proyectos a equipos todavía.',
     ],
     nextStatus: 'EXECUTION',
     nextButtonText: 'Pasar a Ejecución',
@@ -203,19 +203,19 @@ export default function PhaseStepperHeader({
           borderRadius: 2,
           bgcolor: status === 'PLANNED' ? '#FEF3C7'
             : status === 'OPEN' ? '#DBEAFE'
-            : status === 'TEAM_FORMING' ? '#EDE9FE'
-            : status === 'EXECUTION' ? '#FEF3C7'
-            : status === 'CLOSING' ? '#FEF3C7'
-            : status === 'FINISHED' ? '#F1F5F9'
-            : '#F8FAFC',
+              : status === 'TEAM_FORMING' ? '#EDE9FE'
+                : status === 'EXECUTION' ? '#FEF3C7'
+                  : status === 'CLOSING' ? '#FEF3C7'
+                    : status === 'FINISHED' ? '#F1F5F9'
+                      : '#F8FAFC',
           border: '1px solid',
           borderColor: status === 'PLANNED' ? '#F59E0B'
             : status === 'OPEN' ? '#3B82F6'
-            : status === 'TEAM_FORMING' ? '#8B5CF6'
-            : status === 'EXECUTION' ? '#D97706'
-            : status === 'CLOSING' ? '#F59E0B'
-            : status === 'FINISHED' ? '#94A3B8'
-            : '#CBD5E1',
+              : status === 'TEAM_FORMING' ? '#8B5CF6'
+                : status === 'EXECUTION' ? '#D97706'
+                  : status === 'CLOSING' ? '#F59E0B'
+                    : status === 'FINISHED' ? '#94A3B8'
+                      : '#CBD5E1',
           display: 'flex',
           flexDirection: { xs: 'column', md: 'row' },
           justifyContent: 'space-between',

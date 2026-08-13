@@ -142,6 +142,8 @@ export class TeamMilestoneService {
         .catch(e => console.error('Error auto-resolving alert on approval', e));
     }
 
+    await this.checkAndAutoPresentProject(teamId);
+
     return saved;
   }
 
@@ -172,21 +174,18 @@ export class TeamMilestoneService {
 
     const teamMilestoneMap = new Map(teamMilestones.map(tm => [tm.milestoneId, tm]));
 
-    // Check if every DELIVERABLE milestone has been delivered or approved
-    const allDelivered = deliverableMilestones.every(m => {
+    // Check if every DELIVERABLE milestone has been approved
+    const allApproved = deliverableMilestones.every(m => {
       const tm = teamMilestoneMap.get(m.id);
-      return tm && (
-        tm.status === TeamMilestoneStatus.DELIVERED ||
-        tm.status === TeamMilestoneStatus.APPROVED
-      );
+      return tm && tm.status === TeamMilestoneStatus.APPROVED;
     });
 
-    if (allDelivered) {
+    if (allApproved) {
       await this.projectRepository.update(team.project.id, {
         status: ProjectStatus.PRESENTED,
       });
       this.logger.log(
-        `Proyecto "${team.project.title}" (${team.project.id}) auto-presentado. Todos los hitos entregables fueron entregados.`,
+        `Proyecto "${team.project.title}" (${team.project.id}) auto-presentado. Todos los hitos entregables fueron aprobados.`,
       );
     }
   }
