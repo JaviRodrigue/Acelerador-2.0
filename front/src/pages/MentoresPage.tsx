@@ -190,9 +190,8 @@ export default function MentoresPage() {
               </TableHead>
               <TableBody>
                 {paginatedMentors.map(m => {
-                  const canApprove = isAdmin && (m.status === 'REGISTERED' || m.status === 'PENDING_VALIDATION' || m.status === 'REJECTED');
-                  const canReject = isAdmin && (m.status === 'REGISTERED' || m.status === 'PENDING_VALIDATION' || m.status === 'APPROVED');
-                  const canWithdraw = isCompanyManager && (m.status === 'REGISTERED' || m.status === 'PENDING_VALIDATION');
+                  const canApprove = (isAdmin || isCompanyManager) && (m.status === 'REGISTERED' || m.status === 'PENDING_VALIDATION' || m.status === 'REJECTED');
+                  const canReject = (isAdmin || isCompanyManager) && (m.status === 'REGISTERED' || m.status === 'PENDING_VALIDATION' || m.status === 'APPROVED');
                   return (
                     <TableRow key={m.id}>
                       <TableCell>{m.user ? `${m.user.firstName} ${m.user.lastName}` : '—'}</TableCell>
@@ -217,13 +216,6 @@ export default function MentoresPage() {
                           )}
                           {canReject && (
                             <Tooltip title="Rechazar / Revocar mentor">
-                              <IconButton size="small" onClick={() => handleReject(m.id)} disabled={loadingAction} sx={{ color: '#DC2626' }}>
-                                <Cancel fontSize="small" />
-                              </IconButton>
-                            </Tooltip>
-                          )}
-                          {canWithdraw && (
-                            <Tooltip title="Dar de baja / Cancelar postulación">
                               <IconButton size="small" onClick={() => handleReject(m.id)} disabled={loadingAction} sx={{ color: '#DC2626' }}>
                                 <Cancel fontSize="small" />
                               </IconButton>

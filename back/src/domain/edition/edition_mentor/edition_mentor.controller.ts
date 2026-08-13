@@ -137,10 +137,17 @@ export class EditionMentorController {
     @Body() dto: UpdateMentorStatusDto,
     @Request() req,
   ) {
+    const userRoles: string[] = req.user.roles ?? [];
+    const effectiveRole =
+      userRoles.includes(UserRole.ADMIN)
+        ? UserRole.ADMIN
+        : userRoles.includes(UserRole.COMPANY_MANAGER)
+          ? UserRole.COMPANY_MANAGER
+          : userRoles[0];
     return this.editionMentorService.updateMentorStatus(
       id,
       dto,
-      req.user.roles[0],
+      effectiveRole,
     );
   }
 
