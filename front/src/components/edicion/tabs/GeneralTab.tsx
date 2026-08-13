@@ -24,6 +24,7 @@ export default function GeneralTab({
   });
   const [saving, setSaving] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
     setForm({
@@ -37,8 +38,20 @@ export default function GeneralTab({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isReadOnly || !form.name || !form.startDate || !form.endDate) return;
+
+    const today = new Date().toISOString().slice(0, 10);
+    if (form.endDate < today) {
+      setErrorMsg('La fecha de finalización no puede ser anterior a la fecha actual.');
+      return;
+    }
+    if (form.endDate < form.startDate) {
+      setErrorMsg('La fecha de finalización no puede ser anterior a la fecha de inicio.');
+      return;
+    }
+
     setSaving(true);
     setSuccessMsg('');
+    setErrorMsg('');
     try {
       await onSaveEdition({
         name: form.name,
@@ -71,6 +84,12 @@ export default function GeneralTab({
         >
           <strong>Campos Congelados:</strong> La edición se encuentra en la fase de{' '}
           <strong>{edition.statusLabel}</strong>. Los datos generales no pueden modificarse una vez iniciada la convocatoria.
+        </Alert>
+      )}
+
+      {errorMsg && (
+        <Alert severity="error" sx={{ mb: 3 }} onClose={() => setErrorMsg('')}>
+          {errorMsg}
         </Alert>
       )}
 
