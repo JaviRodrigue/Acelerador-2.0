@@ -290,20 +290,6 @@ export default function TeamsTab({
               value={form.name}
               onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
             />
-            {dialogOpen === 'edit' && (
-              <FormControl fullWidth>
-                <InputLabel>Estado</InputLabel>
-                <Select
-                  value={teamStatus}
-                  label="Estado"
-                  onChange={e => setTeamStatus(e.target.value as TeamStatus)}
-                >
-                  {(editingTeam ? TEAM_ALLOWED_TRANSITIONS[editingTeam.status] ?? [] : Object.keys(TEAM_STATUS_CFG) as TeamStatus[]).map(key => (
-                    <MenuItem key={key} value={key}>{TEAM_STATUS_CFG[key].label}</MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            )}
           </Box>
         </DialogContent>
         <DialogActions>

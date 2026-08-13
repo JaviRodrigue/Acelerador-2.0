@@ -217,15 +217,27 @@ export class EditionMentorService {
       where: { editionId: currentEditionId }
     });
     const existingUserIds = new Set(existing.map(m => m.userId));
+    const newIds = userIds.filter(id => !existingUserIds.has(id));
+    if (newIds.length === 0) return;
 
-    const toInsert = userIds
-      .filter(id => !existingUserIds.has(id))
-      .map(id => this.mentorRepository.create({
-        editionId: currentEditionId,
-        userId: id,
-        organizationId: organizationId,
-        status: MentorStatus.APPROVED,
-      }));
+    const pastRecords = await this.mentorRepository.createQueryBuilder('em')
+      .where('em.user_id IN (:...newIds)', { newIds })
+      .orderBy('em.created_at', 'DESC')
+      .getMany();
+
+    const orgMap = new Map<string, string>();
+    for (const record of pastRecords) {
+      if (!orgMap.has(record.userId) && record.organizationId) {
+        orgMap.set(record.userId, record.organizationId);
+      }
+    }
+
+    const toInsert = newIds.map(id => this.mentorRepository.create({
+      editionId: currentEditionId,
+      userId: id,
+      organizationId: organizationId || orgMap.get(id),
+      status: MentorStatus.APPROVED,
+    }));
 
     if (toInsert.length > 0) {
       await this.mentorRepository.save(toInsert);

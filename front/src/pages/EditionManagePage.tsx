@@ -398,6 +398,7 @@ export default function EditionManagePage() {
                 projects={projects}
                 teams={teams}
                 isReadOnly={!isAdmin || isReadOnly}
+                isPlanned={isPlanned}
                 canManage={isAdmin && (isPlanned || isOpen)}
                 canAssignToTeam={isAdmin && isTeamForming}
                 onCreateProject={handleCreateProject}
@@ -411,6 +412,7 @@ export default function EditionManagePage() {
               <MilestonesTab
                 editionId={id!}
                 milestones={milestones}
+                isPlanned={isPlanned}
                 canManage={isAdmin && isPlanned}
                 onRefreshMilestones={handleRefreshMilestones}
                 editionStartDate={edition.startDate}
@@ -424,7 +426,7 @@ export default function EditionManagePage() {
                 participants={participants}
                 users={users}
                 orgs={orgs}
-                canManage={isAdmin && (isOpen || isTeamForming)}
+                canManage={isAdmin && isOpen}
                 canValidate={(isAdmin || isNGOManager) && (isOpen || isTeamForming)}
                 isConvocatoria={isOpen}
                 onCreateParticipant={handleCreateParticipant}
@@ -439,7 +441,7 @@ export default function EditionManagePage() {
                 mentors={mentorsList}
                 users={users}
                 orgs={orgs}
-                canManage={isAdmin && (isOpen || isTeamForming)}
+                canManage={isAdmin && isOpen}
                 canValidate={isAdmin && (isOpen || isTeamForming)}
                 isConvocatoria={isOpen}
                 onAddMentor={handleAddMentor}

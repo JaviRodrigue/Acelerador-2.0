@@ -37,6 +37,7 @@ interface ProjectsTabProps {
   onUpdateProject: (id: string, dto: UpdateProjectDto) => Promise<void>;
   onDeleteProject: (id: string) => Promise<void>;
   onAssignToTeam: (projectId: string, teamId: string) => Promise<void>;
+  isPlanned?: boolean;
 }
 
 export default function ProjectsTab({
@@ -50,6 +51,7 @@ export default function ProjectsTab({
   onUpdateProject,
   onDeleteProject,
   onAssignToTeam,
+  isPlanned,
 }: ProjectsTabProps) {
   const [dialogOpen, setDialogOpen] = useState<'create' | 'edit' | null>(null);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
@@ -220,20 +222,6 @@ export default function ProjectsTab({
               value={form.description}
               onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
             />
-            {dialogOpen === 'edit' && (
-              <FormControl fullWidth>
-                <InputLabel>Estado</InputLabel>
-                <Select
-                  value={status}
-                  label="Estado"
-                  onChange={e => setStatus(e.target.value as ProjectStatus)}
-                >
-                  {(editingProject ? PROJECT_ALLOWED_TRANSITIONS[editingProject.status] ?? [] : Object.keys(PROJECT_STATUS_CFG) as ProjectStatus[]).map(key => (
-                    <MenuItem key={key} value={key}>{PROJECT_STATUS_CFG[key].label}</MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            )}
           </Box>
         </DialogContent>
         <DialogActions>

@@ -32,6 +32,7 @@ interface MilestonesTabProps {
   onRefreshMilestones: () => Promise<void>;
   editionStartDate: string;
   editionEndDate: string;
+  isPlanned?: boolean;
 }
 
 export default function MilestonesTab({
@@ -41,6 +42,7 @@ export default function MilestonesTab({
   onRefreshMilestones,
   editionStartDate,
   editionEndDate,
+  isPlanned,
 }: MilestonesTabProps) {
   const [dialogOpen, setDialogOpen] = useState<'create' | 'edit' | null>(null);
   const [editingMil, setEditingMil] = useState<MilestoneSummary | null>(null);
@@ -216,20 +218,6 @@ export default function MilestonesTab({
               maxDate={editionEndDate ? dayjs(editionEndDate) : undefined}
               slotProps={{ textField: { fullWidth: true, required: true } }}
             />
-
-            {dialogOpen === 'edit' && (
-              <FormControl fullWidth>
-                <InputLabel>Estado</InputLabel>
-                <Select
-                  value={status}
-                  label="Estado"
-                  onChange={e => setStatus(e.target.value as 'PENDING' | 'COMPLETED')}
-                >
-                  <MenuItem value="PENDING">Pendiente</MenuItem>
-                  <MenuItem value="COMPLETED">Completado</MenuItem>
-                </Select>
-              </FormControl>
-            )}
           </Box>
         </DialogContent>
         <DialogActions>

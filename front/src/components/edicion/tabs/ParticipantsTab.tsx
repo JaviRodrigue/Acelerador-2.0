@@ -5,7 +5,7 @@ import {
   TableHead, TableRow, Chip, IconButton, Dialog, DialogTitle, DialogContent,
   DialogActions, FormControl, InputLabel, Select, MenuItem, Alert,
 } from '@mui/material';
-import { Edit, Delete, PersonAdd } from '@mui/icons-material';
+import { CheckCircle, Cancel, Delete, PersonAdd } from '@mui/icons-material';
 import type { EditionParticipant, ParticipantStatus, CreateParticipantDto, UpdateParticipantDto } from '../../../types/participant';
 import { PARTICIPANT_STATUS_LABELS, PARTICIPANT_STATUS_COLORS } from '../../../types/participant';
 import type { UserProfile } from '../../../types/user';
@@ -46,9 +46,6 @@ export default function ParticipantsTab({
 
   const [pastUsersDialogOpen, setPastUsersDialogOpen] = useState(false);
 
-  const [editTarget, setEditTarget] = useState<EditionParticipant | null>(null);
-  const [editStatus, setEditStatus] = useState<ParticipantStatus>('REGISTERED');
-
   const [deleteTarget, setDeleteTarget] = useState<EditionParticipant | null>(null);
 
   // Only show NGO_MANAGER users not already in this edition
@@ -88,16 +85,6 @@ export default function ParticipantsTab({
     }
   };
 
-  const handleEditStatus = async () => {
-    if (!editTarget) return;
-    try {
-      await onUpdateParticipant(editTarget.id, { status: editStatus });
-      setEditTarget(null);
-    } catch (e) {
-      // handled
-    }
-  };
-
   const handleDelete = async () => {
     if (!deleteTarget) return;
     try {
@@ -107,17 +94,6 @@ export default function ParticipantsTab({
       // handled
     }
   };
-
-  const availableStatuses: ParticipantStatus[] = [
-    'REGISTERED',
-    'PENDING_VALIDATION',
-    'APPROVED',
-    'REJECTED',
-    'ASSIGNED',
-    'ACTIVE',
-    'INACTIVE',
-    'FINISHED',
-  ];
 
   const hasActions = canManage || (!isConvocatoria && canValidate);
 
@@ -192,12 +168,24 @@ export default function ParticipantsTab({
                     </TableCell>
                     {hasActions && (
                       <TableCell>
-                        {!isConvocatoria && (canManage || canValidate) && (
+                        {!isConvocatoria && (canManage || canValidate) && (p.status === 'REGISTERED' || p.status === 'PENDING_VALIDATION' || p.status === 'REJECTED') && (
                           <IconButton
                             size="small"
-                            onClick={() => { setEditTarget(p); setEditStatus(p.status); }}
+                            onClick={() => onUpdateParticipant(p.id, { status: 'APPROVED' })}
+                            title="Aprobar"
+                            sx={{ color: '#16A34A' }}
                           >
-                            <Edit fontSize="small" />
+                            <CheckCircle fontSize="small" />
+                          </IconButton>
+                        )}
+                        {!isConvocatoria && (canManage || canValidate) && (p.status === 'REGISTERED' || p.status === 'PENDING_VALIDATION') && (
+                          <IconButton
+                            size="small"
+                            onClick={() => onUpdateParticipant(p.id, { status: 'REJECTED' })}
+                            title="Rechazar"
+                            sx={{ color: '#DC2626' }}
+                          >
+                            <Cancel fontSize="small" />
                           </IconButton>
                         )}
                         {canManage && (
@@ -262,33 +250,7 @@ export default function ParticipantsTab({
         </DialogActions>
       </Dialog>
 
-      {/* Dialogo Editar Estado */}
-      <Dialog open={!!editTarget} onClose={() => setEditTarget(null)} maxWidth="sm" fullWidth>
-        <DialogTitle>Cambiar Estado del Participante</DialogTitle>
-        <DialogContent>
-          <Typography variant="body2" sx={{ mb: 2, pt: 1 }}>
-            Cambiar estado de <strong>{editTarget?.user?.firstName} {editTarget?.user?.lastName}</strong>:
-          </Typography>
-          <FormControl fullWidth>
-            <InputLabel>Estado</InputLabel>
-            <Select
-              value={editStatus}
-              label="Estado"
-              onChange={e => setEditStatus(e.target.value as ParticipantStatus)}
-            >
-              {availableStatuses.map(status => (
-                <MenuItem key={status} value={status}>
-                  {PARTICIPANT_STATUS_LABELS[status]}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setEditTarget(null)}>Cancelar</Button>
-          <Button variant="contained" onClick={handleEditStatus}>Guardar</Button>
-        </DialogActions>
-      </Dialog>
+      {/* Dialogos */}
 
       <Dialog open={!!deleteTarget} onClose={() => setDeleteTarget(null)} maxWidth="xs" fullWidth>
         <DialogTitle>Eliminar Participante</DialogTitle>

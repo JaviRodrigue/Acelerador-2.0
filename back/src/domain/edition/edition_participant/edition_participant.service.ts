@@ -479,15 +479,27 @@ export class EditionParticipantService {
       where: { editionId: currentEditionId }
     });
     const existingUserIds = new Set(existing.map(p => p.userId));
+    const newIds = userIds.filter(id => !existingUserIds.has(id));
+    if (newIds.length === 0) return;
 
-    const toInsert = userIds
-      .filter(id => !existingUserIds.has(id))
-      .map(id => this.participantRepository.create({
-        editionId: currentEditionId,
-        userId: id,
-        organizationId: organizationId,
-        status: ParticipantStatus.APPROVED, // Directamente aprobados
-      }));
+    const pastRecords = await this.participantRepository.createQueryBuilder('ep')
+      .where('ep.user_id IN (:...newIds)', { newIds })
+      .orderBy('ep.created_at', 'DESC')
+      .getMany();
+
+    const orgMap = new Map<string, string>();
+    for (const record of pastRecords) {
+      if (!orgMap.has(record.userId) && record.organizationId) {
+        orgMap.set(record.userId, record.organizationId);
+      }
+    }
+
+    const toInsert = newIds.map(id => this.participantRepository.create({
+      editionId: currentEditionId,
+      userId: id,
+      organizationId: organizationId || orgMap.get(id),
+      status: ParticipantStatus.APPROVED, // Directamente aprobados
+    }));
 
     if (toInsert.length > 0) {
       await this.participantRepository.save(toInsert);
