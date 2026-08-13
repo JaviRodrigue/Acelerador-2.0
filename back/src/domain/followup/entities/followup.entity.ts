@@ -15,8 +15,8 @@ export class Followup {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'team_id', type: 'uuid' })
-  teamId: string;
+  @Column({ name: 'team_id', type: 'uuid', nullable: true })
+  teamId?: string | null;
 
   @Column({ name: 'author_id', type: 'uuid' })
   authorId: string;
@@ -64,12 +64,12 @@ export class Followup {
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 
-  @ManyToOne(() => Team, (team) => team.followups, { onDelete: 'CASCADE' })
+  @ManyToOne(() => Team, (team) => team.followups, { onDelete: 'CASCADE', nullable: true })
   @JoinColumn({
     name: 'team_id',
     foreignKeyConstraintName: 'followups_team_id_fkey',
   })
-  team: Team;
+  team?: Team | null;
 
   @ManyToOne(() => User, { nullable: false })
   @JoinColumn({

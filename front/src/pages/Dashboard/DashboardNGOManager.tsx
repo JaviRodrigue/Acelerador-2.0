@@ -461,15 +461,6 @@ export default function DashboardNGOManager() {
                       {/* PASO 4: Acciones por Fila */}
                       <TableCell align="center">
                         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.5 }}>
-                          <Tooltip title="Agregar / Editar Observación de la ONG">
-                            <IconButton
-                              size="small"
-                              onClick={() => handleOpenDetailModal(p)}
-                              sx={{ color: '#d97706' }}
-                            >
-                              <NotesIcon fontSize="small" />
-                            </IconButton>
-                          </Tooltip>
                           <Tooltip title="Ver detalle completo">
                             <IconButton
                               size="small"

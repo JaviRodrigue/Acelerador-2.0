@@ -38,16 +38,24 @@ interface FollowupFormProps {
   teams: TeamForForm[];
   onSuccess?: () => void;
   preselectedTeamId?: string;
+  preselectedParticipantId?: string;
+  isPersonal?: boolean;
+  participantName?: string;
 }
 
 const FollowupForm: React.FC<FollowupFormProps> = ({
   teams,
   onSuccess,
   preselectedTeamId,
+  preselectedParticipantId,
+  isPersonal,
+  participantName,
 }) => {
   const [teamId, setTeamId] = useState(preselectedTeamId ?? '');
-  const [participantId, setParticipantId] = useState('');
-  const [targetMode, setTargetMode] = useState<'team' | 'participant'>('team');
+  const [participantId, setParticipantId] = useState(preselectedParticipantId ?? '');
+  const [targetMode, setTargetMode] = useState<'team' | 'participant'>(
+    teams.length === 0 || preselectedParticipantId ? 'participant' : 'team'
+  );
   const [content, setContent] = useState('');
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<FollowupCategory>(
@@ -69,8 +77,8 @@ const FollowupForm: React.FC<FollowupFormProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!teamId || !title.trim() || !content.trim()) {
-      setError('Seleccioná un equipo, escribí un título y una observación.');
+    if ((!teamId && teams.length > 0 && !preselectedParticipantId) || (!isPersonal && !title.trim()) || !content.trim()) {
+      setError('Completá todos los campos requeridos para la observación.');
       return;
     }
 
@@ -80,11 +88,11 @@ const FollowupForm: React.FC<FollowupFormProps> = ({
 
     try {
       await createFollowup({
-        teamId,
+        teamId: teamId || undefined,
         title: title.trim(),
         content: content.trim(),
         category,
-        isAlert,
+        isAlert: isPersonal ? false : isAlert,
         participantId: targetMode === 'participant' ? participantId : undefined,
       });
       setTitle('');
@@ -105,31 +113,35 @@ const FollowupForm: React.FC<FollowupFormProps> = ({
     <Card>
       <CardContent>
         <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold' }}>
-          Nueva observación
+          {isPersonal && participantName 
+            ? `Observación para ${participantName}` 
+            : 'Nueva observación'}
         </Typography>
         <form onSubmit={handleSubmit}>
           <Stack spacing={2}>
-            <TextField
-              select
-              label="Seleccionar equipo"
-              value={teamId}
-              onChange={(e) => {
-                setTeamId(e.target.value);
-                setParticipantId('');
-              }}
-              size="small"
-            >
-              <MenuItem value="">
-                <em>Ninguno</em>
-              </MenuItem>
-              {teams.map((t) => (
-                <MenuItem key={t.id} value={t.id}>
-                  {t.name}
+            {!isPersonal && teams.length > 0 && (
+              <TextField
+                select
+                label="Seleccionar equipo"
+                value={teamId}
+                onChange={(e) => {
+                  setTeamId(e.target.value);
+                  setParticipantId('');
+                }}
+                size="small"
+              >
+                <MenuItem value="">
+                  <em>Ninguno</em>
                 </MenuItem>
-              ))}
-            </TextField>
+                {teams.map((t) => (
+                  <MenuItem key={t.id} value={t.id}>
+                    {t.name}
+                  </MenuItem>
+                ))}
+              </TextField>
+            )}
 
-            {teamId && participants.length > 0 && (
+            {!isPersonal && teamId && participants.length > 0 && (
               <Box>
                 <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
                   <Button
@@ -170,8 +182,16 @@ const FollowupForm: React.FC<FollowupFormProps> = ({
             )}
 
             <TextField
+              label="Título"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              size="small"
+              required
+            />
+
+            <TextField
               select
-              label="Categoría"
+              label="Tipo de observación"
               value={category}
               onChange={(e) => setCategory(e.target.value as FollowupCategory)}
               size="small"
@@ -184,32 +204,28 @@ const FollowupForm: React.FC<FollowupFormProps> = ({
             </TextField>
 
             <TextField
-              label="Título"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              multiline
+              rows={3}
+              label="Observación"
+              placeholder="Escribe la observación aquí..."
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
               size="small"
               required
             />
 
-            <TextField
-              multiline
-              rows={3}
-              label="Observación"
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              size="small"
-            />
-
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={isAlert}
-                  onChange={(e) => setIsAlert(e.target.checked)}
-                  color="warning"
-                />
-              }
-              label="Marcar como alerta crítica"
-            />
+            {!isPersonal && (
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={isAlert}
+                    onChange={(e) => setIsAlert(e.target.checked)}
+                    color="warning"
+                  />
+                }
+                label="Marcar como alerta crítica"
+              />
+            )}
 
             {error && (
               <Alert severity="error" sx={{ py: 0 }}>

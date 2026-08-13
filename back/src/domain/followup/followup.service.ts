@@ -36,6 +36,9 @@ export class FollowupService {
 
     if (!isAdmin) {
       if (isMentor) {
+        if (!dto.teamId) {
+          throw new BadRequestException('El mentor debe especificar un equipo');
+        }
         const isMentorOnTeam = await this.teamMentorRepository.findOne({
           where: {
             teamId: dto.teamId,
@@ -62,7 +65,7 @@ export class FollowupService {
       }
     }
 
-    if (dto.participantId) {
+    if (dto.teamId && dto.participantId) {
       const participantOnTeam = await this.teamParticipantRepository.findOne({
         where: {
           teamId: dto.teamId,
@@ -79,7 +82,7 @@ export class FollowupService {
     }
 
     const followup = this.followupRepository.create({
-      teamId: dto.teamId,
+      teamId: dto.teamId ?? null,
       authorId: userId,
       participantId: dto.participantId ?? null,
       milestoneId: dto.milestoneId ?? null,

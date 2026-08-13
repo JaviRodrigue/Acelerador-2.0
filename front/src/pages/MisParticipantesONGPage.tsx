@@ -501,17 +501,11 @@ export default function MisParticipantesONGPage() {
                   <Button
                     variant="outlined"
                     size="small"
-                    disabled={!selectedParticipant.teamId}
                     onClick={() => setFollowupModalOpen(true)}
                   >
                     Agregar Observación
                   </Button>
                 </Typography>
-                {!selectedParticipant.teamId && (
-                  <Typography variant="caption" color="error">
-                    El participante debe tener un equipo asignado para agregar observaciones.
-                  </Typography>
-                )}
               </Box>
 
               {/* Historial de Seguimiento */}
@@ -580,6 +574,9 @@ export default function MisParticipantesONGPage() {
                 : []
             }
             preselectedTeamId={selectedParticipant.teamId || ''}
+            preselectedParticipantId={selectedParticipant.userId || selectedParticipant.participationId}
+            isPersonal={true}
+            participantName={`${selectedParticipant.firstName} ${selectedParticipant.lastName}`}
             onSuccess={() => {
               setFollowupModalOpen(false);
               fetchFollowups(selectedParticipant);

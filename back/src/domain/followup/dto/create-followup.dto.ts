@@ -9,12 +9,13 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { FollowupCategory, FollowupStatus } from '../../../database/enums';
 
 export class CreateFollowupDto {
-  @ApiProperty({
-    description: 'ID del equipo',
+  @ApiPropertyOptional({
+    description: 'ID del equipo (opcional para observaciones personales de ONG)',
     example: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeee0001',
   })
+  @IsOptional()
   @IsUUID()
-  teamId: string;
+  teamId?: string;
 
   @ApiPropertyOptional({
     description: 'Título de la observación',
