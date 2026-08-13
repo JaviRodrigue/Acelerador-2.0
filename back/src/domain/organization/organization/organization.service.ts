@@ -7,10 +7,14 @@ import { UpdateOrganizationDto } from './dto/update-organization.dto';
 import { Organization } from './entities/organization.entity';
 import { User } from '../../../domain/user/user/entities/user.entity';
 import { OrganizationMember } from '../organization_member/entities/organization_member.entity';
+import { Role } from '../../../domain/user/role/entities/role.entity';
+import { UserRole as UserRoleEntity } from '../../../domain/user/user_role/entities/user_role.entity';
 import {
   EditionStatus,
   OrganizationMemberRole,
   OrganizationStatus,
+  OrganizationType,
+  UserRole,
 } from '../../../database/enums';
 import { EditionParticipant } from '../../edition/edition_participant/entities/edition_participant.entity';
 import { EditionMentor } from '../../edition/edition_mentor/entities/edition_mentor.entity';
@@ -35,6 +39,10 @@ export class OrganizationService {
     private readonly userRepository: Repository<User>,
     @InjectRepository(OrganizationMember)
     private readonly memberRepository: Repository<OrganizationMember>,
+    @InjectRepository(Role)
+    private readonly roleRepository: Repository<Role>,
+    @InjectRepository(UserRoleEntity)
+    private readonly userRoleRepository: Repository<UserRoleEntity>,
     @InjectRepository(EditionParticipant)
     private readonly epRepository: Repository<EditionParticipant>,
     @InjectRepository(EditionMentor)
@@ -52,6 +60,35 @@ export class OrganizationService {
     }
 
     return Array.from(map.values());
+  }
+
+  private managerRoleFor(type: string): UserRole | null {
+    if (type === OrganizationType.NGO) return UserRole.NGO_MANAGER;
+    if (type === OrganizationType.COMPANY) return UserRole.COMPANY_MANAGER;
+    return null;
+  }
+
+  private async assignRole(user: User, roleName: UserRole): Promise<void> {
+    const existing = await this.userRoleRepository.findOne({
+      where: { userId: user.id, role: { name: roleName } },
+    });
+    if (existing) return;
+
+    let role = await this.roleRepository.findOne({
+      where: { name: roleName },
+    });
+    if (!role) {
+      role = await this.roleRepository.save(
+        this.roleRepository.create({ name: roleName }),
+      );
+    }
+
+    await this.userRoleRepository.save(
+      this.userRoleRepository.create({
+        userId: user.id,
+        roleId: role.id,
+      }),
+    );
   }
 
   private toResponse(org: Organization): any {
@@ -80,8 +117,14 @@ export class OrganizationService {
             lastName: ref.lastName,
             email: ref.email,
             password: hashedPassword,
+            active: true,
           });
           user = await this.userRepository.save(user);
+
+          const managerRole = this.managerRoleFor(savedOrg.type);
+          if (managerRole) {
+            await this.assignRole(user, managerRole);
+          }
         }
 
         const existing = await this.memberRepository.findOne({

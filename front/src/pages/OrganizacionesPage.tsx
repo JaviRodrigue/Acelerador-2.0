@@ -21,17 +21,8 @@ function formatDate(iso: string) {
   return `${d}/${m}/${y}`;
 }
 
-const EMPTY_REFERENT: CreateOrganizationReferentDto = { firstName: '', lastName: '', email: '', jobTitle: '' };
+const EMPTY_REFERENT: CreateOrganizationReferentDto = { firstName: '', lastName: '', email: '', jobTitle: 'Representante' };
 const EMPTY_FORM: CreateOrganizationDto = { name: '', type: 'NGO', description: '', referents: [] };
-
-const REFERENT_CARGOS = [
-  'Director/a Ejecutivo/a',
-  'Director/a de Proyectos',
-  'Gerente de Operaciones',
-  'Gerente de Innovación',
-  'Coordinador/a de Proyectos',
-  'Coordinador/a de Vinculación',
-];
 
 const TAB_TYPES: { key: string; type: OrganizationType | null; label: string }[] = [
   { key: 'all', type: null, label: 'Todas' },
@@ -534,18 +525,13 @@ export default function OrganizacionesPage() {
                     <TextField size="small" label="Nombre" value={ref.firstName} onChange={e => updateReferent(i, 'firstName', e.target.value)} sx={{ flex: 1, minWidth: 100 }} />
                     <TextField size="small" label="Apellido" value={ref.lastName} onChange={e => updateReferent(i, 'lastName', e.target.value)} sx={{ flex: 1, minWidth: 100 }} />
                     <TextField size="small" label="Email" value={ref.email} onChange={e => updateReferent(i, 'email', e.target.value)} sx={{ flex: 1, minWidth: 140 }} />
-                    <FormControl size="small" sx={{ flex: 1, minWidth: 100 }}>
-                      <InputLabel>Cargo</InputLabel>
-                      <Select
-                        value={ref.jobTitle ?? ''}
-                        label="Cargo"
-                        onChange={e => updateReferent(i, 'jobTitle', e.target.value)}
-                      >
-                        {REFERENT_CARGOS.map(c => (
-                          <MenuItem key={c} value={c}>{c}</MenuItem>
-                        ))}
-                      </Select>
-                    </FormControl>
+                    <TextField
+                      size="small"
+                      label="Cargo"
+                      value="Representante"
+                      disabled
+                      sx={{ flex: 1, minWidth: 100 }}
+                    />
                   </Box>
                   <IconButton size="small" onClick={() => removeReferent(i)} sx={{ mt: 0.5 }}><Delete fontSize="small" /></IconButton>
                 </Box>
