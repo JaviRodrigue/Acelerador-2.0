@@ -626,14 +626,14 @@ export class SeedService implements OnApplicationBootstrap {
           title: 'Plataforma de reciclaje comunitario',
           description: 'App para coordinar reciclaje entre vecinos',
           editionId: createdEditions[0].id,
-          status: ProjectStatus.FINISHED,
+          status: ProjectStatus.AVAILABLE,
         },
         {
           title: 'Red de huertos urbanos',
           description:
             'Plataforma para gestionar huertos urbanos colaborativos',
           editionId: createdEditions[0].id,
-          status: ProjectStatus.PRESENTED,
+          status: ProjectStatus.AVAILABLE,
         },
         {
           title: 'App de reciclaje inteligente',
@@ -703,13 +703,13 @@ export class SeedService implements OnApplicationBootstrap {
         'santiago.diaz@test.com': 'EcoVida',
       };
       const basePartStatus: Record<string, ParticipantStatus> = {
-        'juan.perez@test.com': ParticipantStatus.ACTIVE,
-        'maria.garcia@test.com': ParticipantStatus.ACTIVE,
-        'carlos.lopez@test.com': ParticipantStatus.ACTIVE,
-        'ana.martinez@test.com': ParticipantStatus.ACTIVE,
-        'pedro.rodriguez@test.com': ParticipantStatus.ACTIVE,
-        'lucia.hernandez@test.com': ParticipantStatus.ACTIVE,
-        'santiago.diaz@test.com': ParticipantStatus.ACTIVE,
+        'juan.perez@test.com': ParticipantStatus.APPROVED,
+        'maria.garcia@test.com': ParticipantStatus.APPROVED,
+        'carlos.lopez@test.com': ParticipantStatus.APPROVED,
+        'ana.martinez@test.com': ParticipantStatus.APPROVED,
+        'pedro.rodriguez@test.com': ParticipantStatus.APPROVED,
+        'lucia.hernandez@test.com': ParticipantStatus.APPROVED,
+        'santiago.diaz@test.com': ParticipantStatus.APPROVED,
       };
       for (const email of basePartEmails) {
         const existing = await this.editionParticipantRepository.findOne({
@@ -774,7 +774,7 @@ export class SeedService implements OnApplicationBootstrap {
               editionId: createdEditions[1].id,
               userId: createdUsers['carlos.rios@test.com'].id,
               organizationId: orgMap['DataForGood'].id,
-              status: MentorStatus.FINISHED,
+              status: MentorStatus.APPROVED,
             }),
           );
           let team2025 = await this.teamRepository.findOne({
@@ -795,7 +795,7 @@ export class SeedService implements OnApplicationBootstrap {
             team2025 = await this.teamRepository.save(
               this.teamRepository.create({
                 name: 'DataInnovators 2025',
-                status: TeamStatus.FINISHED,
+                status: TeamStatus.FORMING,
                 editionId: createdEditions[1].id,
                 projectId: proj2025?.id,
               }),
@@ -860,12 +860,12 @@ export class SeedService implements OnApplicationBootstrap {
       for (const t of [
         {
           name: 'EcoWarriors',
-          status: TeamStatus.ACTIVE,
+          status: TeamStatus.FORMING,
           project: 'App de reciclaje inteligente',
         },
         {
           name: 'MentorConnect',
-          status: TeamStatus.ACTIVE,
+          status: TeamStatus.FORMING,
           project: 'Plataforma de mentorías virtuales',
         },
       ]) {
@@ -891,7 +891,7 @@ export class SeedService implements OnApplicationBootstrap {
       const newTeams = [
         {
           name: 'GreenInnovators',
-          status: TeamStatus.ACTIVE,
+          status: TeamStatus.FORMING,
           project: 'Sistema de gestión de huertos urbanos',
         },
         {
@@ -953,15 +953,15 @@ export class SeedService implements OnApplicationBootstrap {
         'elena.eco@test.com': 'EcoVida',
       };
       const newPartStatus: Record<string, ParticipantStatus> = {
-        'camila.torres@test.com': ParticipantStatus.ACTIVE,
-        'matias.ramirez@test.com': ParticipantStatus.ACTIVE,
-        'valentina.castro@test.com': ParticipantStatus.ACTIVE,
-        'nicolas.morales@test.com': ParticipantStatus.ACTIVE,
-        'florencia.aguilar@test.com': ParticipantStatus.ACTIVE,
+        'camila.torres@test.com': ParticipantStatus.APPROVED,
+        'matias.ramirez@test.com': ParticipantStatus.APPROVED,
+        'valentina.castro@test.com': ParticipantStatus.APPROVED,
+        'nicolas.morales@test.com': ParticipantStatus.APPROVED,
+        'florencia.aguilar@test.com': ParticipantStatus.APPROVED,
         'benjamin.rivas@test.com': ParticipantStatus.APPROVED,
         'antonella.vega@test.com': ParticipantStatus.APPROVED,
-        'tomas.tech@test.com': ParticipantStatus.PENDING_VALIDATION,
-        'elena.eco@test.com': ParticipantStatus.REGISTERED,
+        'tomas.tech@test.com': ParticipantStatus.APPROVED,
+        'elena.eco@test.com': ParticipantStatus.APPROVED,
       };
       for (const email of newPartEmails) {
         const user = createdUsers[email];
@@ -1147,7 +1147,7 @@ export class SeedService implements OnApplicationBootstrap {
               editionId: ed2026.id,
               userId: davidUser.id,
               organizationId: dfgOrg.id,
-              status: MentorStatus.PENDING_VALIDATION,
+              status: MentorStatus.APPROVED,
             }),
           );
         }
@@ -1229,7 +1229,7 @@ export class SeedService implements OnApplicationBootstrap {
               editionId: ed2025.id,
               userId: user.id,
               organizationId: org.id,
-              status: MentorStatus.FINISHED,
+              status: MentorStatus.APPROVED,
             }),
           );
         }
@@ -1239,13 +1239,13 @@ export class SeedService implements OnApplicationBootstrap {
       const team2025Seed = [
         {
           name: 'TechForGood',
-          status: TeamStatus.FINISHED,
+          status: TeamStatus.FORMING,
           editionId: ed2025.id,
           project: 'Plataforma de donaciones inteligentes',
         },
         {
           name: 'EduImpact',
-          status: TeamStatus.FINISHED,
+          status: TeamStatus.FORMING,
           editionId: ed2025.id,
           project: 'Sistema de monitoreo comunitario',
         },
@@ -1353,5 +1353,30 @@ export class SeedService implements OnApplicationBootstrap {
         }
       }
     }
+
+    // ---- DEMO STATUS NORMALIZATION (always runs so the demo stays consistent) ----
+    await this.projectRepository
+      .createQueryBuilder()
+      .update(Project)
+      .set({ status: ProjectStatus.AVAILABLE })
+      .execute();
+
+    await this.teamRepository
+      .createQueryBuilder()
+      .update(Team)
+      .set({ status: TeamStatus.FORMING })
+      .execute();
+
+    await this.editionParticipantRepository
+      .createQueryBuilder()
+      .update(EditionParticipant)
+      .set({ status: ParticipantStatus.APPROVED })
+      .execute();
+
+    await this.editionMentorRepository
+      .createQueryBuilder()
+      .update(EditionMentor)
+      .set({ status: MentorStatus.APPROVED })
+      .execute();
   }
 }
