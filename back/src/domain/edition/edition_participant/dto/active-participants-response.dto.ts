@@ -11,6 +11,7 @@ export class ActiveParticipantResponseDto {
   statusLabel: string;
   organizationId: string | null;
   organizationName: string | null;
+  teamId: string | null;
   teamName: string | null;
   editionId: string | null;
   editionName: string | null;
@@ -60,6 +61,7 @@ export class ActiveParticipantResponseDto {
 
     dto.organizationId = ep.organization?.id ?? null;
     dto.organizationName = ep.organization?.name ?? null;
+    dto.teamId = ep.teamAssignments?.[0]?.team?.id ?? null;
     dto.teamName = ep.teamAssignments?.[0]?.team?.name ?? null;
     dto.editionId = ep.edition?.id ?? null;
     dto.editionName = ep.edition?.name ?? null;

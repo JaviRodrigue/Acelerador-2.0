@@ -33,6 +33,7 @@ export interface ActiveParticipantResponse {
   statusLabel: string;
   organizationId: string | null;
   organizationName: string | null;
+  teamId: string | null;
   teamName: string | null;
   editionId: string | null;
   editionName?: string;

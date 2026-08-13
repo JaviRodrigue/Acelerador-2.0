@@ -20,7 +20,7 @@ const SeguimientoPage: React.FC = () => {
   const [tabIndex, setTabIndex] = useState(0);
 
   const isParticipant = authUser?.roles?.some((r) => r === 'PARTICIPANT');
-  const canCreate = !isParticipant;
+  const canCreate = authUser?.roles?.some((r) => r === 'ADMIN' || r === 'MENTOR');
 
   const fetchData = useCallback(async () => {
     setLoading(true);

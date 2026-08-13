@@ -14,7 +14,7 @@ const ROLE_ACCESS: Record<string, string[]> = {
   misParticipantesONG: ['NGO_MANAGER'],
   Mentores:     ['COMPANY_MANAGER'],
   Equipos:      ['ADMIN', 'PARTICIPANT', 'MENTOR'],
-  Seguimiento:  ['ADMIN', 'PARTICIPANT', 'MENTOR'],
+  Seguimiento:  ['ADMIN', 'PARTICIPANT', 'MENTOR', 'NGO_MANAGER'],
   Evaluaciones: ['JUDGE', 'ADMIN'],
   Configuracion: ['ADMIN'],
   Perfil:       ['ADMIN', 'PARTICIPANT', 'MENTOR', 'NGO_MANAGER', 'COMPANY_MANAGER', 'JUDGE'],

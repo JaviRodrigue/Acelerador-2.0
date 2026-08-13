@@ -248,14 +248,9 @@ export class FollowupService {
       });
     } else if (isNgoManager && organizationId) {
       qb.innerJoin(
-        'team_participants',
-        'tp',
-        'tp.team_id = f.team_id',
-      );
-      qb.innerJoin(
         'edition_participants',
         'ep',
-        'ep.id = tp.participant_id',
+        'ep.user_id = f.participant_id',
       );
       qb.andWhere('ep.organization_id = :organizationId', { organizationId });
     }

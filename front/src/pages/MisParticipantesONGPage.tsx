@@ -19,6 +19,7 @@ import { getApiError } from '../api/auth.service';
 import type { ActiveParticipantResponse } from '../types/participant';
 import { PARTICIPANT_STATUS_LABELS, PARTICIPANT_STATUS_COLORS } from '../types/participant';
 import type { Edition } from '../types/edition';
+import FollowupForm from '../components/Seguimiento/FollowupForm';
 
 /**
  * Directorio completo de participantes de la ONG.
@@ -40,10 +41,10 @@ export default function MisParticipantesONGPage() {
   const [page, setPage] = useState(1);
 
   // Modal & Action State
+  // Modal & Action State
   const [selectedParticipant, setSelectedParticipant] = useState<ActiveParticipantResponse | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
-  const [editingObs, setEditingObs] = useState('');
-  const [editingStatus, setEditingStatus] = useState<string>('APPROVED');
+  const [followupModalOpen, setFollowupModalOpen] = useState(false);
   const [participantFollowups, setParticipantFollowups] = useState<Followup[]>([]);
   const [loadingFollowups, setLoadingFollowups] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
@@ -110,8 +111,6 @@ export default function MisParticipantesONGPage() {
   // Open Detail Modal
   const handleOpenDetailModal = async (p: ActiveParticipantResponse) => {
     setSelectedParticipant(p);
-    setEditingObs(p.observations ?? '');
-    setEditingStatus(p.status);
     setModalOpen(true);
     setLoadingFollowups(true);
     try {
@@ -127,30 +126,18 @@ export default function MisParticipantesONGPage() {
     }
   };
 
-  // Save Observation & Status
-  const handleSaveObservation = async () => {
-    if (!selectedParticipant) return;
-    setActionLoading(true);
+  const fetchFollowups = async (p: ActiveParticipantResponse) => {
+    setLoadingFollowups(true);
     try {
-      if (editingStatus !== selectedParticipant.status) {
-        await updateParticipantStatus(selectedParticipant.participationId, editingStatus as any);
-      }
-      await updateParticipantMetrics(selectedParticipant.participationId, {
-        observations: editingObs.trim() || undefined,
-      });
-      setSnackbar({ open: true, message: 'Información guardada correctamente', severity: 'success' });
-      setParticipants((prev) =>
-        prev.map((p) =>
-          p.participationId === selectedParticipant.participationId
-            ? { ...p, observations: editingObs.trim() || null, status: editingStatus as any }
-            : p
-        )
+      const data = await getFollowups();
+      const userFollowups = data.filter(
+        (f) => f.participantId === p.userId || f.participantId === p.participationId
       );
-      setModalOpen(false);
-    } catch (e) {
-      setSnackbar({ open: true, message: getApiError(e), severity: 'error' });
+      setParticipantFollowups(userFollowups);
+    } catch {
+      setParticipantFollowups([]);
     } finally {
-      setActionLoading(false);
+      setLoadingFollowups(false);
     }
   };
 
@@ -400,15 +387,6 @@ export default function MisParticipantesONGPage() {
                       {/* Acciones */}
                       <TableCell align="center">
                         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.5 }}>
-                          <Tooltip title="Agregar / Editar Observación">
-                            <IconButton
-                              size="small"
-                              onClick={() => handleOpenDetailModal(p)}
-                              sx={{ color: '#d97706' }}
-                            >
-                              <NotesIcon fontSize="small" />
-                            </IconButton>
-                          </Tooltip>
                           <Tooltip title="Ver detalle completo">
                             <IconButton
                               size="small"
@@ -491,22 +469,18 @@ export default function MisParticipantesONGPage() {
                   <Typography variant="body2" sx={{ fontWeight: 600 }}>{selectedParticipant.projectName ?? 'Sin proyecto'}</Typography>
                 </Grid>
                 <Grid item xs={6}>
-                  <FormControl fullWidth size="small">
-                    <InputLabel id="status-change-label">Estado</InputLabel>
-                    <Select
-                      labelId="status-change-label"
-                      value={editingStatus}
-                      label="Estado"
-                      onChange={(e) => setEditingStatus(e.target.value)}
-                    >
-                      <MenuItem value="APPROVED">Aprobado</MenuItem>
-                      <MenuItem value="ASSIGNED">Asignado a equipo</MenuItem>
-                      <MenuItem value="ACTIVE">Participando activamente</MenuItem>
-                      <MenuItem value="INACTIVE">Inactivo (Abandono)</MenuItem>
-                      <MenuItem value="FINISHED">Finalizado</MenuItem>
-                      <MenuItem value="REJECTED">Rechazado</MenuItem>
-                    </Select>
-                  </FormControl>
+                  <Typography variant="caption" color="text.secondary">Estado</Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                    <Chip
+                      label={PARTICIPANT_STATUS_LABELS[selectedParticipant.status] ?? selectedParticipant.status}
+                      size="small"
+                      sx={{
+                        bgcolor: PARTICIPANT_STATUS_COLORS[selectedParticipant.status]?.bg || '#F1F5F9',
+                        color: PARTICIPANT_STATUS_COLORS[selectedParticipant.status]?.color || '#475569',
+                        fontWeight: 600, fontSize: 11, mt: 0.5
+                      }}
+                    />
+                  </Typography>
                 </Grid>
                 <Grid item xs={6}>
                   <Typography variant="caption" color="text.secondary">Asistencia</Typography>
@@ -520,17 +494,24 @@ export default function MisParticipantesONGPage() {
 
               {/* Observaciones */}
               <Box>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#1a237e', mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <NotesIcon fontSize="small" /> Observaciones de la ONG
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#1a237e', mb: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <NotesIcon fontSize="small" /> Observaciones y Seguimiento
+                  </span>
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    disabled={!selectedParticipant.teamId}
+                    onClick={() => setFollowupModalOpen(true)}
+                  >
+                    Agregar Observación
+                  </Button>
                 </Typography>
-                <TextField
-                  fullWidth
-                  multiline
-                  rows={3}
-                  placeholder="Escribe observaciones específicas sobre el alumno..."
-                  value={editingObs}
-                  onChange={(e) => setEditingObs(e.target.value)}
-                />
+                {!selectedParticipant.teamId && (
+                  <Typography variant="caption" color="error">
+                    El participante debe tener un equipo asignado para agregar observaciones.
+                  </Typography>
+                )}
               </Box>
 
               {/* Historial de Seguimiento */}
@@ -573,15 +554,38 @@ export default function MisParticipantesONGPage() {
           <Button onClick={() => setModalOpen(false)} disabled={actionLoading} sx={{ textTransform: 'none' }}>
             Cerrar
           </Button>
-          <Button
-            variant="contained"
-            onClick={handleSaveObservation}
-            disabled={actionLoading}
-            sx={{ bgcolor: '#2563eb', '&:hover': { bgcolor: '#1d4ed8' }, textTransform: 'none', fontWeight: 600 }}
-          >
-            {actionLoading ? 'Guardando...' : 'Guardar Observación'}
-          </Button>
         </DialogActions>
+      </Dialog>
+
+      {/* Followup Modal */}
+      <Dialog open={followupModalOpen} onClose={() => setFollowupModalOpen(false)} maxWidth="sm" fullWidth>
+        {selectedParticipant && (
+          <FollowupForm
+            teams={
+              selectedParticipant.teamId
+                ? [
+                    {
+                      id: selectedParticipant.teamId,
+                      name: selectedParticipant.teamName || 'Equipo',
+                      participants: [
+                        {
+                          id: selectedParticipant.userId,
+                          firstName: selectedParticipant.firstName,
+                          lastName: selectedParticipant.lastName,
+                          email: selectedParticipant.email,
+                        },
+                      ],
+                    },
+                  ]
+                : []
+            }
+            preselectedTeamId={selectedParticipant.teamId || ''}
+            onSuccess={() => {
+              setFollowupModalOpen(false);
+              fetchFollowups(selectedParticipant);
+            }}
+          />
+        )}
       </Dialog>
 
       {/* Snackbar */}
