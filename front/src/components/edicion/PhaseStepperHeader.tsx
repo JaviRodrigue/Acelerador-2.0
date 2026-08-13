@@ -79,13 +79,13 @@ export const PHASES_CONFIG: Record<EditionStatus, PhaseInfo> = {
     stepIndex: 3,
     description: 'Asignación de proyectos a equipos y seguimiento del desarrollo.',
     allowed: [
-      'Asignar proyectos a los equipos.',
       'Monitorear avances y actualizar estados.',
       'Registrar seguimiento y observaciones.',
     ],
     restricted: [
       'Datos generales de la edición CONGELADOS.',
       'No se modifican equipos ni participantes.',
+      'No se pueden asignar proyectos a los equipos.',
     ],
     nextStatus: 'CLOSING',
     nextButtonText: 'Pasar a Evaluación y Cierre',

@@ -20,7 +20,9 @@ export class TeamProgressResponseDto {
     dto.totalParticipants = (team.participants ?? []).length;
     dto.totalFollowups = (team.followups ?? []).length;
     dto.lastObservation = followup?.content ?? null;
-    dto.hasAlerts = followup?.isAlert ?? false;
+    dto.hasAlerts = (team.followups ?? []).some(
+      (f: any) => f.isAlert && (f.status === 'PENDING' || f.status === 'IN_REVIEW')
+    );
     dto.teamMilestones = team.teamMilestones ?? [];
 
     return dto;
