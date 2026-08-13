@@ -5,6 +5,7 @@ import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { AuthenticatedUser } from './interfaces/authenticated-user.interface';
 import { ThrottlerGuard } from '@nestjs/throttler';
@@ -58,5 +59,19 @@ export class AuthController {
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   me(@Req() request: AuthenticatedRequest) {
     return this.authService.me(request.user.id);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @Post('change-password')
+  @ApiOperation({ summary: 'Change the current user password' })
+  @ApiResponse({ status: 201, description: 'Password updated successfully' })
+  @ApiResponse({ status: 401, description: 'Current password is incorrect' })
+  @ApiResponse({ status: 400, description: 'Bad Request' })
+  changePassword(
+    @Body() dto: ChangePasswordDto,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return this.authService.changePassword(request.user.id, dto);
   }
 }

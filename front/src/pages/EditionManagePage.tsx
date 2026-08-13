@@ -398,7 +398,7 @@ export default function EditionManagePage() {
                 projects={projects}
                 teams={teams}
                 isReadOnly={!isAdmin || isReadOnly}
-                canManage={isAdmin && isPlanned}
+                canManage={isAdmin && (isPlanned || isOpen)}
                 canAssignToTeam={isAdmin && isTeamForming}
                 onCreateProject={handleCreateProject}
                 onUpdateProject={handleUpdateProject}

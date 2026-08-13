@@ -28,6 +28,14 @@ export async function getMe(): Promise<User> {
   return data;
 }
 
+export async function changePassword(dto: {
+  currentPassword: string;
+  newPassword: string;
+}): Promise<{ message: string }> {
+  const { data } = await api.post<{ message: string }>('/auth/change-password', dto);
+  return data;
+}
+
 export function getApiError(error: unknown): string {
   if (error instanceof AxiosError && error.response?.data?.message) {
     const msg = error.response.data.message;

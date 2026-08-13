@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   UnauthorizedException,
@@ -21,6 +22,7 @@ import { UserService } from '../user/user/user.service';
 import { UserRole as UserRoleEntity } from '../user/user_role/entities/user_role.entity';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
 import { JwtPayload } from './interfaces/jwt-payload.interface';
 import { RefreshJwtPayload } from './interfaces/refresh-jwt-payload.interface';
 
@@ -170,6 +172,28 @@ export class AuthService {
   async me(userId: string) {
     const user = await this.userService.findOne(userId);
     return this.serializeUser(user);
+  }
+
+  async changePassword(userId: string, dto: ChangePasswordDto): Promise<{ message: string }> {
+    const user = await this.userService.findOne(userId);
+
+    const isCurrentValid = await bcrypt.compare(
+      dto.currentPassword,
+      user.password,
+    );
+    if (!isCurrentValid) {
+      throw new UnauthorizedException('La contraseña actual es incorrecta');
+    }
+
+    if (dto.currentPassword === dto.newPassword) {
+      throw new BadRequestException(
+        'La nueva contraseña debe ser diferente a la actual',
+      );
+    }
+
+    await this.userService.update(userId, { password: dto.newPassword });
+
+    return { message: 'Contraseña actualizada correctamente' };
   }
 
   private async assignRole(user: User, roleName: UserRoleEnum): Promise<void> {

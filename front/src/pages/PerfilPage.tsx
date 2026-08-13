@@ -11,6 +11,7 @@ import { getUserById } from "../api/users.service";
 import { UserProfile } from "../types/user";
 import ProfileCard from "../components/Perfil/ProfileCard";
 import ProfileDetailsCard from "../components/Perfil/ProfileDetailsCard";
+import ChangePasswordCard from "../components/Perfil/ChangePasswordCard";
 import CertificatesList from "../components/Perfil/CertificatesList";
 
 const PerfilPage: React.FC = () => {
@@ -88,6 +89,7 @@ const PerfilPage: React.FC = () => {
 				<Grid item xs={12} md={8}>
 					<Box>
 						<ProfileDetailsCard user={user} />
+						<ChangePasswordCard />
 					</Box>
 				</Grid>
 			</Grid>
